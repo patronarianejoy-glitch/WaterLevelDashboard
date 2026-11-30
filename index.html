@@ -98,6 +98,7 @@
                     <div class="account-chip">
                         <span class="account-avatar" id="userInitials" aria-hidden="true">WW</span>
                         <span class="account-email" id="userEmail">Loading account...</span>
+                        <span class="resident-view-badge" id="residentViewBadge" hidden>Resident View</span>
                     </div>
                 </div>
             </header>
@@ -548,6 +549,9 @@
         let notificationTimeout = null;
         let authFunctions = null;
         let currentUser = null;
+        let currentRole = null;
+        let roleResolved = false;
+        let roleReadFailed = false;
         let assistantWorkerUrl = WATERWATCH_AI_WORKER_URL.trim();
         let assistantConversation = [];
         let readAlertIds = new Set();
@@ -582,6 +586,7 @@
         const settingsThemeLabel = document.getElementById("settingsThemeLabel");
         const pageTitle = document.getElementById("dashboardPageTitle");
         const pageSubtitle = document.getElementById("dashboardPageSubtitle");
+        const residentViewBadge = document.getElementById("residentViewBadge");
 
         function applyTheme(theme) {
             const selectedTheme = theme === "light" ? "light" : "dark";
@@ -654,6 +659,14 @@
         };
 
         function activateDashboardView(viewId, updateHistory = false) {
+            if (roleResolved && currentRole === "resident" && viewId !== "monitoring") {
+                showAccessToast();
+                if (window.location.hash !== "#monitoring") {
+                    window.location.hash = "monitoring";
+                }
+                viewId = "monitoring";
+                updateHistory = false;
+            }
             const selectedView = document.getElementById(viewId);
             const viewDetails = dashboardViews[viewId];
             if (!selectedView || !selectedView.classList.contains("dashboard-view") || !viewDetails) {
@@ -690,6 +703,9 @@
             });
         });
         window.addEventListener("popstate", () => {
+            activateDashboardView(window.location.hash.slice(1) || "overview");
+        });
+        window.addEventListener("hashchange", () => {
             activateDashboardView(window.location.hash.slice(1) || "overview");
         });
         activateDashboardView(window.location.hash.slice(1) || "overview");
@@ -2159,7 +2175,22 @@
             }, 9000);
         }
 
+        function showAccessToast() {
+            elements.inAppNotification.dataset.state = "warning";
+            elements.inAppNotificationMessage.textContent =
+                "This section is for administrators only.";
+            elements.inAppNotification.hidden = false;
+            if (notificationTimeout !== null) window.clearTimeout(notificationTimeout);
+            notificationTimeout = window.setTimeout(() => {
+                elements.inAppNotification.hidden = true;
+            }, 4000);
+        }
+
         function updateDeviceConnection() {
+            if (roleReadFailed) {
+                updateConnection("Account role unavailable. Resident-only access is enabled.", "error");
+                return;
+            }
             if (!readStatus.waterLevel || !readStatus.settings
                 || readErrors.waterLevel || readErrors.settings) return;
 
@@ -2296,7 +2327,8 @@
         }
 
         async function recordHistory(distanceCm, updated, state) {
-            if (distanceCm === null || distanceCm < 0 || !Number.isSafeInteger(updated) || updated <= 0
+            if (currentRole !== "admin" || distanceCm === null || distanceCm < 0
+                || !Number.isSafeInteger(updated) || updated <= 0
                 || state === "unavailable" || !readStatus.settings || readErrors.settings
                 || !databaseInstance || !runDatabaseTransaction || !databaseReference) {
                 return;
@@ -2349,7 +2381,7 @@
                 import("https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js"),
                 import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js")
             ]);
-            const { onValue, ref, query, orderByKey, startAt, runTransaction, update } = databaseApi;
+            const { onValue, ref, query, orderByKey, startAt, runTransaction, update, get } = databaseApi;
             const { onAuthStateChanged, signOut } = authApi;
             authFunctions = authApi;
             databaseInstance = database;
@@ -2373,7 +2405,7 @@
             document.getElementById("accountSignOutButton").addEventListener("click", handleSignOut);
 
             let listenersStarted = false;
-            unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+            unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
                 if (!user) {
                     window.location.replace("./login.html");
                     return;
@@ -2381,9 +2413,31 @@
                 if (listenersStarted) return;
                 listenersStarted = true;
                 currentUser = user;
+                let role = "resident";
+                try {
+                    const roleSnapshot = await get(ref(database, `users/${user.uid}/role`));
+                    if (roleSnapshot.val() === "admin") role = "admin";
+                } catch (error) {
+                    roleReadFailed = true;
+                    console.error("User role read error:", error);
+                    updateConnection("Unable to read account role. Check Firebase database access.", "error");
+                }
+                currentRole = role;
+                roleResolved = true;
+                document.body.classList.toggle("resident-mode", role === "resident");
+                residentViewBadge.hidden = role !== "resident";
+                if (role === "resident" && window.location.hash !== "#monitoring") {
+                    showAccessToast();
+                    window.location.replace("#monitoring");
+                    activateDashboardView("monitoring");
+                } else {
+                    activateDashboardView(window.location.hash.slice(1) || "overview");
+                }
                 loadReadAlerts();
                 elements.userEmail.textContent = user.email || "Signed-in account";
-                elements.settingsAccountEmail.textContent = user.email || "Signed-in account";
+                if (role === "admin") {
+                    elements.settingsAccountEmail.textContent = user.email || "Signed-in account";
+                }
                 elements.userInitials.textContent = user.email
                     ? user.email.slice(0, 1).toUpperCase()
                     : "WW";
@@ -2408,59 +2462,88 @@
                     updateConnection("Cannot read waterLevel. Check database access.", "error");
                 }));
 
-                databaseUnsubscribers.push(onValue(ref(database, "settings"), (snapshot) => {
-                    settings = snapshot.val() || {};
-                    if (!thresholdFormDirty) populateThresholdForm();
-                    markRead("settings");
-                    updateDashboard();
-                }, (error) => {
-                    console.error("Settings read error:", error);
-                    readErrors.settings = true;
-                    updateConnection("Cannot read settings. Check database access.", "error");
-                }));
+                if (role === "admin") {
+                    databaseUnsubscribers.push(onValue(ref(database, "settings"), (snapshot) => {
+                        settings = snapshot.val() || {};
+                        if (!thresholdFormDirty) populateThresholdForm();
+                        markRead("settings");
+                        updateDashboard();
+                    }, (error) => {
+                        console.error("Settings read error:", error);
+                        readErrors.settings = true;
+                        updateConnection("Cannot read settings. Check database access.", "error");
+                    }));
 
-                const thirtyDaysAgo = Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60;
-                databaseUnsubscribers.push(onValue(
-                    query(ref(database, "history"), orderByKey(), startAt(String(thirtyDaysAgo))),
-                    (snapshot) => {
-                    const records = snapshot.val() || {};
-                    historyReadings = Object.entries(records)
-                        .flatMap(([key, record]) => {
-                            if (!record || typeof record !== "object") return [];
-                            const timestamp = Number(key);
-                            if (!/^\d+$/.test(key) || !Number.isSafeInteger(timestamp) || timestamp <= 0) return [];
-                            const distance = numericValue(record.distance_cm);
-                            const time = new Date(timestamp * 1000);
-                            if (Number.isNaN(time.getTime()) || distance === null || distance < 0) {
-                                return [];
+                    const thirtyDaysAgo = Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60;
+                    databaseUnsubscribers.push(onValue(
+                        query(ref(database, "history"), orderByKey(), startAt(String(thirtyDaysAgo))),
+                        (snapshot) => {
+                            const records = snapshot.val() || {};
+                            historyReadings = Object.entries(records)
+                                .flatMap(([key, record]) => {
+                                    if (!record || typeof record !== "object") return [];
+                                    const timestamp = Number(key);
+                                    if (!/^\d+$/.test(key) || !Number.isSafeInteger(timestamp) || timestamp <= 0) return [];
+                                    const distance = numericValue(record.distance_cm);
+                                    const time = new Date(timestamp * 1000);
+                                    if (Number.isNaN(time.getTime()) || distance === null || distance < 0) {
+                                        return [];
+                                    }
+                                    const level = Math.max(0, SENSOR_HEIGHT_CM - distance) / 100;
+                                    return [{
+                                        id: key,
+                                        time,
+                                        level,
+                                        status: classifyLevel(
+                                            level,
+                                            historyThresholds.warningLevel,
+                                            historyThresholds.criticalLevel
+                                        )
+                                    }];
+                                })
+                                .sort((a, b) => a.time.getTime() - b.time.getTime());
+                            elements.historyDataNote.textContent = historyReadings.length
+                                ? `${historyReadings.length} real sensor measurement${historyReadings.length === 1 ? "" : "s"} loaded from Firebase.`
+                                : "No timestamped measurements are available in Firebase history yet.";
+                            renderRecentAlerts();
+                            renderHistoryChart(
+                                historyThresholds.maxLevel,
+                                historyThresholds.warningLevel,
+                                historyThresholds.criticalLevel
+                            );
+                        }, (error) => {
+                            console.error("History read error:", error);
+                            elements.historyDataNote.textContent =
+                                "Could not read historical data. Check Firebase database read rules.";
+                        }));
+                } else {
+                    const residentThresholdKeys = [
+                        "maxWaterLevel",
+                        "max_water_level",
+                        "warningLevel",
+                        "warningThreshold",
+                        "warning_level",
+                        "criticalLevel",
+                        "criticalThreshold",
+                        "critical_level"
+                    ];
+                    residentThresholdKeys.forEach((key) => {
+                        databaseUnsubscribers.push(onValue(
+                            ref(database, `settings/${key}`),
+                            (snapshot) => {
+                                if (snapshot.exists()) settings[key] = snapshot.val();
+                                else delete settings[key];
+                                markRead("settings");
+                                updateDashboard();
+                            },
+                            (error) => {
+                                console.error(`Settings threshold read error (${key}):`, error);
+                                readErrors.settings = true;
+                                updateConnection("Cannot read monitoring thresholds. Check database access.", "error");
                             }
-                            const level = Math.max(0, SENSOR_HEIGHT_CM - distance) / 100;
-                            return [{
-                                id: key,
-                                time,
-                                level,
-                                status: classifyLevel(
-                                    level,
-                                    historyThresholds.warningLevel,
-                                    historyThresholds.criticalLevel
-                                )
-                            }];
-                        })
-                        .sort((a, b) => a.time.getTime() - b.time.getTime());
-                    elements.historyDataNote.textContent = historyReadings.length
-                        ? `${historyReadings.length} real sensor measurement${historyReadings.length === 1 ? "" : "s"} loaded from Firebase.`
-                        : "No timestamped measurements are available in Firebase history yet.";
-                    renderRecentAlerts();
-                    renderHistoryChart(
-                        historyThresholds.maxLevel,
-                        historyThresholds.warningLevel,
-                        historyThresholds.criticalLevel
-                    );
-                }, (error) => {
-                    console.error("History read error:", error);
-                    elements.historyDataNote.textContent =
-                        "Could not read historical data. Check Firebase database read rules.";
-                }));
+                        ));
+                    });
+                }
 
                 connectionInterval = window.setInterval(() => {
                     updateDeviceConnection();

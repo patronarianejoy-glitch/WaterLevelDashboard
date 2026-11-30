@@ -121,23 +121,16 @@
         </section>
 
         <section class="login-panel" aria-labelledby="loginHeading">
-            <div class="login-top-brand">
-                <svg class="brand-symbol" viewBox="0 0 48 48" aria-hidden="true">
-                    <path d="M24 4.5C19.2 12.1 11.5 20.3 11.5 28.1a12.5 12.5 0 0 0 25 0C36.5 20.3 28.8 12.1 24 4.5Z" />
-                    <path d="M16.5 28.5c2.4-2 4.8-2 7.2 0s4.8 2 7.2 0" />
-                    <path d="M17.5 33c2-1.6 4-1.6 6 0s4 1.6 6 0" />
-                </svg>
-                <div>
-                    <p class="login-brand-name">Water<span class="brand-accent">Watch</span></p>
-                    <p class="login-brand-caption">Water-Level Monitoring and Warning System</p>
-                </div>
-            </div>
-
             <div class="login-container">
                 <div class="login-heading">
                     <p class="login-kicker">SECURE SYSTEM ACCESS</p>
                     <h2 id="loginHeading">Welcome to WaterWatch</h2>
                     <p class="login-subtitle">Water-Level Monitoring and Warning System</p>
+                </div>
+
+                <div class="login-role-toggle" role="tablist" aria-label="Choose sign-in type">
+                    <button class="login-role-tab is-active" id="adminTab" type="button" role="tab" aria-selected="true">Admin</button>
+                    <button class="login-role-tab" id="residentTab" type="button" role="tab" aria-selected="false">Resident</button>
                 </div>
 
                 <form id="loginForm">
@@ -158,7 +151,7 @@
                         </div>
                     </div>
 
-                    <div class="field-group">
+                    <div class="field-group" id="passwordField">
                         <label for="password">Password</label>
                         <div class="input-wrap password-field">
                             <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>
@@ -189,6 +182,17 @@
                     <p id="loginMessage" role="status" aria-live="polite" data-state="idle"></p>
                 </form>
 
+                <section id="checkEmailState" class="check-email-state" hidden aria-live="polite">
+                    <h3>Check your email</h3>
+                    <p>We sent a secure sign-in link to <strong id="sentEmail"></strong>. Open it on this device to continue.</p>
+                    <button class="resend-button" id="resendLinkButton" type="button">
+                        <span class="button-spinner" aria-hidden="true"></span>
+                        <span id="resendLabel">Resend link</span>
+                    </button>
+                    <button class="change-email-button" id="changeEmailButton" type="button">Use a different email</button>
+                    <p id="resendMessage" role="status" aria-live="polite"></p>
+                </section>
+
                 <div class="security-note">
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M12 3 5 6v5c0 4.5 2.9 8 7 10 4.1-2 7-5.5 7-10V6l-7-3Z"></path>
@@ -199,11 +203,6 @@
             </div>
 
             <footer class="login-footer">
-                <svg class="footer-mark" viewBox="0 0 48 48" aria-hidden="true">
-                    <path d="M24 4.5C19.2 12.1 11.5 20.3 11.5 28.1a12.5 12.5 0 0 0 25 0C36.5 20.3 28.8 12.1 24 4.5Z" />
-                    <path d="M16.5 28.5c2.4-2 4.8-2 7.2 0s4.8 2 7.2 0" />
-                    <path d="M17.5 33c2-1.6 4-1.6 6 0s4 1.6 6 0" />
-                </svg>
                 <span>Water-Level Monitoring and Warning System</span>
             </footer>
         </section>
@@ -214,8 +213,26 @@
         const form = document.getElementById("loginForm");
         const button = document.getElementById("loginButton");
         const buttonLabel = button.querySelector(".button-label");
+        const emailInput = document.getElementById("email");
         const password = document.getElementById("password");
         const passwordToggle = document.getElementById("passwordToggle");
+        const adminTab = document.getElementById("adminTab");
+        const residentTab = document.getElementById("residentTab");
+        const checkEmailState = document.getElementById("checkEmailState");
+        const sentEmail = document.getElementById("sentEmail");
+        const resendButton = document.getElementById("resendLinkButton");
+        const resendLabel = document.getElementById("resendLabel");
+        const resendMessage = document.getElementById("resendMessage");
+        const changeEmailButton = document.getElementById("changeEmailButton");
+        const savedEmailKey = "waterwatch.emailForSignIn";
+        const linkCooldownSeconds = 30;
+        let selectedRole = "admin";
+        let firebaseAuth;
+        let firebaseDatabase;
+        let authApi;
+        let databaseApi;
+        let cooldownInterval = null;
+        let completingEmailLink = false;
 
         passwordToggle.addEventListener("click", () => {
             const isVisible = password.type === "text";
@@ -224,34 +241,199 @@
             passwordToggle.setAttribute("aria-label", isVisible ? "Show password" : "Hide password");
         });
 
-        try {
-            const { auth } = await import("./firebase.js");
+        function setMessage(text, state = "idle") {
+            message.textContent = text;
+            message.dataset.state = state;
+        }
 
-            const { signInWithEmailAndPassword } = await import(
-                "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"
-            );
+        function setLoading(isLoading, label) {
+            button.disabled = isLoading;
+            button.classList.toggle("is-loading", isLoading);
+            buttonLabel.textContent = label;
+        }
+
+        function showRole(role) {
+            selectedRole = role;
+            const isAdmin = role === "admin";
+            adminTab.classList.toggle("is-active", isAdmin);
+            residentTab.classList.toggle("is-active", !isAdmin);
+            adminTab.setAttribute("aria-selected", String(isAdmin));
+            residentTab.setAttribute("aria-selected", String(!isAdmin));
+            document.getElementById("passwordField").hidden = !isAdmin;
+            password.required = isAdmin;
+            buttonLabel.textContent = isAdmin ? "Sign In" : "Email me a sign-in link";
+            setMessage("");
+        }
+
+        adminTab.addEventListener("click", () => {
+            if (completingEmailLink) {
+                setMessage("This sign-in link is for resident access. Complete it using the Resident option.", "error");
+                return;
+            }
+            showRole("admin");
+        });
+        residentTab.addEventListener("click", () => showRole("resident"));
+
+        function startCooldown() {
+            if (cooldownInterval !== null) window.clearInterval(cooldownInterval);
+            let remaining = linkCooldownSeconds;
+            resendButton.disabled = true;
+            resendButton.classList.remove("is-loading");
+            resendLabel.textContent = `Resend in ${remaining}s`;
+            cooldownInterval = window.setInterval(() => {
+                remaining -= 1;
+                if (remaining <= 0) {
+                    window.clearInterval(cooldownInterval);
+                    cooldownInterval = null;
+                    resendButton.disabled = false;
+                    resendLabel.textContent = "Resend link";
+                    return;
+                }
+                resendLabel.textContent = `Resend in ${remaining}s`;
+            }, 1000);
+        }
+
+        function showCheckEmail(email) {
+            form.hidden = true;
+            checkEmailState.hidden = false;
+            sentEmail.textContent = email;
+            resendMessage.textContent = "";
+            startCooldown();
+        }
+
+        try {
+            const [{ auth, database }, loadedAuthApi, loadedDatabaseApi] = await Promise.all([
+                import("./firebase.js"),
+                import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
+                import("https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js")
+            ]);
+            firebaseAuth = auth;
+            firebaseDatabase = database;
+            authApi = loadedAuthApi;
+            databaseApi = loadedDatabaseApi;
+            const {
+                signInWithEmailAndPassword,
+                sendSignInLinkToEmail,
+                isSignInWithEmailLink,
+                signInWithEmailLink,
+                signOut
+            } = authApi;
+            const { ref, get, set } = databaseApi;
+
+            async function getUserRole(user) {
+                const snapshot = await get(ref(firebaseDatabase, `users/${user.uid}`));
+                const profile = snapshot.val();
+                return profile && (profile.role === "admin" || profile.role === "resident")
+                    ? profile.role
+                    : null;
+            }
+
+            async function completeResidentSignIn(email) {
+                if (!isSignInWithEmailLink(firebaseAuth, window.location.href)) return false;
+                completingEmailLink = true;
+                setLoading(true, "Verifying link...");
+                try {
+                    const credential = await signInWithEmailLink(firebaseAuth, email, window.location.href);
+                    const user = credential.user;
+                    let role = await getUserRole(user);
+                    if (!role) {
+                        const normalizedEmail = (user.email || email).trim().toLowerCase();
+                        const name = (user.displayName || "").trim() || normalizedEmail.split("@")[0];
+                        await set(ref(firebaseDatabase, `users/${user.uid}`), {
+                            email: normalizedEmail,
+                            role: "resident",
+                            name,
+                            createdAt: Date.now()
+                        });
+                        role = "resident";
+                    }
+                    localStorage.removeItem(savedEmailKey);
+                    window.location.replace(role === "admin" ? "./index.html" : "./index.html#monitoring");
+                    return true;
+                } catch (error) {
+                    console.error("Email-link sign-in error:", error);
+                    setLoading(false, "Complete sign-in");
+                    setMessage(
+                        error.code === "auth/expired-action-code"
+                            ? "This sign-in link has expired. Request a new link and try again."
+                            : "We couldn't verify this sign-in link. Check the email address and request a new link if needed.",
+                        "error"
+                    );
+                    return true;
+                }
+            }
+
+            const emailLink = isSignInWithEmailLink(firebaseAuth, window.location.href);
+            if (emailLink) {
+                showRole("resident");
+                completingEmailLink = true;
+                try {
+                    const savedEmail = localStorage.getItem(savedEmailKey);
+                    if (savedEmail) {
+                        emailInput.value = savedEmail;
+                        await completeResidentSignIn(savedEmail);
+                    } else {
+                        setMessage("Enter the email address where you received this sign-in link.", "idle");
+                        buttonLabel.textContent = "Complete sign-in";
+                    }
+                } catch (error) {
+                    console.error("Could not read the saved sign-in email:", error);
+                    setMessage("Enter the email address where you received this sign-in link.", "idle");
+                    buttonLabel.textContent = "Complete sign-in";
+                }
+            }
 
             form.addEventListener("submit", async (event) => {
                 event.preventDefault();
 
-                const email = document.getElementById("email").value.trim();
+                const email = emailInput.value.trim();
                 const passwordValue = password.value;
-
-                message.dataset.state = "idle";
-                message.textContent = "";
-                button.disabled = true;
-                button.classList.add("is-loading");
-                buttonLabel.textContent = "Signing in...";
+                let adminCredentialsAccepted = false;
+                setMessage("");
+                setLoading(true, selectedRole === "admin" ? "Signing in..." : "Sending link...");
 
                 try {
-                    await signInWithEmailAndPassword(auth, email, passwordValue);
+                    if (isSignInWithEmailLink(firebaseAuth, window.location.href)) {
+                        await completeResidentSignIn(email);
+                        return;
+                    }
 
-                    message.dataset.state = "success";
-                    message.textContent = "Login successful! Opening dashboard...";
+                    if (selectedRole === "resident") {
+                        const actionCodeSettings = {
+                            url: `${window.location.origin}${window.location.pathname}`,
+                            handleCodeInApp: true
+                        };
+                        await sendSignInLinkToEmail(firebaseAuth, email, actionCodeSettings);
+                        localStorage.setItem(savedEmailKey, email);
+                        setLoading(false, "Email me a sign-in link");
+                        showCheckEmail(email);
+                        return;
+                    }
 
-                    window.location.href = "./index.html";
+                    const credential = await signInWithEmailAndPassword(firebaseAuth, email, passwordValue);
+                    adminCredentialsAccepted = true;
+                    const role = await getUserRole(credential.user);
+                    if (role !== "admin") {
+                        await signOut(firebaseAuth);
+                        setMessage(
+                            role === "resident"
+                                ? "This account is registered as a resident. Choose Resident to sign in."
+                                : "This account has no assigned role. Ask an administrator to assign the admin role.",
+                            "error"
+                        );
+                        setLoading(false, "Sign In");
+                        return;
+                    }
+                    window.location.replace("./index.html");
                 } catch (error) {
                     console.error("Login error:", error.code, error.message);
+                    if (adminCredentialsAccepted) {
+                        try {
+                            await signOut(firebaseAuth);
+                        } catch (signOutError) {
+                            console.error("Could not clear the unverified admin session:", signOutError);
+                        }
+                    }
 
                     const errors = {
                         "auth/invalid-credential": "Incorrect email or password.",
@@ -261,25 +443,65 @@
                         "auth/user-disabled": "This account has been disabled. Contact your system administrator.",
                         "auth/too-many-requests": "Too many attempts. Please try again later.",
                         "auth/network-request-failed": "Network error. Check your internet connection.",
-                        "auth/operation-not-allowed": "Email/Password sign-in is not enabled in Firebase."
+                        "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase.",
+                        "auth/invalid-action-code": "This sign-in link is invalid or has already been used.",
+                        "auth/unauthorized-continue-uri": "This website domain is not authorized in Firebase.",
+                        "auth/unauthorized-domain": "This website domain is not authorized in Firebase."
                     };
 
-                    message.dataset.state = "error";
-                    message.textContent =
+                    setMessage(
                         errors[error.code] ||
-                        "We couldn't sign you in. Please check your details and try again.";
-
-                    button.disabled = false;
-                    button.classList.remove("is-loading");
-                    buttonLabel.textContent = "Sign In";
+                        (selectedRole === "resident"
+                            ? "We couldn't send the sign-in link. Check your email and Firebase Email Link settings."
+                            : "We couldn't sign you in. Please check your details and try again."),
+                        "error"
+                    );
+                    setLoading(false, selectedRole === "admin" ? "Sign In" : "Email me a sign-in link");
                 }
+            });
+
+            async function sendResidentLink() {
+                const email = emailInput.value.trim();
+                if (!email || !emailInput.checkValidity()) {
+                    emailInput.focus();
+                    setMessage("Enter a valid email address to receive your sign-in link.", "error");
+                    return;
+                }
+                resendButton.disabled = true;
+                resendButton.classList.add("is-loading");
+                try {
+                    await sendSignInLinkToEmail(firebaseAuth, email, {
+                        url: `${window.location.origin}${window.location.pathname}`,
+                        handleCodeInApp: true
+                    });
+                    localStorage.setItem(savedEmailKey, email);
+                    showCheckEmail(email);
+                    resendMessage.textContent = "A new sign-in link has been sent.";
+                } catch (error) {
+                    console.error("Resend email-link error:", error);
+                    resendButton.classList.remove("is-loading");
+                    resendMessage.textContent = error.code === "auth/unauthorized-continue-uri"
+                        || error.code === "auth/unauthorized-domain"
+                        ? "This website domain is not authorized in Firebase."
+                        : "We couldn't send another link. Check your connection and try again.";
+                    resendButton.disabled = false;
+                    resendLabel.textContent = "Resend link";
+                }
+            }
+
+            resendButton.addEventListener("click", sendResidentLink);
+            changeEmailButton.addEventListener("click", () => {
+                if (cooldownInterval !== null) window.clearInterval(cooldownInterval);
+                cooldownInterval = null;
+                checkEmailState.hidden = true;
+                form.hidden = false;
+                setMessage("");
+                emailInput.focus();
             });
         } catch (error) {
             console.error("Firebase loading error:", error);
 
-            message.dataset.state = "error";
-            message.textContent =
-                "The sign-in service couldn't be loaded. Check your connection and try again.";
+            setMessage("The sign-in service couldn't be loaded. Check your connection and try again.", "error");
         }
     </script>
 </body>

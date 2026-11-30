@@ -1,0 +1,119 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "waterLevel": {
+      ".read": "auth != null",
+      ".write": "auth != null && newData.exists() && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'device')",
+      ".validate": "newData.hasChildren(['distance_cm', 'updated'])",
+      "distance_cm": {
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      },
+      "updated": {
+        ".validate": "newData.isNumber() && newData.val() > 0"
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "sensorData": {
+      ".read": "auth != null",
+      ".write": "auth != null && newData.exists() && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'device')",
+      ".validate": "newData.hasChildren(['distance_cm', 'updated'])",
+      "distance_cm": {
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      },
+      "updated": {
+        ".validate": "newData.isNumber() && newData.val() > 0"
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "history": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".validate": "newData.hasChildren()",
+      "$timestamp": {
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (root.child('users').child(auth.uid).child('role').val() === 'device' && !data.exists() && newData.exists()))",
+        ".validate": "newData.hasChildren(['distance_cm', 'status', 'updated'])",
+        "distance_cm": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'Normal' || newData.val() === 'Warning' || newData.val() === 'Alert' || newData.val() === 'Critical')"
+        },
+        "updated": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "alerts": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+    },
+    "settings": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".validate": "newData.hasChildren()",
+      "maxWaterLevel": {
+        ".read": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() > 0"
+      },
+      "max_water_level": {
+        ".read": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() > 0"
+      },
+      "warningLevel": {
+        ".read": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() > 0"
+      },
+      "warningThreshold": {
+        ".read": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() > 0"
+      },
+      "warning_level": {
+        ".read": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() > 0"
+      },
+      "criticalLevel": {
+        ".read": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() > 0"
+      },
+      "criticalThreshold": {
+        ".read": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() > 0"
+      },
+      "critical_level": {
+        ".read": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() > 0"
+      }
+    },
+    "users": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (auth.uid === $uid && !data.exists() && newData.child('role').val() === 'resident' && newData.child('email').val() === auth.token.email))",
+        ".validate": "newData.hasChildren(['email', 'role', 'name', 'createdAt'])",
+        "email": {
+          ".validate": "newData.isString() && newData.val().length > 2 && newData.val().length <= 254"
+        },
+        "role": {
+          ".validate": "newData.isString() && (newData.val() === 'admin' || newData.val() === 'resident' || newData.val() === 'device')"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

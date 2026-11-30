@@ -3,10 +3,15 @@
     "source": "functions",
     "runtime": "nodejs22"
   },
+  "database": {
+    "rules": "database.rules.json"
+  },
   "hosting": {
+    "site": "waterwatch-bolinao",
     "public": ".",
     "ignore": [
       "firebase.json",
+      "database.rules.json",
       "wrangler.jsonc",
       "**/.*",
       "**/node_modules/**",

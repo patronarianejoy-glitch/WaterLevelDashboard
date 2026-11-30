@@ -106,6 +106,25 @@ export const askWaterWatchAssistant = onCall(
                 throw new HttpsError("unauthenticated", "Sign in to use the WaterWatch AI Assistant.");
             }
 
+            let roleSnapshot;
+            try {
+                roleSnapshot = await getDatabase()
+                    .ref(`users/${request.auth.uid}/role`)
+                    .get();
+            } catch (error) {
+                logBackendFailure("FIREBASE_PERMISSION_ERROR", "role_read", error);
+                throw new HttpsError(
+                    "unavailable",
+                    "Your account role could not be verified. Please try again later."
+                );
+            }
+            if (roleSnapshot.val() !== "admin") {
+                throw new HttpsError(
+                    "permission-denied",
+                    "Administrator access is required to use the WaterWatch AI Assistant."
+                );
+            }
+
             const messages = validateMessages(request.data?.messages);
             console.info("[WaterWatch AI] Callable request received", {
                 functionName: "askWaterWatchAssistant",
