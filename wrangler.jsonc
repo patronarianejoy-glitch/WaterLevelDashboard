@@ -1,0 +1,9 @@
+{
+  "name": "waterwatch-ai",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-11-26",
+  "vars": {
+    "FIREBASE_DATABASE_URL": "https://waterlevelmonitoringsyst-30a3c-default-rtdb.europe-west1.firebasedatabase.app",
+    "ALLOWED_ORIGINS": "https://waterlevelmonitoringsyst-30a3c.web.app,https://waterlevelmonitoringsyst-30a3c.firebaseapp.com,http://localhost:5000,http://127.0.0.1:5000"
+  }
+}

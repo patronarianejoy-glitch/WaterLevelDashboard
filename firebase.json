@@ -1,0 +1,17 @@
+{
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs22"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "wrangler.jsonc",
+      "**/.*",
+      "**/node_modules/**",
+      "functions/**",
+      "cloudflare/**"
+    ]
+  }
+}

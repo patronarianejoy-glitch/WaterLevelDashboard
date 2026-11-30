@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0F172A">
+    <title>Sign In | WaterWatch</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="login-page">
+    <main class="login-shell">
+        <section class="brand-panel" aria-labelledby="brandName">
+            <header class="brand-header">
+                <a class="brand-lockup" href="./login.html" aria-label="WaterWatch home">
+                    <svg class="brand-symbol" viewBox="0 0 48 48" aria-hidden="true">
+                        <path d="M24 4.5C19.2 12.1 11.5 20.3 11.5 28.1a12.5 12.5 0 0 0 25 0C36.5 20.3 28.8 12.1 24 4.5Z" />
+                        <path d="M16.5 28.5c2.4-2 4.8-2 7.2 0s4.8 2 7.2 0" />
+                        <path d="M17.5 33c2-1.6 4-1.6 6 0s4 1.6 6 0" />
+                    </svg>
+                    <span id="brandName">Water<span class="brand-accent">Watch</span></span>
+                </a>
+                <p class="brand-system-name">Water-Level Monitoring and Warning System</p>
+            </header>
+
+            <div class="brand-copy">
+                <p class="eyebrow"><span class="eyebrow-line"></span>SMART WATER MONITORING</p>
+                <h1>Clarity when<br>water levels <span>rise.</span></h1>
+                <p class="brand-description">Monitor water levels. Detect rising waters. Stay informed.</p>
+            </div>
+
+            <ul class="feature-list" aria-label="WaterWatch features">
+                <li>
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M3 12h3l2.2-6 4.1 12 2.4-7H21"/><path d="M4 20h16"/></svg>
+                    </span>
+                    <span>Real-time Monitoring</span>
+                </li>
+                <li>
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg>
+                    </span>
+                    <span>Early Warnings</span>
+                </li>
+                <li>
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.2 8.2 8 10 4.8-1.8 8-5 8-10V6l-8-3Z"/><path d="M9 12.5 11 14.5l4.5-5"/></svg>
+                    </span>
+                    <span>Safer Communities</span>
+                </li>
+            </ul>
+
+            <div class="river-scene" role="img" aria-label="Illustration of a river monitoring station among mountains">
+                <svg class="river-art" viewBox="0 0 900 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="sky" x1="0" y1="0" x2="0.9" y2="1">
+                            <stop offset="0" stop-color="#1E293B"/>
+                            <stop offset="1" stop-color="#0F172A"/>
+                        </linearGradient>
+                        <linearGradient id="river" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#64748B"/>
+                            <stop offset=".48" stop-color="#334155"/>
+                            <stop offset="1" stop-color="#1E293B"/>
+                        </linearGradient>
+                        <linearGradient id="riverGlow" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0" stop-color="#64748B" stop-opacity="0"/>
+                            <stop offset=".5" stop-color="#64748B" stop-opacity=".42"/>
+                            <stop offset="1" stop-color="#64748B" stop-opacity="0"/>
+                        </linearGradient>
+                        <linearGradient id="solar" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#94A3B8"/>
+                            <stop offset="1" stop-color="#64748B"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="900" height="440" fill="url(#sky)"/>
+                    <circle cx="710" cy="82" r="44" fill="#64748B" opacity=".12"/>
+                    <circle cx="710" cy="82" r="65" fill="none" stroke="#94A3B8" stroke-opacity=".15"/>
+                    <path d="m0 213 126-119 99 88 122-134 158 160 121-124 123 135 151-84v153H0Z" fill="#111827"/>
+                    <path d="m0 238 145-101 118 105 111-120 143 122 132-105 116 97 135-76v113H0Z" fill="#1E293B"/>
+                    <path d="m108 111 18-17 26 24-19-7-11 5ZM329 72l18-24 34 36-25-13-15 9ZM640 111l26-27 35 38-27-13-17 10Z" fill="#AEBACB" opacity=".45"/>
+                    <path d="M0 235c122-18 205 17 310 2s177-25 279-1 204 17 311-5v209H0Z" fill="#0F172A"/>
+                    <path d="M0 269c135-24 213-3 322 8 132 14 219-33 328-18 97 14 156 28 250 5v176H0Z" fill="url(#river)"/>
+                    <path d="M0 293c129-14 208 11 329 20 123 9 228-24 332-15s161 25 239 14" fill="none" stroke="url(#riverGlow)" stroke-width="3"/>
+                    <path d="M0 326c126-11 211 12 322 18m61 4c81 0 136-13 201-14m54 2c91 4 155 17 262 8M0 371c107-9 169 4 239 11m128 0c81 3 134-7 189-10m70 7c84-1 158 13 274 5" fill="none" stroke="#94A3B8" stroke-opacity=".24" stroke-width="2"/>
+                    <path d="M75 283c28-9 58-9 88 0m93 22c21-6 45-6 69 0m336-13c24-7 50-7 76 0m-559 65c24-6 48-5 71 1m323 22c32-7 62-6 94 1" fill="none" stroke="#F8FAFC" stroke-opacity=".16" stroke-width="2"/>
+                    <path d="M616 277c7-23 27-36 49-36 23 0 42 13 49 36" fill="none" stroke="#64748B" stroke-opacity=".55" stroke-width="2"/>
+                    <path d="M603 277c9-34 34-52 62-52s53 18 62 52" fill="none" stroke="#64748B" stroke-opacity=".32" stroke-width="2"/>
+                    <path d="M590 277c10-46 40-68 75-68s65 22 75 68" fill="none" stroke="#64748B" stroke-opacity=".18" stroke-width="2"/>
+                    <g stroke="#D8E0E9" stroke-width="3" stroke-linecap="round">
+                        <path d="M655 275V124"/>
+                        <path d="M646 275h18"/>
+                        <path d="M649 154h12M649 176h12M649 198h12M649 220h12M649 242h12"/>
+                        <path d="M655 124V109"/>
+                    </g>
+                    <rect x="638" y="106" width="34" height="19" rx="4" fill="#0F172A" stroke="#64748B" stroke-width="2"/>
+                    <circle cx="655" cy="115.5" r="3" fill="#94A3B8"/>
+                    <path d="M653 106 643 77h64l-12 29" fill="#1E293B" stroke="#64748B" stroke-width="2"/>
+                    <path d="m648 83 11 20m2-20 11 20m2-20 11 20M647 91h53m-50 7h51" stroke="#94A3B8" stroke-width="2" opacity=".8"/>
+                    <path d="M642 275v25m27-25v25m-39 0h52" fill="none" stroke="#D8E0E9" stroke-width="3"/>
+                    <path d="M627 298h59l-5 8h-49Z" fill="#718096"/>
+                    <path d="M638 309h40v4h-40z" fill="#64748B" opacity=".75"/>
+                    <path d="M0 255c44-12 80-9 119 0-40 10-78 12-119 3m761-18c47-11 89-8 139 4-44 10-94 10-139 1" fill="#111827" opacity=".85"/>
+                </svg>
+
+                <div class="scene-vignette" aria-hidden="true"></div>
+                <div class="live-panel" aria-label="Live Water Level, live visualization">
+                    <div class="live-panel-heading">
+                        <span class="live-drop" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 2.8C9.2 7.2 5 11.2 5 15.5a7 7 0 0 0 14 0c0-4.3-4.2-8.3-7-12.7Z"/><path d="M8.5 16c.4 1.7 1.6 2.7 3.5 3"/></svg>
+                        </span>
+                        <span class="live-title">Live Water Level</span>
+                        <span class="live-badge"><span></span>LIVE</span>
+                    </div>
+                    <div class="live-visual" aria-hidden="true">
+                        <div class="live-wave"><span></span><span></span></div>
+                        <div class="live-level-mark"><i></i><i></i><i></i><i></i><i></i><b></b></div>
+                    </div>
+                </div>
+            </div>
+            <p class="brand-footnote">Environmental awareness, delivered with confidence.</p>
+        </section>
+
+        <section class="login-panel" aria-labelledby="loginHeading">
+            <div class="login-top-brand">
+                <svg class="brand-symbol" viewBox="0 0 48 48" aria-hidden="true">
+                    <path d="M24 4.5C19.2 12.1 11.5 20.3 11.5 28.1a12.5 12.5 0 0 0 25 0C36.5 20.3 28.8 12.1 24 4.5Z" />
+                    <path d="M16.5 28.5c2.4-2 4.8-2 7.2 0s4.8 2 7.2 0" />
+                    <path d="M17.5 33c2-1.6 4-1.6 6 0s4 1.6 6 0" />
+                </svg>
+                <div>
+                    <p class="login-brand-name">Water<span class="brand-accent">Watch</span></p>
+                    <p class="login-brand-caption">Water-Level Monitoring and Warning System</p>
+                </div>
+            </div>
+
+            <div class="login-container">
+                <div class="login-heading">
+                    <p class="login-kicker">SECURE SYSTEM ACCESS</p>
+                    <h2 id="loginHeading">Welcome to WaterWatch</h2>
+                    <p class="login-subtitle">Water-Level Monitoring and Warning System</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="field-group">
+                        <label for="email">Email Address</label>
+                        <div class="input-wrap">
+                            <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Enter your email address"
+                                autocomplete="username"
+                                inputmode="email"
+                                aria-describedby="loginMessage"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrap password-field">
+                            <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                aria-describedby="loginMessage"
+                                required
+                            >
+                            <button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"></path>
+                                    <circle cx="12" cy="12" r="2.5"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-button" id="loginButton">
+                        <span class="button-spinner" aria-hidden="true"></span>
+                        <span class="button-label">Sign In</span>
+                        <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                    </button>
+
+                    <p id="loginMessage" role="status" aria-live="polite" data-state="idle"></p>
+                </form>
+
+                <div class="security-note">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 3 5 6v5c0 4.5 2.9 8 7 10 4.1-2 7-5.5 7-10V6l-7-3Z"></path>
+                        <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                    <span>Secure Authentication</span>
+                </div>
+            </div>
+
+            <footer class="login-footer">
+                <svg class="footer-mark" viewBox="0 0 48 48" aria-hidden="true">
+                    <path d="M24 4.5C19.2 12.1 11.5 20.3 11.5 28.1a12.5 12.5 0 0 0 25 0C36.5 20.3 28.8 12.1 24 4.5Z" />
+                    <path d="M16.5 28.5c2.4-2 4.8-2 7.2 0s4.8 2 7.2 0" />
+                    <path d="M17.5 33c2-1.6 4-1.6 6 0s4 1.6 6 0" />
+                </svg>
+                <span>Water-Level Monitoring and Warning System</span>
+            </footer>
+        </section>
+    </main>
+
+    <script type="module">
+        const message = document.getElementById("loginMessage");
+        const form = document.getElementById("loginForm");
+        const button = document.getElementById("loginButton");
+        const buttonLabel = button.querySelector(".button-label");
+        const password = document.getElementById("password");
+        const passwordToggle = document.getElementById("passwordToggle");
+
+        passwordToggle.addEventListener("click", () => {
+            const isVisible = password.type === "text";
+            password.type = isVisible ? "password" : "text";
+            passwordToggle.setAttribute("aria-pressed", String(!isVisible));
+            passwordToggle.setAttribute("aria-label", isVisible ? "Show password" : "Hide password");
+        });
+
+        try {
+            const { auth } = await import("./firebase.js");
+
+            const { signInWithEmailAndPassword } = await import(
+                "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"
+            );
+
+            form.addEventListener("submit", async (event) => {
+                event.preventDefault();
+
+                const email = document.getElementById("email").value.trim();
+                const passwordValue = password.value;
+
+                message.dataset.state = "idle";
+                message.textContent = "";
+                button.disabled = true;
+                button.classList.add("is-loading");
+                buttonLabel.textContent = "Signing in...";
+
+                try {
+                    await signInWithEmailAndPassword(auth, email, passwordValue);
+
+                    message.dataset.state = "success";
+                    message.textContent = "Login successful! Opening dashboard...";
+
+                    window.location.href = "./index.html";
+                } catch (error) {
+                    console.error("Login error:", error.code, error.message);
+
+                    const errors = {
+                        "auth/invalid-credential": "Incorrect email or password.",
+                        "auth/invalid-email": "Please enter a valid email address.",
+                        "auth/user-not-found": "No account was found for that email address.",
+                        "auth/wrong-password": "Incorrect email or password.",
+                        "auth/user-disabled": "This account has been disabled. Contact your system administrator.",
+                        "auth/too-many-requests": "Too many attempts. Please try again later.",
+                        "auth/network-request-failed": "Network error. Check your internet connection.",
+                        "auth/operation-not-allowed": "Email/Password sign-in is not enabled in Firebase."
+                    };
+
+                    message.dataset.state = "error";
+                    message.textContent =
+                        errors[error.code] ||
+                        "We couldn't sign you in. Please check your details and try again.";
+
+                    button.disabled = false;
+                    button.classList.remove("is-loading");
+                    buttonLabel.textContent = "Sign In";
+                }
+            });
+        } catch (error) {
+            console.error("Firebase loading error:", error);
+
+            message.dataset.state = "error";
+            message.textContent =
+                "The sign-in service couldn't be loaded. Check your connection and try again.";
+        }
+    </script>
+</body>
+</html>

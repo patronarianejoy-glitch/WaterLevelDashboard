@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0F172A">
+    <title>WaterWatch Dashboard</title>
+    <script>
+        (() => {
+            try {
+                const theme = localStorage.getItem("waterwatch.theme") === "light" ? "light" : "dark";
+                document.documentElement.dataset.theme = theme;
+                document.querySelector('meta[name="theme-color"]').content =
+                    theme === "light" ? "#F8FAFC" : "#0F172A";
+            } catch (error) {
+                document.documentElement.dataset.theme = "dark";
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-shell" id="dashboardShell">
+        <button class="nav-backdrop" id="navBackdrop" type="button" aria-label="Close navigation"></button>
+
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <a class="sidebar-brand" href="#overview" aria-label="WaterWatch Dashboard" data-dashboard-view="overview">
+                <span class="sidebar-brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 3.2S5.5 10.1 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.1 12 3.2 12 3.2Z"/><path d="M9.1 15.1a3 3 0 0 0 3 3"/></svg>
+                </span>
+                <span class="sidebar-brand-copy"><strong>WaterWatch</strong><small>MONITORING SYSTEM</small></span>
+            </a>
+
+            <p class="sidebar-label">WORKSPACE</p>
+            <nav class="sidebar-nav" aria-label="Dashboard sections">
+                <a class="sidebar-link is-active" href="#overview" data-dashboard-view="overview" aria-current="page">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>
+                    <span>Overview</span>
+                </a>
+                <a class="sidebar-link" href="#assistant" data-dashboard-view="assistant">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.9L4 20l3.8-.8A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9 10h.01M15 10h.01M9 14c1.7 1.4 4.3 1.4 6 0"/></svg>
+                    <span>AI Assistant</span>
+                </a>
+                <a class="sidebar-link" href="#monitoring" data-dashboard-view="monitoring">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2S5.5 10.1 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.1 12 3.2 12 3.2Z"/><path d="M9.1 15.1a3 3 0 0 0 3 3"/></svg>
+                    <span>Live Monitoring</span>
+                </a>
+                <a class="sidebar-link" href="#history" data-dashboard-view="history">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/></svg>
+                    <span>Historical Water Level</span>
+                </a>
+                <a class="sidebar-link" href="#alerts" data-dashboard-view="alerts">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                    <span>Alerts &amp; Notifications</span>
+                    <span class="nav-count" id="navAlertCount" aria-label="Active alerts">--</span>
+                </a>
+                <a class="sidebar-link" href="#settings" data-dashboard-view="settings">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-system-state">
+                    <span class="system-state-mark" aria-hidden="true"></span>
+                    <span><strong>Database status</strong><small id="sidebarConnection">Checking connection</small></span>
+                </div>
+                <button class="logout-button" id="logoutButton" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="dashboard-header">
+                <div class="header-title-group">
+                    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                    </button>
+                    <div>
+                        <p class="header-eyebrow">WATER-LEVEL MONITORING AND WARNING SYSTEM</p>
+                        <h1 id="dashboardPageTitle">Overview</h1>
+                        <p class="header-subtitle" id="dashboardPageSubtitle">A concise view of current conditions and recent activity.</p>
+                    </div>
+                </div>
+                <div class="header-account">
+                    <div class="connection-status" id="connectionStatus" data-state="loading" role="status" aria-live="polite">
+                        <span class="connection-dot" id="connectionDot" aria-hidden="true"></span>
+                        <span id="databaseConnection">Checking sign-in...</span>
+                    </div>
+                    <time class="header-clock" id="dashboardClock"></time>
+                    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to light mode">
+                        <svg class="theme-toggle-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg>
+                        <svg class="theme-toggle-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+                        <span id="themeToggleLabel">Dark Mode</span>
+                    </button>
+                    <div class="account-chip">
+                        <span class="account-avatar" id="userInitials" aria-hidden="true">WW</span>
+                        <span class="account-email" id="userEmail">Loading account...</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+            <section class="dashboard-view overview-view is-active" id="overview" aria-labelledby="dashboardPageTitle">
+            <section class="metrics-grid" aria-label="Current monitoring summary">
+                    <article class="metric-card metric-card--level">
+                        <div class="metric-topline"><span class="metric-icon metric-icon--cyan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2S5.5 10.1 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.1 12 3.2 12 3.2Z"/><path d="M9.1 15.1a3 3 0 0 0 3 3"/></svg></span><span class="metric-context">LATEST READING</span></div>
+                        <p class="metric-label">Current Water Level</p>
+                        <p class="metric-value" id="waterLevelReading">-- m</p>
+                        <p class="metric-footnote">Latest sensor measurement</p>
+                    </article>
+
+                    <article class="metric-card">
+                        <div class="metric-topline"><span class="metric-icon metric-icon--blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2S5.5 10.1 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.1 12 3.2 12 3.2Z"/><path d="M8.5 14.5a3.5 3.5 0 0 0 3.5 3.5"/></svg></span><span class="metric-context">OF MAXIMUM</span></div>
+                        <p class="metric-label">Water Level Percentage</p>
+                        <p class="metric-value" id="waterLevelPercent">--%</p>
+                        <div class="metric-progress" role="progressbar" aria-label="Water level percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="levelProgress"></span></div>
+                    </article>
+
+                    <article class="metric-card">
+                        <div class="metric-topline"><span class="metric-icon metric-icon--slate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12.1V21M8 5.3l8 4.6"/></svg></span><span class="metric-context">SENSOR INPUT</span></div>
+                        <p class="metric-label">Distance Measurement</p>
+                        <p class="metric-value" id="distanceReading">-- m</p>
+                        <p class="metric-footnote">Distance to sensor</p>
+                    </article>
+
+                    <article class="metric-card">
+                        <div class="metric-topline"><span class="metric-icon metric-icon--status" id="statusMetricIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 16H3L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span><span class="metric-context">THRESHOLD STATUS</span></div>
+                        <p class="metric-label">Water Status</p>
+                        <p class="metric-value metric-value--status state-text--unavailable" id="systemStatus">Waiting for data</p>
+                        <p class="metric-footnote" id="activeAlerts">No alert status yet</p>
+                    </article>
+                </section>
+
+                <section class="overview-support-grid" aria-label="Overview details">
+                    <article class="panel overview-trend-panel">
+                        <div class="panel-heading">
+                            <div><p class="section-kicker">RECENT READINGS</p><h2>Water-Level Trend</h2></div>
+                            <a class="overview-card-link" href="#history" data-dashboard-view="history">View history</a>
+                        </div>
+                        <div class="overview-trend-plot">
+                            <svg id="overviewTrendSvg" viewBox="0 0 600 180" role="img" aria-label="Recent water-level trend from Firebase history" hidden></svg>
+                            <p id="overviewTrendEmpty">Trend will appear when timestamped sensor readings are available.</p>
+                        </div>
+                        <p class="overview-trend-summary" id="overviewTrendSummary">No historical trend available.</p>
+                    </article>
+
+                    <article class="panel overview-alerts-panel">
+                        <div class="panel-heading">
+                            <div><p class="section-kicker">LATEST EVENTS</p><h2>Recent Alerts</h2></div>
+                            <a class="overview-card-link" href="#alerts" data-dashboard-view="alerts">View all</a>
+                        </div>
+                        <p class="overview-empty" id="overviewAlertsEmpty">No warning or critical events recorded.</p>
+                        <div class="overview-alert-list" id="overviewRecentAlerts" aria-live="polite"></div>
+                    </article>
+
+                    <article class="panel overview-system-panel">
+                        <div class="panel-heading">
+                            <div><p class="section-kicker">SYSTEM SNAPSHOT</p><h2>Quick System Information</h2></div>
+                        </div>
+                        <dl class="overview-system-list">
+                            <div><dt>Sensor connection</dt><dd id="overviewSensorStatus">Waiting for sensor data</dd></div>
+                            <div><dt>Last sensor update</dt><dd id="overviewSensorUpdated">Waiting for sensor data</dd></div>
+                            <div><dt>Controller</dt><dd>ESP32</dd></div>
+                            <div><dt>Warning / critical limits</dt><dd id="overviewThresholdSummary">Waiting for thresholds</dd></div>
+                        </dl>
+                    </article>
+                </section>
+                </section>
+
+                <section class="monitoring-grid dashboard-view" id="monitoring" aria-label="Water level monitoring" hidden>
+                    <article class="panel tank-panel">
+                        <div class="panel-heading">
+                            <div><p class="section-kicker">LIVE MONITORING</p><h2>Live Water Level</h2></div>
+                            <span class="reading-time"><span class="reading-time-dot"></span><span id="lastUpdated">Waiting for data</span></span>
+                        </div>
+
+                        <div class="tank-stage">
+                            <div class="tank-scale" aria-hidden="true"><span>MAX</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+                            <div class="tank-vessel" id="gaugeTank" role="img" aria-label="Water level unavailable">
+                                <div class="tank-fill" id="tankFill"><div class="tank-wave tank-wave--back"></div><div class="tank-wave tank-wave--front"></div></div>
+                                <div class="tank-readout"><span class="tank-drop" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2S5.5 10.1 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.1 12 3.2 12 3.2Z"/></svg></span><strong id="gaugeMeasurement" hidden><span id="waterLevelValue">--</span><small>m</small></strong><span class="tank-percent" id="gaugePercent" hidden>--% of capacity</span><span class="tank-waiting" id="gaugeWaiting">Waiting for sensor data...</span></div>
+                            </div>
+                            <div class="tank-side-label"><span>CONFIGURED MAXIMUM</span><strong id="maxLevelDisplay">-- m</strong></div>
+                        </div>
+
+                        <div class="tank-footer">
+                            <div><span class="footer-label">CURRENT STATUS</span><span class="state-pill state-pill--unavailable" id="levelStatus">Waiting for data</span></div>
+                            <div class="live-sensor-connection-item"><span class="footer-label">SENSOR CONNECTION</span><strong id="liveSensorConnection" data-state="loading">Waiting for sensor data</strong></div>
+                            <div class="tank-capacity"><span>Tank capacity</span><strong id="tankCapacity">Not configured</strong></div>
+                        </div>
+                    </article>
+
+                    <article class="panel alert-panel" id="thresholdMonitor" aria-live="polite">
+                        <div class="panel-heading alert-panel-heading">
+                            <div><p class="section-kicker">THRESHOLD MONITOR</p><h2>Alerts and Warnings</h2></div>
+                            <span class="alert-symbol" id="alertSymbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 21 19H3L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span>
+                        </div>
+
+                        <div class="alert-state" id="warningPanel" data-state="unavailable">
+                            <span class="alert-state-marker" aria-hidden="true"></span>
+                            <div><p class="alert-title" id="alertTitle">Awaiting sensor data</p><p class="alert-message" id="alertMessage">The dashboard will show a status when a reading is available.</p></div>
+                        </div>
+
+                        <div class="alert-reading-row"><span>Current reading</span><strong id="alertReading">-- m</strong></div>
+                        <div class="threshold-list">
+                            <div class="threshold-item threshold-item--normal"><span class="threshold-indicator"></span><span>Normal</span><strong id="normalThreshold">Waiting for thresholds</strong></div>
+                            <div class="threshold-item threshold-item--warning"><span class="threshold-indicator"></span><span>Warning</span><strong id="warningThreshold">Not set</strong></div>
+                            <div class="threshold-item threshold-item--critical"><span class="threshold-indicator"></span><span>Critical</span><strong id="criticalThreshold">Not set</strong></div>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="assistant-section dashboard-view" id="assistant" aria-labelledby="assistantTitle" hidden>
+                    <div class="assistant-heading">
+                        <div>
+                            <p class="section-kicker">SMART MONITORING</p>
+                            <h2 id="assistantTitle">WaterWatch AI Assistant</h2>
+                            <p>Your intelligent water-level monitoring companion.</p>
+                        </div>
+                        <span class="assistant-service-badge"><span aria-hidden="true"></span>AI-powered monitoring</span>
+                    </div>
+                    <div class="assistant-layout">
+                        <section class="assistant-overview assistant-generated panel" aria-labelledby="assistantOverviewTitle">
+                            <div class="assistant-generated-heading assistant-overview-heading">
+                                <div>
+                                    <p class="section-kicker">AI-GENERATED OVERVIEW</p>
+                                    <h3 id="assistantOverviewTitle">Current monitoring summary</h3>
+                                </div>
+                                <div class="assistant-overview-controls">
+                                    <span id="assistantAnalysisTime">Not generated</span>
+                                    <button class="assistant-refresh" id="assistantAnalysisButton" type="button">Generate AI Analysis</button>
+                                </div>
+                            </div>
+                            <div class="assistant-overview-summary" id="assistantAnalysisSummary" role="status" aria-live="polite">
+                                <p>Generate an AI analysis for a plain-language summary of the latest available Firebase readings and history.</p>
+                            </div>
+                            <p class="assistant-source-note">This overview uses available sensor readings and history from Firebase. AI analysis is advisory and may be incomplete; always follow official weather and emergency warnings.</p>
+                        </section>
+
+                        <section class="assistant-chat panel" aria-labelledby="assistantChatTitle">
+                            <div class="assistant-chat-heading">
+                                <div><p class="section-kicker">ASK WATERWATCH</p><h3 id="assistantChatTitle">Monitoring Assistant</h3></div>
+                                <button class="assistant-clear" id="assistantClearButton" type="button">Clear conversation</button>
+                            </div>
+                            <div class="assistant-messages" id="assistantMessages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="AI Assistant conversation">
+                                <article class="assistant-message assistant-message--assistant">
+                                    <span class="assistant-message-avatar" aria-hidden="true">AI</span>
+                                    <div class="assistant-message-content">
+                                        <p>I can explain the latest sensor reading, compare it with your configured thresholds, and summarize available history. What would you like to know?</p>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class="assistant-suggestions" aria-label="Suggested questions">
+                                <button type="button" data-assistant-question="What is the current water level?">Current water level</button>
+                                <button type="button" data-assistant-question="Is there a possible flood risk?">Possible flood risk</button>
+                                <button type="button" data-assistant-question="What is the current flood status?">Current flood status</button>
+                                <button type="button" data-assistant-question="Is the sensor connected?">Sensor connection</button>
+                                <button type="button" data-assistant-question="Summarize today's water-level monitoring data.">Today's summary</button>
+                                <button type="button" data-assistant-question="What should residents do during a critical water level?">Safety recommendations</button>
+                            </div>
+                            <form class="assistant-form" id="assistantForm">
+                                <label class="visually-hidden" for="assistantInput">Ask a water-level question</label>
+                                <textarea id="assistantInput" name="question" rows="1" maxlength="500" placeholder="Ask about water levels, trends, or safety..." required></textarea>
+                                <button id="assistantSendButton" type="submit" aria-label="Send message">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.9-7.9L2 9.2 21 3Z"/><path d="M10 13 21 3"/></svg>
+                                </button>
+                            </form>
+                            <p class="assistant-disclaimer">AI responses are advisory only. Follow official weather, emergency, and disaster-management warnings. Never enter floodwater; contact local emergency services when in danger.</p>
+                        </section>
+                    </div>
+                </section>
+
+                <section class="panel history-panel dashboard-view" id="history" aria-labelledby="historyTitle" hidden>
+                    <div class="panel-heading"><div><p class="section-kicker">READING HISTORY</p><h2 id="historyTitle">Historical Water Levels</h2></div><span class="history-unit">Water level · meters</span></div>
+                    <div class="history-controls" role="group" aria-label="Filter historical readings">
+                        <button class="history-filter is-active" type="button" data-range="today" aria-pressed="true">Today</button>
+                        <button class="history-filter" type="button" data-range="7" aria-pressed="false">Last 7 Days</button>
+                        <button class="history-filter" type="button" data-range="30" aria-pressed="false">Last 30 Days</button>
+                    </div>
+                    <p class="history-data-note" id="historyDataNote" aria-live="polite">Waiting for timestamped sensor readings.</p>
+                    <div class="history-empty" id="historyEmpty">
+                        <span class="history-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 19.5h18M5.5 16l4.2-4.5 3.2 2.4 5.6-7"/><path d="M15.5 6.9H19v3.5"/></svg></span>
+                        <div><strong id="historyEmptyTitle">Waiting for historical data</strong><p id="historyEmptyMessage">The chart will appear when timestamped sensor readings are available.</p></div>
+                    </div>
+                    <div class="history-chart" id="historyChart" hidden>
+                        <div class="history-latest" id="historyLatest"></div>
+                        <div class="history-plot">
+                            <svg id="historySvg" viewBox="0 0 800 260" role="img" aria-label="Historical water level chart"></svg>
+                            <div class="history-tooltip" id="historyTooltip" role="tooltip" hidden></div>
+                        </div>
+                    </div>
+                    <div class="history-stat-grid" aria-label="Filtered history summary">
+                        <article><span>Highest recorded</span><strong id="historyHighest">--</strong></article>
+                        <article><span>Lowest recorded</span><strong id="historyLowest">--</strong></article>
+                        <article><span>Readings in range</span><strong id="historyReadingCount">0</strong></article>
+                    </div>
+                    <section class="history-table-section" aria-labelledby="historyTableTitle">
+                        <div class="history-table-heading"><h3 id="historyTableTitle">Timestamped Readings</h3></div>
+                        <p class="history-table-note" id="historyTableNote"></p>
+                        <div class="history-table-wrap">
+                            <table class="history-table">
+                                <thead><tr><th scope="col">Timestamp</th><th scope="col">Water level</th><th scope="col">Status</th></tr></thead>
+                                <tbody id="historyTableBody"></tbody>
+                            </table>
+                        </div>
+                        <p class="history-table-empty" id="historyTableEmpty">No timestamped readings are available for this date range.</p>
+                    </section>
+                </section>
+
+                <section class="panel recent-alerts-panel dashboard-view" id="alerts" aria-labelledby="recentAlertsTitle" hidden>
+                    <div class="panel-heading">
+                        <div><p class="section-kicker">EVENT LOG</p><h2 id="recentAlertsTitle">Recent Alerts</h2></div>
+                        <div class="alerts-heading-actions">
+                            <span class="unread-alert-count" id="unreadAlertCount">0 unread</span>
+                            <button class="alert-mark-all" id="markAllAlertsRead" type="button">Mark all as read</button>
+                        </div>
+                    </div>
+                    <p class="alerts-history-note" id="alertsHistoryNote">Recorded warnings and critical events from Firebase sensor history.</p>
+                    <div class="recent-alerts-empty" id="recentAlertsEmpty">No warning or critical events have been recorded.</div>
+                    <div class="recent-alerts-list" id="recentAlertsList" aria-live="polite"></div>
+                </section>
+
+                <section class="settings-page dashboard-view" id="settings" aria-labelledby="settingsTitle" hidden>
+                    <div class="settings-heading">
+                        <div><p class="section-kicker">SYSTEM CONTROL</p><h2 id="settingsTitle">Settings</h2><p>Configure thresholds, notifications, and your dashboard experience.</p></div>
+                        <span class="settings-heading-mark" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg>
+                        </span>
+                    </div>
+                    <div class="settings-layout">
+                        <nav class="settings-nav" aria-label="Settings sections">
+                            <button class="settings-nav-button is-active" type="button" data-settings-section="threshold-settings" aria-current="page"><span class="settings-nav-icon" aria-hidden="true">⌁</span>Water thresholds</button>
+                            <button class="settings-nav-button" type="button" data-settings-section="sensor-settings"><span class="settings-nav-icon" aria-hidden="true">◉</span>Sensor configuration</button>
+                            <button class="settings-nav-button" type="button" data-settings-section="notification-settings"><span class="settings-nav-icon" aria-hidden="true">♧</span>Notifications</button>
+                            <button class="settings-nav-button" type="button" data-settings-section="account-settings"><span class="settings-nav-icon" aria-hidden="true">◎</span>Account</button>
+                            <button class="settings-nav-button" type="button" data-settings-section="preference-settings"><span class="settings-nav-icon" aria-hidden="true">☷</span>System preferences</button>
+                        </nav>
+
+                        <div class="settings-sections">
+                            <section class="panel settings-section" id="threshold-settings" aria-labelledby="thresholdSettingsTitle">
+                                <div class="settings-section-heading"><div><p class="section-kicker">FIREBASE REALTIME DATABASE</p><h3 id="thresholdSettingsTitle">Water-Level Thresholds</h3><p>Changes are saved to the existing <code>settings</code> node and immediately used by live status monitoring.</p></div></div>
+                                <form id="thresholdSettingsForm" novalidate>
+                                    <div class="settings-form-grid">
+                                        <label class="settings-field" for="warningLevelInput"><span>Warning level <small>meters</small></span><input id="warningLevelInput" name="warningLevel" type="number" min="0.01" step="0.01" inputmode="decimal" required aria-describedby="thresholdFormMessage"></label>
+                                        <label class="settings-field" for="criticalLevelInput"><span>Critical level <small>meters</small></span><input id="criticalLevelInput" name="criticalLevel" type="number" min="0.01" step="0.01" inputmode="decimal" required aria-describedby="thresholdFormMessage"></label>
+                                    </div>
+                                    <div class="settings-current-thresholds">
+                                        <div class="threshold-item threshold-item--normal"><span class="threshold-indicator"></span><span>Normal</span><strong id="settingsNormalThreshold">Waiting for thresholds</strong></div>
+                                        <div class="threshold-item threshold-item--warning"><span class="threshold-indicator"></span><span>Warning</span><strong id="settingsWarningThreshold">Not set</strong></div>
+                                        <div class="threshold-item threshold-item--critical"><span class="threshold-indicator"></span><span>Critical</span><strong id="settingsCriticalThreshold">Not set</strong></div>
+                                    </div>
+                                    <p class="settings-form-message" id="thresholdFormMessage" role="status" aria-live="polite"></p>
+                                    <div class="settings-actions"><button class="settings-button settings-button--quiet" id="cancelThresholdsButton" type="button">Cancel</button><button class="settings-button settings-button--primary" id="saveThresholdsButton" type="submit">Save Changes</button></div>
+                                </form>
+                            </section>
+
+                            <section class="panel settings-section" id="sensor-settings" aria-labelledby="sensorSettingsTitle" hidden>
+                                <div class="settings-section-heading"><div><p class="section-kicker">CONNECTED HARDWARE</p><h3 id="sensorSettingsTitle">Sensor Configuration</h3><p>Connection state is based on the latest timestamped database reading.</p></div><span class="sensor-icon" aria-hidden="true">⌁</span></div>
+                                <dl class="sensor-details">
+                                    <div><dt>Sensor name</dt><dd>Water Level Sensor</dd></div>
+                                    <div><dt>Sensor type</dt><dd>AJ-SR04M Waterproof Ultrasonic Sensor</dd></div>
+                                    <div><dt>Controller</dt><dd>ESP32</dd></div>
+                                    <div><dt>Connection</dt><dd class="sensor-connection" id="sensorConnection">Waiting for sensor data</dd></div>
+                                    <div><dt>Latest update</dt><dd id="sensorUpdated">Waiting for sensor data</dd></div>
+                                </dl>
+                            </section>
+
+                            <section class="panel settings-section" id="notification-settings" aria-labelledby="notificationSettingsTitle" hidden>
+                                <div class="settings-section-heading"><div><p class="section-kicker">ALERT DELIVERY</p><h3 id="notificationSettingsTitle">Notification Preferences</h3><p>Choose which real sensor events should notify you in this dashboard.</p></div></div>
+                                <form id="notificationSettingsForm">
+                                    <div class="settings-toggle-list">
+                                        <label class="settings-toggle"><span><strong>Warning alerts</strong><small>Notify when a reading enters the warning range.</small></span><input id="prefWarningAlerts" type="checkbox"><span class="toggle-track" aria-hidden="true"></span></label>
+                                        <label class="settings-toggle"><span><strong>Critical alerts</strong><small>Notify when a reading reaches the critical threshold.</small></span><input id="prefCriticalAlerts" type="checkbox"><span class="toggle-track" aria-hidden="true"></span></label>
+                                        <label class="settings-toggle"><span><strong>In-dashboard notifications</strong><small>Show a notification when the reading changes into an enabled alert state.</small></span><input id="prefInAppAlerts" type="checkbox"><span class="toggle-track" aria-hidden="true"></span></label>
+                                        <label class="settings-toggle"><span><strong>Phone push notifications</strong><small>Preference only; push delivery becomes available after Firebase Cloud Messaging setup.</small></span><input id="prefPushAlerts" type="checkbox"><span class="toggle-track" aria-hidden="true"></span></label>
+                                    </div>
+                                    <div class="fcm-setup-note" id="fcmSetupState" role="status"><strong>Firebase Cloud Messaging setup required</strong><span>Phone push delivery needs a Web Push VAPID key, an HTTPS service worker, and a trusted sender/backend. This dashboard does not store FCM tokens or send push messages.</span></div>
+                                    <p class="settings-form-message" id="notificationFormMessage" role="status" aria-live="polite"></p>
+                                    <div class="settings-actions"><button class="settings-button settings-button--quiet" id="cancelNotificationsButton" type="button">Cancel</button><button class="settings-button settings-button--primary" type="submit">Save Changes</button></div>
+                                </form>
+                            </section>
+
+                            <section class="panel settings-section" id="account-settings" aria-labelledby="accountSettingsTitle" hidden>
+                                <div class="settings-section-heading"><div><p class="section-kicker">SECURE ACCOUNT</p><h3 id="accountSettingsTitle">Account Settings</h3><p>Your account is managed by Firebase Authentication.</p></div></div>
+                                <div class="account-settings-email"><span>Signed-in email</span><strong id="settingsAccountEmail">Loading account...</strong></div>
+                                <form id="passwordChangeForm" novalidate>
+                                    <h4>Change password</h4>
+                                    <p class="settings-description">For your security, confirm your current password before choosing a new one.</p>
+                                    <div class="settings-password-grid">
+                                        <label class="settings-field" for="currentPasswordInput"><span>Current password</span><input id="currentPasswordInput" type="password" autocomplete="current-password" required></label>
+                                        <label class="settings-field" for="newPasswordInput"><span>New password</span><input id="newPasswordInput" type="password" autocomplete="new-password" minlength="6" required></label>
+                                        <label class="settings-field" for="confirmPasswordInput"><span>Confirm new password</span><input id="confirmPasswordInput" type="password" autocomplete="new-password" minlength="6" required></label>
+                                    </div>
+                                    <p class="settings-form-message" id="passwordFormMessage" role="status" aria-live="polite"></p>
+                                    <div class="settings-actions"><button class="settings-button settings-button--quiet" id="cancelPasswordButton" type="button">Cancel</button><button class="settings-button settings-button--primary" type="submit">Update Password</button></div>
+                                </form>
+                                <div class="settings-actions account-sign-out">
+                                    <button class="settings-button settings-button--quiet" id="accountSignOutButton" type="button">Sign Out</button>
+                                </div>
+                            </section>
+
+                            <section class="panel settings-section" id="preference-settings" aria-labelledby="preferenceSettingsTitle" hidden>
+                                <div class="settings-section-heading"><div><p class="section-kicker">PERSONALIZE YOUR VIEW</p><h3 id="preferenceSettingsTitle">System Preferences</h3><p>These preferences are saved in this browser for your signed-in account.</p></div></div>
+                                <div class="settings-theme-row">
+                                    <span><strong>Dark Mode</strong><small>Use the coordinated deep teal appearance.</small></span>
+                                    <button class="settings-theme-toggle" id="settingsThemeToggle" type="button" aria-pressed="false" aria-label="Turn dark mode on"><span class="settings-theme-track" aria-hidden="true"></span><span id="settingsThemeLabel">Off</span></button>
+                                </div>
+                                <form id="systemPreferencesForm">
+                                    <div class="settings-form-grid">
+                                        <label class="settings-field" for="measurementUnitSelect"><span>Water measurement unit</span><select id="measurementUnitSelect" disabled><option value="meters">Meters (m)</option></select></label>
+                                        <label class="settings-field" for="dateFormatSelect"><span>Date format</span><select id="dateFormatSelect"><option value="locale">System locale</option><option value="dd-mm-yyyy">DD/MM/YYYY</option><option value="mm-dd-yyyy">MM/DD/YYYY</option><option value="yyyy-mm-dd">YYYY-MM-DD</option></select></label>
+                                        <label class="settings-field" for="timeFormatSelect"><span>Time format</span><select id="timeFormatSelect"><option value="12h">12-hour</option><option value="24h">24-hour</option></select></label>
+                                    </div>
+                                    <div class="settings-toggle-list settings-toggle-list--preferences">
+                                        <label class="settings-toggle"><span><strong>Compact dashboard cards</strong><small>Reduce card spacing to show more monitoring information at once.</small></span><input id="prefCompactDashboard" type="checkbox"><span class="toggle-track" aria-hidden="true"></span></label>
+                                        <label class="settings-toggle"><span><strong>Show threshold guides on history chart</strong><small>Show the configured warning and critical levels on the chart.</small></span><input id="prefHistoryThresholds" type="checkbox"><span class="toggle-track" aria-hidden="true"></span></label>
+                                    </div>
+                                    <p class="settings-form-message" id="preferencesFormMessage" role="status" aria-live="polite"></p>
+                                    <div class="settings-actions"><button class="settings-button settings-button--quiet" id="cancelPreferencesButton" type="button">Cancel</button><button class="settings-button settings-button--primary" type="submit">Save Changes</button></div>
+                                </form>
+                            </section>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="in-app-notification" id="inAppNotification" role="status" aria-live="assertive" hidden>
+                    <span class="in-app-notification-dot" aria-hidden="true"></span><span id="inAppNotificationMessage"></span>
+                    <button id="dismissInAppNotification" type="button" aria-label="Dismiss notification">×</button>
+                </div>
+
+                <footer class="dashboard-footer"><span>Water-Level Monitoring and Warning System</span><span>WaterWatch · Live database readings</span></footer>
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        import { WATERWATCH_AI_WORKER_URL } from "./assistant-config.js";
+
+        const SENSOR_HEIGHT_CM = 100; // Height from the bottom to the sensor.
+        const ALERT_DISTANCE_CM = 60; // Distance below which the ESP32 reports Alert.
+        const CRITICAL_DISTANCE_CM = 30; // Distance below which the ESP32 reports Critical.
+        const historyEmpty = document.getElementById("historyEmpty");
+        const historyChart = document.getElementById("historyChart");
+        const historyLatest = document.getElementById("historyLatest");
+        const historySvg = document.getElementById("historySvg");
+        const historyTooltip = document.getElementById("historyTooltip");
+        const historyEmptyTitle = document.getElementById("historyEmptyTitle");
+        const historyEmptyMessage = document.getElementById("historyEmptyMessage");
+        const SVG_NS = "http://www.w3.org/2000/svg";
+
+        const elements = {
+            connection: document.getElementById("databaseConnection"),
+            connectionDot: document.getElementById("connectionDot"),
+            sidebarConnection: document.getElementById("sidebarConnection"),
+            liveSensorConnection: document.getElementById("liveSensorConnection"),
+            overviewSensorStatus: document.getElementById("overviewSensorStatus"),
+            overviewSensorUpdated: document.getElementById("overviewSensorUpdated"),
+            overviewThresholdSummary: document.getElementById("overviewThresholdSummary"),
+            overviewTrendSvg: document.getElementById("overviewTrendSvg"),
+            overviewTrendEmpty: document.getElementById("overviewTrendEmpty"),
+            overviewTrendSummary: document.getElementById("overviewTrendSummary"),
+            overviewRecentAlerts: document.getElementById("overviewRecentAlerts"),
+            overviewAlertsEmpty: document.getElementById("overviewAlertsEmpty"),
+            historyHighest: document.getElementById("historyHighest"),
+            historyLowest: document.getElementById("historyLowest"),
+            historyReadingCount: document.getElementById("historyReadingCount"),
+            historyTableBody: document.getElementById("historyTableBody"),
+            historyTableEmpty: document.getElementById("historyTableEmpty"),
+            historyTableNote: document.getElementById("historyTableNote"),
+            sidebarSystemState: document.querySelector(".sidebar-system-state"),
+            userEmail: document.getElementById("userEmail"),
+            userInitials: document.getElementById("userInitials"),
+            level: document.getElementById("waterLevelValue"),
+            levelReading: document.getElementById("waterLevelReading"),
+            levelPercent: document.getElementById("waterLevelPercent"),
+            levelProgress: document.getElementById("levelProgress"),
+            levelStatus: document.getElementById("levelStatus"),
+            tankFill: document.getElementById("tankFill"),
+            gaugeTank: document.getElementById("gaugeTank"),
+            gaugePercent: document.getElementById("gaugePercent"),
+            maxLevelDisplay: document.getElementById("maxLevelDisplay"),
+            tankCapacity: document.getElementById("tankCapacity"),
+            statusMetricIcon: document.getElementById("statusMetricIcon"),
+            distance: document.getElementById("distanceReading"),
+            systemStatus: document.getElementById("systemStatus"),
+            alerts: document.getElementById("activeAlerts"),
+            lastUpdated: document.getElementById("lastUpdated"),
+            normalThreshold: document.getElementById("normalThreshold"),
+            warningThreshold: document.getElementById("warningThreshold"),
+            criticalThreshold: document.getElementById("criticalThreshold"),
+            warningPanel: document.getElementById("warningPanel"),
+            alertTitle: document.getElementById("alertTitle"),
+            alertMessage: document.getElementById("alertMessage"),
+            alertReading: document.getElementById("alertReading"),
+            navAlertCount: document.getElementById("navAlertCount"),
+            historyDataNote: document.getElementById("historyDataNote"),
+            recentAlertsList: document.getElementById("recentAlertsList"),
+            recentAlertsEmpty: document.getElementById("recentAlertsEmpty"),
+            unreadAlertCount: document.getElementById("unreadAlertCount"),
+            markAllAlertsRead: document.getElementById("markAllAlertsRead"),
+            sensorConnection: document.getElementById("sensorConnection"),
+            sensorUpdated: document.getElementById("sensorUpdated"),
+            settingsNormalThreshold: document.getElementById("settingsNormalThreshold"),
+            settingsWarningThreshold: document.getElementById("settingsWarningThreshold"),
+            settingsCriticalThreshold: document.getElementById("settingsCriticalThreshold"),
+            dashboardClock: document.getElementById("dashboardClock"),
+            gaugeMeasurement: document.getElementById("gaugeMeasurement"),
+            gaugeWaiting: document.getElementById("gaugeWaiting"),
+            settingsAccountEmail: document.getElementById("settingsAccountEmail"),
+            warningLevelInput: document.getElementById("warningLevelInput"),
+            criticalLevelInput: document.getElementById("criticalLevelInput"),
+            thresholdFormMessage: document.getElementById("thresholdFormMessage"),
+            assistantAnalysisSummary: document.getElementById("assistantAnalysisSummary"),
+            assistantAnalysisTime: document.getElementById("assistantAnalysisTime"),
+            assistantAnalysisButton: document.getElementById("assistantAnalysisButton"),
+            assistantMessages: document.getElementById("assistantMessages"),
+            assistantForm: document.getElementById("assistantForm"),
+            assistantInput: document.getElementById("assistantInput"),
+            assistantSendButton: document.getElementById("assistantSendButton"),
+            assistantClearButton: document.getElementById("assistantClearButton"),
+            saveThresholdsButton: document.getElementById("saveThresholdsButton"),
+            notificationFormMessage: document.getElementById("notificationFormMessage"),
+            passwordFormMessage: document.getElementById("passwordFormMessage"),
+            preferencesFormMessage: document.getElementById("preferencesFormMessage"),
+            dateFormatSelect: document.getElementById("dateFormatSelect"),
+            timeFormatSelect: document.getElementById("timeFormatSelect"),
+            inAppNotification: document.getElementById("inAppNotification"),
+            inAppNotificationMessage: document.getElementById("inAppNotificationMessage")
+        };
+
+        let waterLevelData = null;
+        let settings = {};
+        let historyReadings = [];
+        let historyRange = "today";
+        let lastRecordedTimestamp = null;
+        let recordingTimestamp = null;
+        let databaseInstance = null;
+        let runDatabaseTransaction = null;
+        let updateDatabaseNode = null;
+        let databaseReference = null;
+        let databaseUnsubscribers = [];
+        let unsubscribeAuth = null;
+        let connectionInterval = null;
+        let clockInterval = null;
+        let notificationTimeout = null;
+        let authFunctions = null;
+        let currentUser = null;
+        let assistantWorkerUrl = WATERWATCH_AI_WORKER_URL.trim();
+        let assistantConversation = [];
+        let readAlertIds = new Set();
+        let alertReadStorageError = false;
+        let thresholdFormDirty = false;
+        let hasRenderedSensorStatus = false;
+        let previousSensorStatus = null;
+        let userPreferences = {
+            warningAlerts: true,
+            criticalAlerts: true,
+            inAppAlerts: true,
+            pushAlerts: false,
+            dateFormat: "locale",
+            timeFormat: "12h",
+            compactDashboard: false,
+            historyThresholds: true
+        };
+        const defaultUserPreferences = { ...userPreferences };
+        let historyThresholds = {
+            maxLevel: SENSOR_HEIGHT_CM / 100,
+            warningLevel: (SENSOR_HEIGHT_CM - ALERT_DISTANCE_CM) / 100,
+            criticalLevel: (SENSOR_HEIGHT_CM - CRITICAL_DISTANCE_CM) / 100
+        };
+        const readStatus = { waterLevel: false, settings: false };
+        const readErrors = { waterLevel: false, settings: false };
+
+        const dashboardShell = document.getElementById("dashboardShell");
+        const menuToggle = document.getElementById("menuToggle");
+        const navBackdrop = document.getElementById("navBackdrop");
+        const themeToggle = document.getElementById("themeToggle");
+        const settingsThemeToggle = document.getElementById("settingsThemeToggle");
+        const settingsThemeLabel = document.getElementById("settingsThemeLabel");
+        const pageTitle = document.getElementById("dashboardPageTitle");
+        const pageSubtitle = document.getElementById("dashboardPageSubtitle");
+
+        function applyTheme(theme) {
+            const selectedTheme = theme === "light" ? "light" : "dark";
+            document.documentElement.dataset.theme = selectedTheme;
+            document.querySelector('meta[name="theme-color"]').content =
+                selectedTheme === "light" ? "#F8FAFC" : "#0F172A";
+            themeToggle.setAttribute("aria-pressed", String(selectedTheme === "light"));
+            themeToggle.setAttribute(
+                "aria-label",
+                `Switch to ${selectedTheme === "light" ? "dark" : "light"} mode`
+            );
+            document.getElementById("themeToggleLabel").textContent =
+                selectedTheme === "light" ? "Light Mode" : "Dark Mode";
+            settingsThemeToggle.setAttribute("aria-pressed", String(selectedTheme === "dark"));
+            settingsThemeToggle.setAttribute(
+                "aria-label",
+                `Turn dark mode ${selectedTheme === "dark" ? "off" : "on"}`
+            );
+            settingsThemeLabel.textContent = selectedTheme === "dark" ? "On" : "Off";
+        }
+
+        applyTheme(document.documentElement.dataset.theme);
+        function toggleTheme() {
+            const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+            applyTheme(nextTheme);
+            try {
+                localStorage.setItem("waterwatch.theme", nextTheme);
+            } catch (error) {
+                console.error("Could not save the selected dashboard theme:", error);
+            }
+        }
+        themeToggle.addEventListener("click", toggleTheme);
+        settingsThemeToggle.addEventListener("click", toggleTheme);
+
+        function setNavigationOpen(isOpen) {
+            dashboardShell.classList.toggle("is-nav-open", isOpen);
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+            menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+        }
+
+        menuToggle.addEventListener("click", () => {
+            setNavigationOpen(!dashboardShell.classList.contains("is-nav-open"));
+        });
+        navBackdrop.addEventListener("click", () => setNavigationOpen(false));
+        const dashboardViews = {
+            overview: {
+                title: "Overview",
+                subtitle: "A concise view of current conditions and recent activity."
+            },
+            assistant: {
+                title: "AI Assistant",
+                subtitle: "Ask questions and review advisory, sensor-based water-level analysis."
+            },
+            monitoring: {
+                title: "Live Monitoring",
+                subtitle: "Real-time water-level readings, sensor status, and threshold indicators."
+            },
+            history: {
+                title: "Historical Water Level",
+                subtitle: "Explore timestamped sensor readings and changes over time."
+            },
+            alerts: {
+                title: "Alerts & Notifications",
+                subtitle: "Review warning and critical events recorded from sensor history."
+            },
+            settings: {
+                title: "Settings",
+                subtitle: "Manage water thresholds, notifications, account, and preferences."
+            }
+        };
+
+        function activateDashboardView(viewId, updateHistory = false) {
+            const selectedView = document.getElementById(viewId);
+            const viewDetails = dashboardViews[viewId];
+            if (!selectedView || !selectedView.classList.contains("dashboard-view") || !viewDetails) {
+                return false;
+            }
+
+            document.querySelectorAll(".dashboard-view").forEach((view) => {
+                const isSelected = view === selectedView;
+                view.hidden = !isSelected;
+                view.classList.toggle("is-active", isSelected);
+            });
+            document.querySelectorAll(".sidebar-link").forEach((link) => {
+                const isSelected = link.dataset.dashboardView === viewId;
+                link.classList.toggle("is-active", isSelected);
+                if (isSelected) link.setAttribute("aria-current", "page");
+                else link.removeAttribute("aria-current");
+            });
+
+            pageTitle.textContent = viewDetails.title;
+            pageSubtitle.textContent = viewDetails.subtitle;
+            document.title = `${viewDetails.title} | WaterWatch Dashboard`;
+            setNavigationOpen(false);
+            if (updateHistory && window.location.hash !== `#${viewId}`) {
+                window.history.pushState({ dashboardView: viewId }, "", `#${viewId}`);
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return true;
+        }
+
+        document.querySelectorAll("[data-dashboard-view]").forEach((link) => {
+            link.addEventListener("click", (event) => {
+                event.preventDefault();
+                activateDashboardView(link.dataset.dashboardView, true);
+            });
+        });
+        window.addEventListener("popstate", () => {
+            activateDashboardView(window.location.hash.slice(1) || "overview");
+        });
+        activateDashboardView(window.location.hash.slice(1) || "overview");
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") setNavigationOpen(false);
+        });
+
+        document.querySelectorAll(".settings-nav-button").forEach((button) => {
+            button.addEventListener("click", () => {
+                document.querySelectorAll(".settings-nav-button").forEach((item) => {
+                    const selected = item === button;
+                    item.classList.toggle("is-active", selected);
+                    if (selected) item.setAttribute("aria-current", "page");
+                    else item.removeAttribute("aria-current");
+                });
+                document.querySelectorAll(".settings-section").forEach((section) => {
+                    section.hidden = section.id !== button.dataset.settingsSection;
+                });
+            });
+        });
+
+        document.querySelectorAll(".history-filter").forEach((button) => {
+            button.addEventListener("click", () => {
+                historyRange = button.dataset.range;
+                document.querySelectorAll(".history-filter").forEach((filter) => {
+                    const selected = filter === button;
+                    filter.classList.toggle("is-active", selected);
+                    filter.setAttribute("aria-pressed", String(selected));
+                });
+                renderHistoryChart(
+                    historyThresholds.maxLevel,
+                    historyThresholds.warningLevel,
+                    historyThresholds.criticalLevel
+                );
+            });
+        });
+
+        function appendAssistantInlineMarkdown(parent, text, depth = 0) {
+            if (depth > 16) {
+                parent.append(document.createTextNode(text));
+                return;
+            }
+
+            const tokenPattern = /\[([^\]]+)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)|(\*\*\*|___)(.+?)\3|(\*\*|__)(.+?)\5|(`)(.+?)\7|(~~)(.+?)\9|(\*|_)(.+?)\11/g;
+            let cursor = 0;
+            let match;
+            while ((match = tokenPattern.exec(text)) !== null) {
+                parent.append(document.createTextNode(text.slice(cursor, match.index)));
+
+                if (match[1] !== undefined) {
+                    let destination = null;
+                    try {
+                        const url = new URL(match[2], document.baseURI);
+                        if (url.protocol === "https:" || url.protocol === "http:") {
+                            destination = url.href;
+                        }
+                    } catch (error) {
+                        destination = null;
+                    }
+
+                    if (destination) {
+                        const link = document.createElement("a");
+                        link.href = destination;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        appendAssistantInlineMarkdown(link, match[1], depth + 1);
+                        parent.append(link);
+                    } else {
+                        parent.append(document.createTextNode(match[1]));
+                    }
+                } else if (match[3] !== undefined) {
+                    const strong = document.createElement("strong");
+                    const emphasis = document.createElement("em");
+                    appendAssistantInlineMarkdown(emphasis, match[4], depth + 1);
+                    strong.append(emphasis);
+                    parent.append(strong);
+                } else if (match[5] !== undefined) {
+                    const strong = document.createElement("strong");
+                    appendAssistantInlineMarkdown(strong, match[6], depth + 1);
+                    parent.append(strong);
+                } else if (match[7] !== undefined) {
+                    const code = document.createElement("code");
+                    code.textContent = match[8];
+                    parent.append(code);
+                } else if (match[9] !== undefined) {
+                    const deleted = document.createElement("del");
+                    appendAssistantInlineMarkdown(deleted, match[10], depth + 1);
+                    parent.append(deleted);
+                } else {
+                    const delimiter = match[11];
+                    const before = text[match.index - 1] || "";
+                    const after = text[tokenPattern.lastIndex] || "";
+                    if (delimiter === "_" && (/\w/.test(before) || /\w/.test(after))) {
+                        parent.append(document.createTextNode(match[0]));
+                    } else {
+                        const emphasis = document.createElement("em");
+                        appendAssistantInlineMarkdown(emphasis, match[12], depth + 1);
+                        parent.append(emphasis);
+                    }
+                }
+
+                cursor = tokenPattern.lastIndex;
+            }
+            parent.append(document.createTextNode(text.slice(cursor)));
+        }
+
+        function renderAssistantMarkdown(container, markdown) {
+            const lines = String(markdown || "").replace(/\r\n?/g, "\n").split("\n");
+            const sectionNames = "Current Monitoring Summary|Latest Water Level|Sensor Status|Threshold Status|Recent Trend|Today's Summary|Today’s Summary|Recommended Actions";
+            let paragraphLines = [];
+            let listElement = null;
+            let listType = null;
+            let quoteLines = [];
+            let codeLines = null;
+            container.replaceChildren();
+
+            const appendInlineLines = (node, values) => {
+                values.forEach((value, index) => {
+                    if (index > 0) node.append(document.createElement("br"));
+                    appendAssistantInlineMarkdown(node, value);
+                });
+            };
+
+            const flushParagraph = () => {
+                if (paragraphLines.length === 0) return;
+                const paragraph = document.createElement("p");
+                appendInlineLines(paragraph, paragraphLines);
+                container.append(paragraph);
+                paragraphLines = [];
+            };
+
+            const flushList = () => {
+                if (listElement) container.append(listElement);
+                listElement = null;
+                listType = null;
+            };
+
+            const flushQuote = () => {
+                if (quoteLines.length === 0) return;
+                const quote = document.createElement("blockquote");
+                const paragraph = document.createElement("p");
+                appendInlineLines(paragraph, quoteLines);
+                quote.append(paragraph);
+                container.append(quote);
+                quoteLines = [];
+            };
+
+            const flushCode = () => {
+                if (codeLines === null) return;
+                const pre = document.createElement("pre");
+                const code = document.createElement("code");
+                code.textContent = codeLines.join("\n");
+                pre.append(code);
+                container.append(pre);
+                codeLines = null;
+            };
+
+            const flushBlocks = () => {
+                flushParagraph();
+                flushList();
+                flushQuote();
+            };
+
+            const appendHeading = (depth, value) => {
+                const heading = document.createElement(`h${Math.min(6, depth + 3)}`);
+                appendAssistantInlineMarkdown(heading, value);
+                container.append(heading);
+            };
+
+            for (const line of lines) {
+                if (codeLines !== null) {
+                    if (/^\s*```/.test(line)) flushCode();
+                    else codeLines.push(line);
+                    continue;
+                }
+
+                if (/^\s*```/.test(line)) {
+                    flushBlocks();
+                    codeLines = [];
+                    continue;
+                }
+
+                const quoteMatch = line.match(/^\s{0,3}>\s?(.*)$/);
+                if (quoteMatch) {
+                    flushParagraph();
+                    flushList();
+                    quoteLines.push(quoteMatch[1]);
+                    continue;
+                }
+                flushQuote();
+
+                if (!line.trim()) {
+                    flushBlocks();
+                    continue;
+                }
+
+                if (/^\s{0,3}(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/.test(line)) {
+                    flushBlocks();
+                    container.append(document.createElement("hr"));
+                    continue;
+                }
+
+                const headingMatch = line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
+                if (headingMatch) {
+                    flushBlocks();
+                    appendHeading(headingMatch[1].length, headingMatch[2]);
+                    continue;
+                }
+
+                const sectionMatch = line.trim().match(
+                    new RegExp(`^(\\*\\*|__)?(${sectionNames})(.*)$`, "i")
+                );
+                if (sectionMatch) {
+                    flushBlocks();
+                    const delimiter = sectionMatch[1];
+                    let sectionContent = sectionMatch[3].trimStart();
+                    if (delimiter && sectionContent.startsWith(delimiter)) {
+                        sectionContent = sectionContent.slice(delimiter.length).trimStart();
+                    }
+                    if (sectionContent.startsWith(":")) {
+                        sectionContent = sectionContent.slice(1).trimStart();
+                        if (delimiter && sectionContent.startsWith(delimiter)
+                            && (sectionContent.length === delimiter.length
+                                || /^\s/.test(sectionContent.slice(delimiter.length)))) {
+                            sectionContent = sectionContent.slice(delimiter.length).trimStart();
+                        }
+                    }
+                    if (delimiter && sectionContent.endsWith(delimiter)
+                        && !sectionContent.startsWith(delimiter)) {
+                        sectionContent = sectionContent.slice(0, -delimiter.length).trimEnd();
+                    }
+                    appendHeading(1, sectionMatch[2]);
+                    if (sectionContent) {
+                        const paragraph = document.createElement("p");
+                        appendAssistantInlineMarkdown(paragraph, sectionContent);
+                        container.append(paragraph);
+                    }
+                    continue;
+                }
+
+                const unorderedMatch = line.match(/^\s{0,3}[-+*]\s+(.+)$/);
+                const orderedMatch = line.match(/^\s{0,3}\d+[.)]\s+(.+)$/);
+                if (unorderedMatch || orderedMatch) {
+                    flushParagraph();
+                    const nextListType = unorderedMatch ? "ul" : "ol";
+                    if (listElement && listType !== nextListType) flushList();
+                    if (!listElement) {
+                        listElement = document.createElement(nextListType);
+                        listType = nextListType;
+                    }
+                    const item = document.createElement("li");
+                    appendAssistantInlineMarkdown(item, (unorderedMatch || orderedMatch)[1]);
+                    listElement.append(item);
+                    continue;
+                }
+
+                flushList();
+                paragraphLines.push(line);
+            }
+
+            flushBlocks();
+            flushCode();
+        }
+
+        function setAssistantPlainText(container, text) {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = text;
+            container.replaceChildren(paragraph);
+        }
+
+        function appendAssistantMessage(role, text, isLoading = false) {
+            const message = document.createElement("article");
+            message.className = `assistant-message assistant-message--${role}`;
+            if (isLoading) message.classList.add("is-loading");
+            const avatar = document.createElement("span");
+            avatar.className = "assistant-message-avatar";
+            avatar.setAttribute("aria-hidden", "true");
+            avatar.textContent = role === "user" ? "You" : "AI";
+            const content = document.createElement("div");
+            content.className = "assistant-message-content";
+            if (role === "assistant" && !isLoading) {
+                renderAssistantMarkdown(content, text);
+            } else {
+                setAssistantPlainText(content, text);
+            }
+            message.append(avatar, content);
+            elements.assistantMessages.append(message);
+            elements.assistantMessages.scrollTop = elements.assistantMessages.scrollHeight;
+            return { message, content };
+        }
+
+        const assistantFailureCategories = new Set([
+            "BACKEND_ERROR",
+            "GEMINI_API_ERROR",
+            "INVALID_API_KEY",
+            "MODEL_NOT_FOUND",
+            "FIREBASE_FUNCTION_ERROR",
+            "FIREBASE_PERMISSION_ERROR",
+            "NETWORK_ERROR",
+            "INVALID_RESPONSE",
+            "EMPTY_AI_RESPONSE"
+        ]);
+
+        function sanitizeAssistantDiagnostic(value) {
+            if (typeof value !== "string") return "";
+            return value
+                .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED]")
+                .replace(/\beyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[REDACTED]")
+                .replace(/\bBearer\s+\S+/gi, "Bearer [REDACTED]")
+                .replace(/([?&](?:auth|idToken|access_token|refresh_token|token)=)[^&\s]+/gi, "$1[REDACTED]")
+                .replace(/((?:api[_ -]?key|access[_ -]?token|refresh[_ -]?token|password|secret|authorization)\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi, "$1[REDACTED]")
+                .slice(0, 500);
+        }
+
+        function getAssistantFailureCategory(error) {
+            const detailsCategory = error?.details?.category;
+            if (assistantFailureCategories.has(detailsCategory)) return detailsCategory;
+
+            const code = typeof error?.code === "string"
+                ? error.code.split("/").pop().toLowerCase()
+                : "";
+            const message = typeof error?.message === "string" ? error.message : "";
+            if (code === "invalid-argument") return "FIREBASE_FUNCTION_ERROR";
+            if (code === "deadline-exceeded") return "NETWORK_ERROR";
+            if (code === "failed-precondition" && /model/i.test(message)) return "MODEL_NOT_FOUND";
+            if (code === "failed-precondition" && /not configured|credentials/i.test(message)) {
+                return "INVALID_API_KEY";
+            }
+            if (code === "invalid_api_key") return "INVALID_API_KEY";
+            if (code === "model_not_found") return "MODEL_NOT_FOUND";
+            if (code === "empty_ai_response") return "EMPTY_AI_RESPONSE";
+            if (code === "invalid_response") return "INVALID_RESPONSE";
+            if (code === "backend_error") return "BACKEND_ERROR";
+            if (code === "network_error" || code === "network-request-failed"
+                || /failed to fetch|network error|connection/i.test(message)) {
+                return "NETWORK_ERROR";
+            }
+            if (code === "permission-denied" || /permission denied/i.test(message)) {
+                return "FIREBASE_PERMISSION_ERROR";
+            }
+            if (code.startsWith("auth/")) return "FIREBASE_PERMISSION_ERROR";
+            return "FIREBASE_FUNCTION_ERROR";
+        }
+
+        function logAssistantFailure(error, stage) {
+            let endpointHost = "";
+            try {
+                endpointHost = new URL(assistantWorkerUrl).host;
+            } catch {
+                endpointHost = "not-configured";
+            }
+            console.error("[WaterWatch AI] Request failed", {
+                category: getAssistantFailureCategory(error),
+                stage,
+                backend: "Cloudflare Worker",
+                endpointHost,
+                httpStatus: Number.isFinite(Number(error?.status))
+                    ? Number(error.status)
+                    : null,
+                requestId: sanitizeAssistantDiagnostic(
+                    String(error?.details?.requestId || "")
+                ) || null,
+                code: sanitizeAssistantDiagnostic(String(error?.code || "")),
+                errorName: sanitizeAssistantDiagnostic(String(error?.name || "")),
+                message: sanitizeAssistantDiagnostic(String(error?.message || ""))
+            });
+        }
+
+        async function requestAssistantResponse(messages) {
+            if (!currentUser) throw new Error("Sign in to use the AI Assistant.");
+            if (!assistantWorkerUrl) {
+                const error = new Error("The WaterWatch AI Worker URL has not been configured.");
+                error.code = "BACKEND_ERROR";
+                error.details = { stage: "configuration" };
+                throw error;
+            }
+            let endpointHost = "unknown";
+            try {
+                const endpoint = new URL(assistantWorkerUrl);
+                if (endpoint.protocol !== "https:"
+                    && !["localhost", "127.0.0.1"].includes(endpoint.hostname)) {
+                    throw new Error("Worker endpoint must use HTTPS.");
+                }
+                if (endpoint.pathname !== "/" || endpoint.search || endpoint.hash) {
+                    throw new Error("Worker endpoint must be the deployed base URL, not a route or health URL.");
+                }
+                endpointHost = endpoint.host;
+            } catch {
+                const error = new Error("Use the deployed Worker base URL, without /health or another path.");
+                error.code = "BACKEND_ERROR";
+                error.details = { stage: "configuration" };
+                throw error;
+            }
+
+            const conversation = messages.slice(-10).map(({ role, content }) => ({
+                role,
+                content: role === "assistant" ? content.slice(-1500) : content
+            }));
+            const idToken = await authFunctions.getIdToken(currentUser);
+            console.debug("[WaterWatch AI] Sending Worker request", {
+                backend: "Cloudflare Worker",
+                endpointHost,
+                messageCount: conversation.length
+            });
+
+            const controller = new AbortController();
+            const timeout = window.setTimeout(() => controller.abort(), 60000);
+            let response;
+            try {
+                response = await fetch(assistantWorkerUrl, {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${idToken}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ messages: conversation }),
+                    signal: controller.signal
+                });
+            } catch (error) {
+                if (error?.name === "AbortError") {
+                    const timeoutError = new Error("The WaterWatch AI request timed out.");
+                    timeoutError.code = "NETWORK_ERROR";
+                    throw timeoutError;
+                }
+                throw error;
+            } finally {
+                window.clearTimeout(timeout);
+            }
+
+            const responseText = await response.text();
+            let result = null;
+            if (responseText.trim()) {
+                try {
+                    result = JSON.parse(responseText);
+                } catch {
+                    if (response.ok) {
+                        const error = new Error("The AI Worker returned a non-JSON response.");
+                        error.code = "INVALID_RESPONSE";
+                        throw error;
+                    }
+                }
+            }
+            if (!response.ok) {
+                const error = new Error(
+                    typeof result?.message === "string"
+                        ? result.message
+                        : `The AI Worker returned HTTP ${response.status}.`
+                );
+                error.code = typeof result?.category === "string"
+                    ? result.category
+                    : "BACKEND_ERROR";
+                error.details = {
+                    category: error.code,
+                    requestId: result?.requestId
+                };
+                error.status = response.status;
+                throw error;
+            }
+            if (!result || typeof result !== "object" || typeof result.reply !== "string") {
+                const error = new Error("Worker response did not contain a string reply.");
+                error.code = "INVALID_RESPONSE";
+                throw error;
+            }
+            console.info("[WaterWatch AI] Worker response received", {
+                endpointHost,
+                replyLength: result.reply.length
+            });
+            return result;
+        }
+
+        function getAssistantErrorMessage(error) {
+            const code = typeof error?.code === "string"
+                ? error.code.split("/").pop()
+                : "";
+            const category = getAssistantFailureCategory(error);
+            if (code === "unauthenticated" || error?.message === "Sign in to use the AI Assistant.") {
+                return "Please sign in again to use the WaterWatch AI Assistant.";
+            }
+            if (code === "resource-exhausted") {
+                return "The AI service is busy. Please wait a moment and try again.";
+            }
+            if (code === "invalid-argument") {
+                return "Your message could not be processed. Please shorten it or try rephrasing.";
+            }
+            if (code === "deadline-exceeded") {
+                return "The AI response took too long. Please try again.";
+            }
+            const httpStatus = Number(error?.status);
+            if (httpStatus === 404) {
+                return "The WaterWatch AI Worker returned HTTP 404. Check that the configured URL is the deployed Worker base URL, without /health.";
+            }
+            if (httpStatus === 500) {
+                const requestId = error?.details?.requestId;
+                return `The WaterWatch AI Worker encountered a server error (HTTP 500). Please try again${requestId ? ` and share request ID ${requestId} with the administrator` : ""}.`;
+            }
+            if (error?.details?.stage === "configuration") {
+                return "The WaterWatch AI Worker URL is missing or invalid. Configure the deployed Worker base URL in assistant-config.js.";
+            }
+            if (category === "BACKEND_ERROR") {
+                return "The WaterWatch AI backend could not be reached. Check the Worker deployment and endpoint, then try again.";
+            }
+            if (category === "INVALID_API_KEY") {
+                return "The WaterWatch AI service needs administrator configuration. Please try again later.";
+            }
+            if (category === "MODEL_NOT_FOUND") {
+                return "The WaterWatch AI model is unavailable. Please contact the system administrator.";
+            }
+            if (category === "FIREBASE_PERMISSION_ERROR") {
+                return "WaterWatch could not access monitoring data. Please contact the system administrator.";
+            }
+            if (category === "FIREBASE_FUNCTION_ERROR") {
+                return "WaterWatch could not load monitoring data from Firebase. Check the connection and data permissions, then try again.";
+            }
+            if (category === "NETWORK_ERROR") {
+                return "The AI service could not be reached. Check your connection, the Worker URL, and its CORS allowed origins, then try again.";
+            }
+            if (category === "INVALID_RESPONSE") {
+                return "The AI service returned an unexpected response. Please try again.";
+            }
+            if (category === "EMPTY_AI_RESPONSE") {
+                return "The AI service returned an empty response. Please try again.";
+            }
+            if (category === "GEMINI_API_ERROR") {
+                return "Gemini could not generate a response. Please try again later.";
+            }
+            if (code === "unavailable" || code === "internal" || code === "unknown"
+                || code === "network-request-failed") {
+                return "The AI Assistant is temporarily unavailable. Check your connection and try again.";
+            }
+            if (error?.message === "The AI service is not ready yet. Please try again.") {
+                return error.message;
+            }
+            return "The AI Assistant could not respond just now. Please try again.";
+        }
+
+        elements.assistantForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const question = elements.assistantInput.value.trim();
+            if (!question || elements.assistantSendButton.disabled) return;
+
+            elements.assistantInput.value = "";
+            assistantConversation.push({ role: "user", content: question });
+            appendAssistantMessage("user", question);
+            const loadingMessage = appendAssistantMessage(
+                "assistant",
+                "Checking the latest Firebase readings…",
+                true
+            );
+            elements.assistantSendButton.disabled = true;
+            elements.assistantAnalysisButton.disabled = true;
+            elements.assistantClearButton.disabled = true;
+
+            try {
+                const result = await requestAssistantResponse(assistantConversation);
+                if (typeof result.reply !== "string" || !result.reply.trim()) {
+                    const error = new Error("The AI service returned an empty response.");
+                    error.code = "EMPTY_AI_RESPONSE";
+                    throw error;
+                }
+                assistantConversation.push({ role: "assistant", content: result.reply });
+                loadingMessage.message.remove();
+                appendAssistantMessage("assistant", result.reply);
+            } catch (error) {
+                logAssistantFailure(error, "chat_request");
+                assistantConversation.pop();
+                setAssistantPlainText(
+                    loadingMessage.content,
+                    getAssistantErrorMessage(error)
+                );
+                loadingMessage.message.classList.remove("is-loading");
+                elements.assistantMessages.scrollTop = elements.assistantMessages.scrollHeight;
+            } finally {
+                elements.assistantSendButton.disabled = false;
+                elements.assistantAnalysisButton.disabled = false;
+                elements.assistantClearButton.disabled = false;
+                elements.assistantInput.focus();
+            }
+        });
+
+        elements.assistantInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+                event.preventDefault();
+                if (!elements.assistantSendButton.disabled) {
+                    elements.assistantForm.requestSubmit();
+                }
+            }
+        });
+
+        document.querySelectorAll("[data-assistant-question]").forEach((button) => {
+            button.addEventListener("click", () => {
+                elements.assistantInput.value = button.dataset.assistantQuestion;
+                elements.assistantForm.requestSubmit();
+            });
+        });
+
+        elements.assistantClearButton.addEventListener("click", () => {
+            assistantConversation = [];
+            elements.assistantMessages.replaceChildren();
+            appendAssistantMessage(
+                "assistant",
+                "Conversation cleared. Ask me about current water levels, trends, or safety recommendations."
+            );
+            elements.assistantInput.value = "";
+        });
+
+        elements.assistantAnalysisButton.addEventListener("click", async () => {
+            elements.assistantAnalysisButton.disabled = true;
+            elements.assistantSendButton.disabled = true;
+            elements.assistantClearButton.disabled = true;
+            elements.assistantAnalysisButton.textContent = "Generating…";
+            setAssistantPlainText(
+                elements.assistantAnalysisSummary,
+                "Analyzing current sensor readings and available historical records…"
+            );
+            try {
+                const result = await requestAssistantResponse([{
+                    role: "user",
+                    content: "Provide a concise current water-level assessment. State the actual reading and timestamp if available, its threshold status, the recent historical trend and any rapid-rise indicator, today's monitoring summary from the available records, and appropriate safety actions. If the sensor is missing or stale, say that clearly."
+                }]);
+                if (typeof result.reply !== "string" || !result.reply.trim()) {
+                    throw new Error("The AI service returned an empty analysis.");
+                }
+                renderAssistantMarkdown(elements.assistantAnalysisSummary, result.reply);
+                elements.assistantAnalysisTime.textContent =
+                    `Generated ${formatTime(new Date())}`;
+            } catch (error) {
+                logAssistantFailure(error, "analysis_request");
+                setAssistantPlainText(
+                    elements.assistantAnalysisSummary,
+                    getAssistantErrorMessage(error)
+                );
+                elements.assistantAnalysisTime.textContent = "Analysis unavailable";
+            } finally {
+                elements.assistantAnalysisButton.disabled = false;
+                elements.assistantSendButton.disabled = false;
+                elements.assistantClearButton.disabled = false;
+                elements.assistantAnalysisButton.textContent = "Generate AI Analysis";
+            }
+        });
+
+        const numericValue = (...values) => {
+            for (const value of values) {
+                if (typeof value === "number" && Number.isFinite(value)) return value;
+            }
+            return null;
+        };
+
+        const displayMeters = (value) =>
+            value === null ? "-- m" : `${value.toFixed(2)} m`;
+
+        function formatDateOnly(date) {
+            const pad = (value) => String(value).padStart(2, "0");
+            const year = date.getFullYear();
+            const month = pad(date.getMonth() + 1);
+            const day = pad(date.getDate());
+            if (userPreferences.dateFormat === "dd-mm-yyyy") return `${day}/${month}/${year}`;
+            if (userPreferences.dateFormat === "mm-dd-yyyy") return `${month}/${day}/${year}`;
+            if (userPreferences.dateFormat === "yyyy-mm-dd") return `${year}-${month}-${day}`;
+            return date.toLocaleDateString();
+        }
+
+        function formatTime(date, includeSeconds = false) {
+            return new Intl.DateTimeFormat([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                ...(includeSeconds ? { second: "2-digit" } : {}),
+                hourCycle: userPreferences.timeFormat === "24h" ? "h23" : "h12"
+            }).format(date);
+        }
+
+        function formatDateTime(date) {
+            return `${formatDateOnly(date)} · ${formatTime(date)}`;
+        }
+
+        function getThresholdValues() {
+            return {
+                warningLevel: numericValue(
+                    settings.warningLevel,
+                    settings.warningThreshold,
+                    settings.warning_level
+                ) ?? (SENSOR_HEIGHT_CM - ALERT_DISTANCE_CM) / 100,
+                criticalLevel: numericValue(
+                    settings.criticalLevel,
+                    settings.criticalThreshold,
+                    settings.critical_level
+                ) ?? (SENSOR_HEIGHT_CM - CRITICAL_DISTANCE_CM) / 100
+            };
+        }
+
+        function setFormMessage(element, message, state = "idle") {
+            element.textContent = message;
+            element.dataset.state = state;
+        }
+
+        function storageKeyForUser() {
+            return currentUser ? `waterwatch.preferences.${currentUser.uid}` : null;
+        }
+
+        function loadUserPreferences() {
+            const key = storageKeyForUser();
+            if (!key) return;
+            try {
+                const saved = JSON.parse(localStorage.getItem(key) || "{}");
+                const validPreferences = Object.fromEntries(
+                    Object.entries(saved).filter(([name, value]) => {
+                        if (!(name in defaultUserPreferences)
+                            || typeof value !== typeof defaultUserPreferences[name]) return false;
+                        if (name === "dateFormat") {
+                            return ["locale", "dd-mm-yyyy", "mm-dd-yyyy", "yyyy-mm-dd"].includes(value);
+                        }
+                        if (name === "timeFormat") return ["12h", "24h"].includes(value);
+                        return true;
+                    })
+                );
+                userPreferences = {
+                    ...defaultUserPreferences,
+                    ...validPreferences
+                };
+            } catch (error) {
+                console.error("Could not load saved dashboard preferences:", error);
+                userPreferences = { ...defaultUserPreferences };
+                setFormMessage(
+                    elements.preferencesFormMessage,
+                    "Saved preferences could not be read. Defaults are being used.",
+                    "error"
+                );
+            }
+            syncPreferenceControls();
+            applySystemPreferences();
+        }
+
+        function syncPreferenceControls() {
+            document.getElementById("prefWarningAlerts").checked = userPreferences.warningAlerts;
+            document.getElementById("prefCriticalAlerts").checked = userPreferences.criticalAlerts;
+            document.getElementById("prefInAppAlerts").checked = userPreferences.inAppAlerts;
+            document.getElementById("prefPushAlerts").checked = userPreferences.pushAlerts;
+            elements.dateFormatSelect.value = userPreferences.dateFormat;
+            elements.timeFormatSelect.value = userPreferences.timeFormat;
+            document.getElementById("prefCompactDashboard").checked = userPreferences.compactDashboard;
+            document.getElementById("prefHistoryThresholds").checked = userPreferences.historyThresholds;
+        }
+
+        function saveUserPreferences(nextPreferences, messageElement) {
+            const key = storageKeyForUser();
+            if (!key) {
+                setFormMessage(messageElement, "Sign in before saving preferences.", "error");
+                return false;
+            }
+            try {
+                localStorage.setItem(key, JSON.stringify(nextPreferences));
+                userPreferences = nextPreferences;
+                setFormMessage(messageElement, "Your preferences have been saved.", "success");
+                return true;
+            } catch (error) {
+                console.error("Could not save dashboard preferences:", error);
+                setFormMessage(messageElement, "Preferences could not be saved in this browser.", "error");
+                return false;
+            }
+        }
+
+        function applySystemPreferences() {
+            document.body.classList.toggle("is-compact", userPreferences.compactDashboard);
+            updateClock();
+            renderHistoryChart(
+                historyThresholds.maxLevel,
+                historyThresholds.warningLevel,
+                historyThresholds.criticalLevel
+            );
+            if (readStatus.waterLevel) updateDashboard();
+        }
+
+        function populateThresholdForm() {
+            const thresholds = getThresholdValues();
+            elements.warningLevelInput.value = thresholds.warningLevel.toFixed(2);
+            elements.criticalLevelInput.value = thresholds.criticalLevel.toFixed(2);
+            thresholdFormDirty = false;
+        }
+
+        elements.warningLevelInput.addEventListener("input", () => { thresholdFormDirty = true; });
+        elements.criticalLevelInput.addEventListener("input", () => { thresholdFormDirty = true; });
+        document.getElementById("cancelThresholdsButton").addEventListener("click", () => {
+            populateThresholdForm();
+            setFormMessage(elements.thresholdFormMessage, "Changes discarded.");
+        });
+        document.getElementById("thresholdSettingsForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const warningLevel = Number(elements.warningLevelInput.value);
+            const criticalLevel = Number(elements.criticalLevelInput.value);
+            if (!Number.isFinite(warningLevel) || !Number.isFinite(criticalLevel)
+                || warningLevel <= 0 || criticalLevel <= 0) {
+                setFormMessage(elements.thresholdFormMessage, "Enter valid threshold values greater than zero.", "error");
+                return;
+            }
+            if (warningLevel >= criticalLevel) {
+                setFormMessage(elements.thresholdFormMessage, "Warning level must be lower than critical level.", "error");
+                elements.criticalLevelInput.focus();
+                return;
+            }
+            if (!databaseInstance || !databaseReference || !updateDatabaseNode) {
+                setFormMessage(elements.thresholdFormMessage, "Firebase is not ready. Try again when the database is connected.", "error");
+                return;
+            }
+
+            elements.saveThresholdsButton.disabled = true;
+            elements.saveThresholdsButton.textContent = "Saving...";
+            setFormMessage(elements.thresholdFormMessage, "");
+            try {
+                await updateDatabaseNode(databaseReference(databaseInstance, "settings"), {
+                    warningLevel,
+                    criticalLevel
+                });
+                settings = { ...settings, warningLevel, criticalLevel };
+                populateThresholdForm();
+                updateDashboard();
+                setFormMessage(elements.thresholdFormMessage, "Thresholds saved and applied to live monitoring.", "success");
+            } catch (error) {
+                console.error("Threshold settings save error:", error);
+                setFormMessage(
+                    elements.thresholdFormMessage,
+                    "Could not save thresholds. Check your Firebase settings write permissions and try again.",
+                    "error"
+                );
+            } finally {
+                elements.saveThresholdsButton.disabled = false;
+                elements.saveThresholdsButton.textContent = "Save Changes";
+            }
+        });
+
+        const notificationForm = document.getElementById("notificationSettingsForm");
+        const notificationPreferenceIds = {
+            warningAlerts: "prefWarningAlerts",
+            criticalAlerts: "prefCriticalAlerts",
+            inAppAlerts: "prefInAppAlerts",
+            pushAlerts: "prefPushAlerts"
+        };
+        notificationForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const nextPreferences = { ...userPreferences };
+            Object.entries(notificationPreferenceIds).forEach(([name, id]) => {
+                nextPreferences[name] = document.getElementById(id).checked;
+            });
+            saveUserPreferences(nextPreferences, elements.notificationFormMessage);
+            syncPreferenceControls();
+        });
+        document.getElementById("cancelNotificationsButton").addEventListener("click", () => {
+            syncPreferenceControls();
+            setFormMessage(elements.notificationFormMessage, "Changes discarded.");
+        });
+
+        const preferencesForm = document.getElementById("systemPreferencesForm");
+        preferencesForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const nextPreferences = {
+                ...userPreferences,
+                dateFormat: elements.dateFormatSelect.value,
+                timeFormat: elements.timeFormatSelect.value,
+                compactDashboard: document.getElementById("prefCompactDashboard").checked,
+                historyThresholds: document.getElementById("prefHistoryThresholds").checked
+            };
+            if (saveUserPreferences(nextPreferences, elements.preferencesFormMessage)) {
+                applySystemPreferences();
+            }
+        });
+        document.getElementById("cancelPreferencesButton").addEventListener("click", () => {
+            syncPreferenceControls();
+            setFormMessage(elements.preferencesFormMessage, "Changes discarded.");
+        });
+
+        document.getElementById("passwordChangeForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const passwordForm = event.currentTarget;
+            const currentPassword = document.getElementById("currentPasswordInput").value;
+            const newPassword = document.getElementById("newPasswordInput").value;
+            const confirmPassword = document.getElementById("confirmPasswordInput").value;
+            if (!currentUser || !authFunctions) {
+                setFormMessage(elements.passwordFormMessage, "Authentication is not ready. Sign in again and retry.", "error");
+                return;
+            }
+            if (!currentUser.email
+                || !currentUser.providerData.some((provider) => provider.providerId === "password")) {
+                setFormMessage(
+                    elements.passwordFormMessage,
+                    "Password changes are available for email/password accounts. Use your identity provider to manage this account password.",
+                    "error"
+                );
+                return;
+            }
+            if (newPassword.length < 6) {
+                setFormMessage(elements.passwordFormMessage, "Your new password must be at least 6 characters.", "error");
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                setFormMessage(elements.passwordFormMessage, "The new password and confirmation do not match.", "error");
+                return;
+            }
+            if (newPassword === currentPassword) {
+                setFormMessage(elements.passwordFormMessage, "Choose a new password different from your current password.", "error");
+                return;
+            }
+
+            const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            submitButton.textContent = "Updating...";
+            setFormMessage(elements.passwordFormMessage, "");
+            try {
+                const credential = authFunctions.EmailAuthProvider.credential(
+                    currentUser.email,
+                    currentPassword
+                );
+                await authFunctions.reauthenticateWithCredential(currentUser, credential);
+                await authFunctions.updatePassword(currentUser, newPassword);
+                passwordForm.reset();
+                setFormMessage(elements.passwordFormMessage, "Your password was updated successfully.", "success");
+            } catch (error) {
+                console.error("Password update error:", error);
+                const messages = {
+                    "auth/invalid-credential": "The current password is incorrect.",
+                    "auth/invalid-login-credentials": "The current password is incorrect.",
+                    "auth/wrong-password": "The current password is incorrect.",
+                    "auth/weak-password": "Choose a stronger password with at least 6 characters.",
+                    "auth/requires-recent-login": "For security, sign out and sign in again before changing your password.",
+                    "auth/network-request-failed": "Network error. Check your connection and retry."
+                };
+                setFormMessage(
+                    elements.passwordFormMessage,
+                    messages[error.code] || "Password could not be updated. Check your current password and try again.",
+                    "error"
+                );
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = "Update Password";
+            }
+        });
+        document.getElementById("cancelPasswordButton").addEventListener("click", () => {
+            document.getElementById("passwordChangeForm").reset();
+            setFormMessage(elements.passwordFormMessage, "Changes discarded.");
+        });
+
+        document.getElementById("dismissInAppNotification").addEventListener("click", () => {
+            elements.inAppNotification.hidden = true;
+            if (notificationTimeout !== null) window.clearTimeout(notificationTimeout);
+        });
+
+        function classifyLevel(level, warningLevel, criticalLevel) {
+            if (level >= criticalLevel) return "critical";
+            if (level >= warningLevel) return "warning";
+            return "normal";
+        }
+
+        function getFilteredHistory() {
+            const now = new Date();
+            const start = historyRange === "today"
+                ? new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+                : Date.now() - Number(historyRange) * 24 * 60 * 60 * 1000;
+            return historyReadings.filter((reading) => reading.time.getTime() >= start);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            elements.dashboardClock.dateTime = now.toISOString();
+            elements.dashboardClock.textContent = formatDateTime(now);
+        }
+
+        function alertReadStorageKey() {
+            return currentUser ? `waterwatch.readAlerts.${currentUser.uid}` : null;
+        }
+
+        function loadReadAlerts() {
+            const key = alertReadStorageKey();
+            if (!key) return;
+            try {
+                const saved = JSON.parse(localStorage.getItem(key) || "[]");
+                readAlertIds = new Set(
+                    Array.isArray(saved) ? saved.filter((id) => typeof id === "string") : []
+                );
+            } catch (error) {
+                readAlertIds = new Set();
+                alertReadStorageError = true;
+                console.error("Could not load saved alert read states:", error);
+            }
+        }
+
+        function saveReadAlerts() {
+            const key = alertReadStorageKey();
+            if (!key) return false;
+            try {
+                localStorage.setItem(key, JSON.stringify([...readAlertIds]));
+                alertReadStorageError = false;
+                return true;
+            } catch (error) {
+                alertReadStorageError = true;
+                console.error("Could not save alert read states:", error);
+                return false;
+            }
+        }
+
+        function renderOverviewTrend() {
+            const readings = historyReadings.slice(-24);
+            elements.overviewTrendSvg.replaceChildren();
+            elements.overviewTrendEmpty.hidden = readings.length > 0;
+            elements.overviewTrendSvg.hidden = readings.length === 0;
+            if (readings.length === 0) {
+                elements.overviewTrendSummary.textContent = "No historical trend available.";
+                return;
+            }
+
+            const width = 600;
+            const plot = { left: 12, right: 588, top: 16, bottom: 156 };
+            const levels = readings.map((reading) => reading.level);
+            const observedMin = Math.min(...levels);
+            const observedMax = Math.max(...levels);
+            const padding = Math.max((observedMax - observedMin) * 0.15, 0.03);
+            const minLevel = Math.max(0, observedMin - padding);
+            const maxLevel = observedMax + padding || 1;
+            const levelRange = maxLevel - minLevel || 1;
+            const points = readings.map((reading, index) => ({
+                ...reading,
+                x: readings.length > 1
+                    ? plot.left + (index / (readings.length - 1)) * (plot.right - plot.left)
+                    : width / 2,
+                y: plot.bottom - ((reading.level - minLevel) / levelRange) * (plot.bottom - plot.top)
+            }));
+
+            for (const fraction of [0, 0.5, 1]) {
+                const y = plot.bottom - fraction * (plot.bottom - plot.top);
+                elements.overviewTrendSvg.append(createSvgElement("line", {
+                    class: "overview-trend-gridline",
+                    x1: plot.left,
+                    x2: plot.right,
+                    y1: y,
+                    y2: y
+                }));
+            }
+
+            const path = points.map((point, index) =>
+                `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
+            ).join(" ");
+            elements.overviewTrendSvg.append(createSvgElement("path", {
+                class: "overview-trend-line",
+                d: path
+            }));
+            elements.overviewTrendSvg.append(createSvgElement("circle", {
+                class: "overview-trend-latest",
+                cx: points[points.length - 1].x,
+                cy: points[points.length - 1].y,
+                r: 5
+            }));
+            elements.overviewTrendSvg.setAttribute(
+                "aria-label",
+                `Recent Firebase readings: ${points.length} records, from ${formatDateTime(points[0].time)} to ${formatDateTime(points[points.length - 1].time)}. Latest level ${points[points.length - 1].level.toFixed(2)} meters.`
+            );
+
+            if (points.length < 2) {
+                elements.overviewTrendSummary.textContent =
+                    `Latest recorded level: ${points[0].level.toFixed(2)} m · one reading available`;
+                return;
+            }
+
+            const change = points[points.length - 1].level - points[0].level;
+            const trend = change > 0.02 ? "Rising"
+                : change < -0.02 ? "Falling" : "Stable";
+            elements.overviewTrendSummary.textContent =
+                `${trend} by ${Math.abs(change).toFixed(2)} m across the latest ${points.length} recorded readings.`;
+        }
+
+        function renderOverviewAlertPreview(alerts) {
+            const recentAlerts = alerts.slice(-3).reverse();
+            elements.overviewRecentAlerts.replaceChildren();
+            elements.overviewAlertsEmpty.hidden = recentAlerts.length > 0;
+            recentAlerts.forEach((alert) => {
+                const item = document.createElement("article");
+                item.className = `overview-alert-item overview-alert-item--${alert.status}`;
+                const marker = document.createElement("span");
+                marker.className = "overview-alert-marker";
+                marker.setAttribute("aria-hidden", "true");
+                const content = document.createElement("div");
+                const title = document.createElement("strong");
+                title.textContent = alert.status === "critical"
+                    ? "Critical water level"
+                    : "Warning threshold reached";
+                const timestamp = document.createElement("time");
+                timestamp.dateTime = alert.time.toISOString();
+                timestamp.textContent = formatDateTime(alert.time);
+                content.append(title, timestamp);
+                const level = document.createElement("span");
+                level.className = "overview-alert-level";
+                level.textContent = `${alert.level.toFixed(2)} m`;
+                item.append(marker, content, level);
+                elements.overviewRecentAlerts.append(item);
+            });
+        }
+
+        function renderOverviewSystemInfo() {
+            elements.overviewSensorStatus.textContent = elements.sensorConnection.textContent;
+            elements.overviewSensorStatus.dataset.state =
+                elements.sensorConnection.dataset.state || "loading";
+            elements.overviewSensorUpdated.textContent = elements.sensorUpdated.textContent;
+            if (readStatus.settings && !readErrors.settings) {
+                const { warningLevel, criticalLevel } = getThresholdValues();
+                elements.overviewThresholdSummary.textContent =
+                    `${displayMeters(warningLevel)} / ${displayMeters(criticalLevel)}`;
+            } else {
+                elements.overviewThresholdSummary.textContent = "Waiting for thresholds";
+            }
+        }
+
+        function renderRecentAlerts() {
+            const alerts = historyReadings.filter(
+                (reading) => reading.status === "warning" || reading.status === "critical"
+            );
+            renderOverviewAlertPreview(alerts);
+            renderOverviewTrend();
+            const unreadCount = alerts.filter((alert) => !readAlertIds.has(alert.id)).length;
+            elements.recentAlertsList.replaceChildren();
+            elements.recentAlertsEmpty.hidden = alerts.length > 0;
+            elements.recentAlertsEmpty.textContent =
+                "No warning or critical events have been recorded.";
+            elements.unreadAlertCount.textContent = `${unreadCount} unread`;
+            elements.markAllAlertsRead.disabled = unreadCount === 0;
+            document.getElementById("alertsHistoryNote").textContent = alerts.length > 100
+                ? `Showing the 100 most recent of ${alerts.length} warning and critical events recorded from Firebase history.`
+                : "Warning and critical events recorded from Firebase sensor history.";
+            if (alerts.length === 0) return;
+
+            alerts.slice(-100).reverse().forEach((alert) => {
+                const item = document.createElement("article");
+                item.className = `recent-alert recent-alert--${alert.status}`;
+                const isRead = readAlertIds.has(alert.id);
+                item.classList.toggle("is-unread", !isRead);
+
+                const marker = document.createElement("span");
+                marker.className = "recent-alert-marker";
+                marker.setAttribute("aria-hidden", "true");
+
+                const content = document.createElement("div");
+                content.className = "recent-alert-content";
+                const title = document.createElement("strong");
+                title.textContent = alert.status === "critical"
+                    ? "Critical water level"
+                    : "Warning threshold reached";
+                const timestamp = document.createElement("time");
+                timestamp.dateTime = alert.time.toISOString();
+                timestamp.textContent = formatDateTime(alert.time);
+                content.append(title, timestamp);
+
+                const level = document.createElement("span");
+                level.className = "recent-alert-level";
+                level.textContent = `${alert.level.toFixed(2)} m`;
+                const readState = document.createElement("span");
+                readState.className = "recent-alert-read-state";
+                readState.textContent = isRead ? "Read" : "Unread";
+                if (!isRead) {
+                    const markRead = document.createElement("button");
+                    markRead.className = "alert-read-toggle";
+                    markRead.type = "button";
+                    markRead.dataset.alertId = alert.id;
+                    markRead.textContent = "Mark read";
+                    markRead.setAttribute("aria-label", `Mark ${title.textContent} from ${timestamp.textContent} as read`);
+                    item.append(marker, content, level, readState, markRead);
+                } else {
+                    item.append(marker, content, level, readState);
+                }
+                elements.recentAlertsList.append(item);
+            });
+        }
+
+        elements.recentAlertsList.addEventListener("click", (event) => {
+            const button = event.target.closest(".alert-read-toggle");
+            if (button) {
+                readAlertIds.add(button.dataset.alertId);
+                saveReadAlerts();
+                renderRecentAlerts();
+            }
+        });
+
+        elements.markAllAlertsRead.addEventListener("click", () => {
+            historyReadings
+                .filter((reading) => reading.status === "warning" || reading.status === "critical")
+                .forEach((alert) => readAlertIds.add(alert.id));
+            saveReadAlerts();
+            renderRecentAlerts();
+        });
+
+        function createSvgElement(tagName, attributes = {}) {
+            const element = document.createElementNS(SVG_NS, tagName);
+            for (const [name, value] of Object.entries(attributes)) {
+                element.setAttribute(name, String(value));
+            }
+            return element;
+        }
+
+        function renderHistorySummary(readings) {
+            elements.historyTableBody.replaceChildren();
+            elements.historyReadingCount.textContent = String(readings.length);
+            elements.historyTableEmpty.hidden = readings.length > 0;
+            if (readings.length === 0) {
+                elements.historyHighest.textContent = "--";
+                elements.historyLowest.textContent = "--";
+                elements.historyTableNote.textContent = "";
+                return;
+            }
+
+            const highest = readings.reduce((value, reading) => Math.max(value, reading.level), -Infinity);
+            const lowest = readings.reduce((value, reading) => Math.min(value, reading.level), Infinity);
+            elements.historyHighest.textContent = `${highest.toFixed(2)} m`;
+            elements.historyLowest.textContent = `${lowest.toFixed(2)} m`;
+
+            const tableReadings = readings.slice(-200).reverse();
+            elements.historyTableNote.textContent = readings.length > tableReadings.length
+                ? `Showing the latest ${tableReadings.length} of ${readings.length} readings in this range.`
+                : `Showing all ${readings.length} readings in this range.`;
+            tableReadings.forEach((reading) => {
+                const row = document.createElement("tr");
+                const timestampCell = document.createElement("td");
+                const timestamp = document.createElement("time");
+                timestamp.dateTime = reading.time.toISOString();
+                timestamp.textContent = formatDateTime(reading.time);
+                timestampCell.append(timestamp);
+
+                const levelCell = document.createElement("td");
+                levelCell.textContent = `${reading.level.toFixed(2)} m`;
+
+                const statusCell = document.createElement("td");
+                const status = document.createElement("span");
+                status.className = `history-status history-status--${reading.status}`;
+                status.textContent = reading.status.charAt(0).toUpperCase() + reading.status.slice(1);
+                statusCell.append(status);
+                row.append(timestampCell, levelCell, statusCell);
+                elements.historyTableBody.append(row);
+            });
+        }
+
+        function renderHistoryChart(maxLevel, warningLevel, criticalLevel) {
+            const readings = getFilteredHistory();
+            renderHistorySummary(readings);
+            if (readings.length === 0) {
+                historyChart.hidden = true;
+                historyEmpty.hidden = false;
+                historyTooltip.hidden = true;
+                historyEmptyTitle.textContent = historyReadings.length === 0
+                    ? "Historical data is not available yet"
+                    : "No readings in this time range";
+                historyEmptyMessage.textContent = historyReadings.length === 0
+                    ? "Timestamped measurements will appear here after sensor data is received and saved."
+                    : "Try a wider date range to view recorded sensor measurements.";
+                return;
+            }
+
+            const chartMax = Number.isFinite(maxLevel) && maxLevel > 0
+                ? maxLevel
+                : SENSOR_HEIGHT_CM / 100;
+            const width = 800;
+            const height = 260;
+            const plot = { left: 52, right: 778, top: 16, bottom: 220 };
+            const plotWidth = plot.right - plot.left;
+            const plotHeight = plot.bottom - plot.top;
+            const firstTime = readings[0].time.getTime();
+            const lastTime = readings[readings.length - 1].time.getTime();
+            const timeRange = lastTime - firstTime;
+            const points = readings.map((reading, index) => ({
+                ...reading,
+                x: plot.left + (timeRange > 0
+                    ? ((reading.time.getTime() - firstTime) / timeRange) * plotWidth
+                    : readings.length > 1
+                        ? (index / (readings.length - 1)) * plotWidth
+                        : plotWidth / 2),
+                y: plot.bottom - (Math.min(chartMax, reading.level) / chartMax) * plotHeight
+            }));
+
+            historySvg.replaceChildren();
+
+            for (let tick = 0; tick <= 4; tick += 1) {
+                const y = plot.bottom - (tick / 4) * plotHeight;
+                const value = (chartMax * tick) / 4;
+                historySvg.append(
+                    createSvgElement("line", {
+                        class: "history-gridline",
+                        x1: plot.left,
+                        x2: plot.right,
+                        y1: y,
+                        y2: y
+                    }),
+                    createSvgElement("text", {
+                        class: "history-axis-label",
+                        x: plot.left - 10,
+                        y: y + 3,
+                        "text-anchor": "end"
+                    })
+                );
+                historySvg.lastElementChild.textContent = value.toFixed(2);
+            }
+
+            const xAxis = createSvgElement("line", {
+                class: "history-axis",
+                x1: plot.left,
+                x2: plot.right,
+                y1: plot.bottom,
+                y2: plot.bottom
+            });
+            historySvg.append(xAxis);
+
+            if (userPreferences.historyThresholds) {
+                for (const [label, level, className] of [
+                    ["Warning", warningLevel, "history-threshold--warning"],
+                    ["Critical", criticalLevel, "history-threshold--critical"]
+                ]) {
+                    const plottedLevel = Math.max(0, Math.min(chartMax, level));
+                    const y = plot.bottom - (plottedLevel / chartMax) * plotHeight;
+                    historySvg.append(
+                        createSvgElement("line", {
+                            class: `history-threshold ${className}`,
+                            x1: plot.left,
+                            x2: plot.right,
+                            y1: y,
+                            y2: y
+                        }),
+                        createSvgElement("text", {
+                            class: `history-threshold-label ${className}`,
+                            x: plot.right - 4,
+                            y: y - 5,
+                            "text-anchor": "end"
+                        })
+                    );
+                    historySvg.lastElementChild.textContent = `${label} · ${level.toFixed(2)} m`;
+                }
+            }
+
+            const linePath = points.map((point, index) =>
+                `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
+            ).join(" ");
+            const areaPath = `${linePath} L ${points[points.length - 1].x} ${plot.bottom} L ${points[0].x} ${plot.bottom} Z`;
+            historySvg.append(
+                createSvgElement("path", { class: "history-area", d: areaPath }),
+                createSvgElement("path", { class: "history-line", d: linePath })
+            );
+
+            const timeLabelIndices = new Set(
+                Array.from({ length: 5 }, (_, index) =>
+                    Math.round((index / 4) * (points.length - 1))
+                )
+            );
+            points.forEach((point, index) => {
+                if (!timeLabelIndices.has(index)) return;
+                const anchor = index === 0 ? "start"
+                    : index === points.length - 1 ? "end" : "middle";
+                historySvg.append(
+                    createSvgElement("text", {
+                        class: "history-axis-label history-time-label",
+                        x: point.x,
+                        y: plot.bottom + 22,
+                        "text-anchor": anchor
+                    })
+                );
+                historySvg.lastElementChild.textContent = historyRange === "today"
+                    ? formatTime(point.time)
+                    : formatDateOnly(point.time);
+            });
+
+            const showTooltip = (point, target) => {
+                historyTooltip.textContent =
+                    `${formatDateTime(point.time)} · ${point.level.toFixed(2)} m · ${point.status}`;
+                const bounds = historySvg.getBoundingClientRect();
+                const x = (point.x / width) * bounds.width;
+                const y = (point.y / height) * bounds.height;
+                const tooltipInset = Math.min(125, Math.max(0, bounds.width / 2 - 6));
+                historyTooltip.style.left =
+                    `${Math.max(tooltipInset, Math.min(bounds.width - tooltipInset, x))}px`;
+                historyTooltip.style.top = `${Math.max(70, y)}px`;
+                historyTooltip.hidden = false;
+                historySvg.querySelectorAll(".history-point.is-selected").forEach((selected) => {
+                    selected.classList.remove("is-selected");
+                });
+                target.classList.add("is-selected");
+            };
+
+            points.forEach((point) => {
+                const pointGroup = createSvgElement("g", {
+                    class: "history-point",
+                    tabindex: "0",
+                    role: "button",
+                    "aria-label": `${formatDateTime(point.time)}, ${point.level.toFixed(2)} meters, ${point.status}`
+                });
+                pointGroup.append(
+                    createSvgElement("circle", {
+                        class: "history-point-hit",
+                        cx: point.x,
+                        cy: point.y,
+                        r: 10
+                    }),
+                    createSvgElement("circle", {
+                        class: "history-point-dot",
+                        cx: point.x,
+                        cy: point.y,
+                        r: 3.5
+                    })
+                );
+                pointGroup.addEventListener("pointerenter", () => showTooltip(point, pointGroup));
+                pointGroup.addEventListener("pointerleave", (event) => {
+                    if (event.pointerType !== "touch" && document.activeElement !== pointGroup) {
+                        historyTooltip.hidden = true;
+                        pointGroup.classList.remove("is-selected");
+                    }
+                });
+                pointGroup.addEventListener("focus", () => showTooltip(point, pointGroup));
+                pointGroup.addEventListener("blur", () => {
+                    historyTooltip.hidden = true;
+                    pointGroup.classList.remove("is-selected");
+                });
+                pointGroup.addEventListener("click", () => showTooltip(point, pointGroup));
+                historySvg.append(pointGroup);
+            });
+
+            const latest = points[points.length - 1];
+            historySvg.append(
+                createSvgElement("circle", {
+                    class: "history-latest-dot",
+                    cx: latest.x,
+                    cy: latest.y,
+                    r: 5
+                })
+            );
+            historyLatest.textContent =
+                `${latest.level.toFixed(2)} m · ${formatDateTime(latest.time)}`;
+            historySvg.setAttribute(
+                "aria-label",
+                `Historical water levels from ${formatDateTime(points[0].time)} to ${formatDateTime(latest.time)}. Latest: ${latest.level.toFixed(2)} meters.`
+            );
+            historyTooltip.hidden = true;
+            historyChart.hidden = false;
+            historyEmpty.hidden = true;
+        }
+
+        function updateConnection(message, state) {
+            elements.connection.textContent = message;
+            elements.connectionDot.className = `connection-dot connection-dot--${state}`;
+            elements.sidebarConnection.textContent = state === "connected"
+                ? "Realtime database connected"
+                : state === "error" ? "Connection needs attention"
+                    : state === "offline" ? "Device offline" : "Connecting to database";
+            elements.sidebarSystemState.dataset.state = state;
+            document.getElementById("connectionStatus").dataset.state = state;
+            elements.sensorConnection.textContent = state === "connected"
+                ? "Connected · receiving recent readings"
+                : state === "offline" ? "Offline · no recent sensor update"
+                    : state === "error" ? "Connection unavailable"
+                        : "Waiting for sensor data";
+            elements.sensorConnection.dataset.state = state;
+            elements.liveSensorConnection.textContent = elements.sensorConnection.textContent;
+            elements.liveSensorConnection.dataset.state = state;
+            renderOverviewSystemInfo();
+        }
+
+        function showInAppNotification(state, waterLevel) {
+            const enabled = state === "critical"
+                ? userPreferences.criticalAlerts
+                : userPreferences.warningAlerts;
+            if (!userPreferences.inAppAlerts || !enabled) return;
+
+            elements.inAppNotification.dataset.state = state;
+            elements.inAppNotificationMessage.textContent = state === "critical"
+                ? `Critical water level: ${displayMeters(waterLevel)}.`
+                : `Warning water level: ${displayMeters(waterLevel)}.`;
+            elements.inAppNotification.hidden = false;
+            if (notificationTimeout !== null) window.clearTimeout(notificationTimeout);
+            notificationTimeout = window.setTimeout(() => {
+                elements.inAppNotification.hidden = true;
+            }, 9000);
+        }
+
+        function updateDeviceConnection() {
+            if (!readStatus.waterLevel || !readStatus.settings
+                || readErrors.waterLevel || readErrors.settings) return;
+
+            const updated = numericValue(waterLevelData?.updated);
+            const updatedMs = updated === null ? null : updated * 1000;
+            const updatedDate = updatedMs === null ? null : new Date(updatedMs);
+            const ageSeconds = updatedDate && Number.isFinite(updatedMs) && !Number.isNaN(updatedDate.getTime())
+                ? Math.max(0, Math.floor((Date.now() - updatedMs) / 1000))
+                : null;
+            if (ageSeconds === null || ageSeconds > 30) {
+                updateConnection(
+                    ageSeconds === null
+                        ? "Device offline - last update unavailable"
+                        : `Device offline - last update ${ageSeconds} seconds ago`,
+                    "offline"
+                );
+                return;
+            }
+            updateConnection("Firebase Realtime Database connected", "connected");
+        }
+
+        function setStatus(state, label) {
+            elements.levelStatus.className = `state-pill state-pill--${state}`;
+            elements.levelStatus.textContent = label;
+            elements.systemStatus.className = `metric-value metric-value--status state-text--${state}`;
+            elements.systemStatus.textContent = label;
+            elements.warningPanel.dataset.state = state;
+            elements.gaugeTank.dataset.state = state;
+            elements.statusMetricIcon.className = `metric-icon metric-icon--status state-icon--${state}`;
+            elements.navAlertCount.textContent = state === "critical" || state === "warning"
+                ? "1"
+                : state === "normal" ? "0" : "--";
+        }
+
+        function updateDashboard() {
+            if (!readStatus.waterLevel) return;
+
+            const maxLevel = numericValue(
+                settings.maxWaterLevel,
+                settings.max_water_level
+            ) ?? SENSOR_HEIGHT_CM / 100;
+            const { warningLevel, criticalLevel } = getThresholdValues();
+            historyThresholds = { maxLevel, warningLevel, criticalLevel };
+
+            elements.maxLevelDisplay.textContent = maxLevel > 0
+                ? displayMeters(maxLevel)
+                : "-- m";
+            elements.tankCapacity.textContent = maxLevel > 0
+                ? displayMeters(maxLevel)
+                : "-- m";
+            elements.normalThreshold.textContent = `Below ${warningLevel.toFixed(2)} m`;
+            elements.warningThreshold.textContent = `At ${warningLevel.toFixed(2)} m`;
+            elements.criticalThreshold.textContent = `At ${criticalLevel.toFixed(2)} m`;
+            elements.settingsNormalThreshold.textContent = `Below ${warningLevel.toFixed(2)} m`;
+            elements.settingsWarningThreshold.textContent = `At ${warningLevel.toFixed(2)} m`;
+            elements.settingsCriticalThreshold.textContent = `At ${criticalLevel.toFixed(2)} m`;
+
+            const distanceCm = numericValue(waterLevelData?.distance_cm);
+            const waterLevel = distanceCm === null || distanceCm < 0
+                ? null
+                : Math.max(0, SENSOR_HEIGHT_CM - distanceCm) / 100;
+            const distance = waterLevel === null ? null : distanceCm / 100;
+
+            elements.level.textContent = waterLevel === null ? "--" : waterLevel.toFixed(2);
+            elements.levelReading.textContent = displayMeters(waterLevel);
+            elements.distance.textContent = displayMeters(distance);
+            elements.alertReading.textContent = displayMeters(waterLevel);
+
+            const percentage = maxLevel > 0 && waterLevel !== null
+                ? Math.min(100, Math.max(0, (waterLevel / maxLevel) * 100))
+                : null;
+            elements.levelPercent.textContent = percentage === null
+                ? "--%"
+                : `${percentage.toFixed(1)}%`;
+            elements.gaugePercent.textContent = percentage === null
+                ? "--% of capacity"
+                : `${percentage.toFixed(1)}% of capacity`;
+            elements.levelProgress.style.width = `${percentage ?? 0}%`;
+            elements.levelProgress.parentElement.setAttribute("aria-valuenow", String(percentage ?? 0));
+            elements.tankFill.style.height = `${percentage ?? 0}%`;
+            elements.gaugeMeasurement.hidden = waterLevel === null;
+            elements.gaugePercent.hidden = waterLevel === null;
+            elements.gaugeWaiting.hidden = waterLevel !== null;
+            elements.gaugeTank.setAttribute("aria-label", percentage === null
+                ? "Waiting for sensor data"
+                : `Water level ${waterLevel.toFixed(2)} meters, ${percentage.toFixed(1)} percent of capacity`);
+
+            const state = waterLevel === null
+                ? "unavailable"
+                : classifyLevel(waterLevel, warningLevel, criticalLevel);
+            const stateLabel = state === "normal" ? "NORMAL"
+                : state === "warning" ? "WARNING"
+                    : state === "critical" ? "CRITICAL" : "Waiting for sensor data...";
+
+            if (hasRenderedSensorStatus && state !== previousSensorStatus
+                && (state === "warning" || state === "critical")) {
+                showInAppNotification(state, waterLevel);
+            }
+            previousSensorStatus = state;
+            hasRenderedSensorStatus = true;
+
+            setStatus(state, stateLabel);
+            elements.alerts.textContent = state === "critical" || state === "warning"
+                ? "1 Active Alert"
+                : state === "normal" ? "0 Alerts" : "--";
+
+            if (state === "normal") {
+                elements.alertTitle.textContent = "Water level is within normal range";
+                elements.alertMessage.textContent = `Current level is ${displayMeters(waterLevel)}. Warning begins at ${displayMeters(warningLevel)}.`;
+            } else if (state === "warning") {
+                elements.alertTitle.textContent = "Warning threshold reached";
+                elements.alertMessage.textContent = `Current level is ${displayMeters(waterLevel)}. Critical threshold is ${displayMeters(criticalLevel)}.`;
+            } else if (state === "critical") {
+                elements.alertTitle.textContent = "Critical water level reached";
+                elements.alertMessage.textContent = `Current level is ${displayMeters(waterLevel)}, at or above the critical threshold of ${displayMeters(criticalLevel)}.`;
+            } else {
+                elements.alertTitle.textContent = "Waiting for sensor data";
+                elements.alertMessage.textContent = "A live water-level status will appear after a valid sensor reading is received.";
+            }
+
+            const updated = numericValue(waterLevelData?.updated);
+            const updatedDate = updated === null ? null : new Date(updated * 1000);
+            elements.lastUpdated.textContent = updatedDate && !Number.isNaN(updatedDate.getTime())
+                ? formatDateTime(updatedDate)
+                : "Waiting for sensor data";
+            elements.sensorUpdated.textContent = elements.lastUpdated.textContent;
+            renderOverviewSystemInfo();
+            historyReadings.forEach((reading) => {
+                reading.status = classifyLevel(reading.level, warningLevel, criticalLevel);
+            });
+            renderRecentAlerts();
+            renderHistoryChart(maxLevel, warningLevel, criticalLevel);
+            recordHistory(distanceCm, updated, state);
+        }
+
+        async function recordHistory(distanceCm, updated, state) {
+            if (distanceCm === null || distanceCm < 0 || !Number.isSafeInteger(updated) || updated <= 0
+                || state === "unavailable" || !readStatus.settings || readErrors.settings
+                || !databaseInstance || !runDatabaseTransaction || !databaseReference) {
+                return;
+            }
+            if (updated === lastRecordedTimestamp || updated === recordingTimestamp) return;
+            recordingTimestamp = updated;
+            try {
+                const historyRecord = {
+                    distance_cm: distanceCm,
+                    status: state === "warning" ? "Alert" : state === "critical" ? "Critical" : "Normal",
+                    updated
+                };
+                await runDatabaseTransaction(
+                    databaseReference(databaseInstance, `history/${updated}`),
+                    (existingRecord) => existingRecord === null ? historyRecord : existingRecord
+                );
+                lastRecordedTimestamp = updated;
+                elements.historyDataNote.textContent =
+                    "Live sensor readings are being recorded to Firebase history.";
+            } catch (error) {
+                console.error("History write error:", error);
+                elements.historyDataNote.textContent =
+                    "Could not save this reading to history. Check Firebase database write rules.";
+            } finally {
+                recordingTimestamp = null;
+            }
+        }
+
+        function cleanUpFirebaseListeners() {
+            databaseUnsubscribers.forEach((unsubscribe) => unsubscribe());
+            databaseUnsubscribers = [];
+            if (unsubscribeAuth) unsubscribeAuth();
+            if (connectionInterval !== null) window.clearInterval(connectionInterval);
+            if (clockInterval !== null) window.clearInterval(clockInterval);
+            if (notificationTimeout !== null) window.clearTimeout(notificationTimeout);
+        }
+
+        updateClock();
+        clockInterval = window.setInterval(updateClock, 1000);
+        window.addEventListener("storage", (event) => {
+            if (event.key === "waterwatch.theme") {
+                applyTheme(event.newValue);
+            }
+        });
+        window.addEventListener("beforeunload", cleanUpFirebaseListeners, { once: true });
+
+        try {
+            const [{ app, auth, database }, databaseApi, authApi] = await Promise.all([
+                import("./firebase.js"),
+                import("https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js"),
+                import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js")
+            ]);
+            const { onValue, ref, query, orderByKey, startAt, runTransaction, update } = databaseApi;
+            const { onAuthStateChanged, signOut } = authApi;
+            authFunctions = authApi;
+            databaseInstance = database;
+            databaseReference = ref;
+            runDatabaseTransaction = runTransaction;
+            updateDatabaseNode = update;
+
+            const handleSignOut = async (event) => {
+                const button = event.currentTarget;
+                button.disabled = true;
+                try {
+                    await signOut(auth);
+                    window.location.replace("./login.html");
+                } catch (error) {
+                    console.error("Logout error:", error);
+                    updateConnection("Unable to sign out. Please try again.", "error");
+                    button.disabled = false;
+                }
+            };
+            document.getElementById("logoutButton").addEventListener("click", handleSignOut);
+            document.getElementById("accountSignOutButton").addEventListener("click", handleSignOut);
+
+            let listenersStarted = false;
+            unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+                if (!user) {
+                    window.location.replace("./login.html");
+                    return;
+                }
+                if (listenersStarted) return;
+                listenersStarted = true;
+                currentUser = user;
+                loadReadAlerts();
+                elements.userEmail.textContent = user.email || "Signed-in account";
+                elements.settingsAccountEmail.textContent = user.email || "Signed-in account";
+                elements.userInitials.textContent = user.email
+                    ? user.email.slice(0, 1).toUpperCase()
+                    : "WW";
+                loadUserPreferences();
+                populateThresholdForm();
+
+                updateConnection("Signed in · connecting to database", "loading");
+
+                const markRead = (path) => {
+                    readStatus[path] = true;
+                    readErrors[path] = false;
+                    updateDeviceConnection();
+                };
+
+                databaseUnsubscribers.push(onValue(ref(database, "waterLevel"), (snapshot) => {
+                    waterLevelData = snapshot.val();
+                    markRead("waterLevel");
+                    updateDashboard();
+                }, (error) => {
+                    console.error("Water level read error:", error);
+                    readErrors.waterLevel = true;
+                    updateConnection("Cannot read waterLevel. Check database access.", "error");
+                }));
+
+                databaseUnsubscribers.push(onValue(ref(database, "settings"), (snapshot) => {
+                    settings = snapshot.val() || {};
+                    if (!thresholdFormDirty) populateThresholdForm();
+                    markRead("settings");
+                    updateDashboard();
+                }, (error) => {
+                    console.error("Settings read error:", error);
+                    readErrors.settings = true;
+                    updateConnection("Cannot read settings. Check database access.", "error");
+                }));
+
+                const thirtyDaysAgo = Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60;
+                databaseUnsubscribers.push(onValue(
+                    query(ref(database, "history"), orderByKey(), startAt(String(thirtyDaysAgo))),
+                    (snapshot) => {
+                    const records = snapshot.val() || {};
+                    historyReadings = Object.entries(records)
+                        .flatMap(([key, record]) => {
+                            if (!record || typeof record !== "object") return [];
+                            const timestamp = Number(key);
+                            if (!/^\d+$/.test(key) || !Number.isSafeInteger(timestamp) || timestamp <= 0) return [];
+                            const distance = numericValue(record.distance_cm);
+                            const time = new Date(timestamp * 1000);
+                            if (Number.isNaN(time.getTime()) || distance === null || distance < 0) {
+                                return [];
+                            }
+                            const level = Math.max(0, SENSOR_HEIGHT_CM - distance) / 100;
+                            return [{
+                                id: key,
+                                time,
+                                level,
+                                status: classifyLevel(
+                                    level,
+                                    historyThresholds.warningLevel,
+                                    historyThresholds.criticalLevel
+                                )
+                            }];
+                        })
+                        .sort((a, b) => a.time.getTime() - b.time.getTime());
+                    elements.historyDataNote.textContent = historyReadings.length
+                        ? `${historyReadings.length} real sensor measurement${historyReadings.length === 1 ? "" : "s"} loaded from Firebase.`
+                        : "No timestamped measurements are available in Firebase history yet.";
+                    renderRecentAlerts();
+                    renderHistoryChart(
+                        historyThresholds.maxLevel,
+                        historyThresholds.warningLevel,
+                        historyThresholds.criticalLevel
+                    );
+                }, (error) => {
+                    console.error("History read error:", error);
+                    elements.historyDataNote.textContent =
+                        "Could not read historical data. Check Firebase database read rules.";
+                }));
+
+                connectionInterval = window.setInterval(() => {
+                    updateDeviceConnection();
+                }, 1000);
+            }, (error) => {
+                console.error("Authentication state error:", error);
+                updateConnection("Unable to verify sign-in. Please sign in again.", "error");
+            });
+        } catch (error) {
+            console.error("Firebase loading error:", error);
+            updateConnection("Firebase could not load. Check the browser console.", "error");
+        }
+    </script>
+
+</body>
+</html>
