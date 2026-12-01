@@ -12,24 +12,37 @@ const MAX_USER_MESSAGE_LENGTH = 1000;
 const MAX_ASSISTANT_MESSAGE_LENGTH = 1500;
 const MAX_TOTAL_MESSAGE_LENGTH = 10000;
 const MAX_REQUEST_BYTES = 16000;
+const ALLOWED_ORIGINS = new Set([
+    "http://localhost:5500",
+    "http://127.0.0.1:5500",
+    "https://waterlevelmonitoringsyst-30a3c.web.app",
+    "https://waterlevelmonitoringsyst-30a3c.firebaseapp.com"
+]);
 
-function getCorsHeaders(origin, env) {
-    const allowedOrigins = String(env.ALLOWED_ORIGINS || "")
-        .split(",")
-        .map((value) => value.trim())
-        .filter(Boolean);
-
-    if (origin && !allowedOrigins.includes(origin)) return null;
-
+function getCorsHeaders(origin) {
     const headers = {
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Authorization, Content-Type",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization",
         "Access-Control-Max-Age": "86400",
         "Cache-Control": "no-store",
         Vary: "Origin"
     };
-    if (origin) headers["Access-Control-Allow-Origin"] = origin;
+    if (origin && ALLOWED_ORIGINS.has(origin)) {
+        headers["Access-Control-Allow-Origin"] = origin;
+    }
     return headers;
+}
+
+function withCorsHeaders(response, corsHeaders) {
+    const headers = new Headers(response.headers);
+    for (const [name, value] of Object.entries(corsHeaders)) {
+        headers.set(name, value);
+    }
+    return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers
+    });
 }
 
 function jsonResponse(body, status, headers = {}) {
@@ -60,15 +73,19 @@ function logFailure(category, stage, error, requestId, extra = {}) {
     }));
 }
 
-function errorResponse(category, message, status, requestId, headers) {
-    return jsonResponse({ category, message, requestId }, status, headers);
+function errorResponse(category, message, status, requestId, headers, diagnostic = "") {
+    const body = { category, message, requestId };
+    const safeDiagnostic = sanitizeDiagnosticMessage(String(diagnostic || ""));
+    if (safeDiagnostic) body.diagnostic = safeDiagnostic;
+    return jsonResponse(body, status, headers);
 }
 
-function createError(category, message, status, code = "") {
+function createError(category, message, status, code = "", diagnostic = "") {
     const error = new Error(message);
     error.category = category;
     error.status = status;
     error.code = code;
+    error.diagnostic = sanitizeDiagnosticMessage(String(diagnostic || ""));
     return error;
 }
 
@@ -130,8 +147,14 @@ async function readDatabaseNode(databaseUrl, path, idToken, fetchImpl, query = {
             headers: { Accept: "application/json" }
         });
     } catch (error) {
-        error.category = "NETWORK_ERROR";
-        throw error;
+        const cause = error instanceof Error ? error.message : String(error);
+        throw createError(
+            "NETWORK_ERROR",
+            `Realtime Database request failed for ${path}.`,
+            502,
+            "",
+            `Realtime Database read failed for ${path}: ${cause}`
+        );
     }
 
     const body = await response.text();
@@ -142,8 +165,10 @@ async function readDatabaseNode(databaseUrl, path, idToken, fetchImpl, query = {
         } catch {
             throw createError(
                 "INVALID_RESPONSE",
-                "Realtime Database returned an invalid response.",
-                response.status
+                `Realtime Database returned an invalid response for ${path}.`,
+                response.status,
+                "",
+                `Invalid JSON response from ${path} (HTTP ${response.status}).`
             );
         }
     }
@@ -158,38 +183,44 @@ async function readDatabaseNode(databaseUrl, path, idToken, fetchImpl, query = {
             : "";
         throw createError(
             code ? "FIREBASE_PERMISSION_ERROR" : "FIREBASE_FUNCTION_ERROR",
-            `Realtime Database read failed: ${message}`,
+            `Realtime Database read failed for ${path}: ${message}`,
             response.status,
-            code
+            code,
+            `Realtime Database read failed for ${path} (HTTP ${response.status}): ${message}`
         );
     }
     return data;
 }
 
 async function loadSensorAnalysis(databaseUrl, idToken, fetchImpl, requestId) {
-    const thirtyDaysAgo = Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60;
     try {
-        const [waterLevelData, settings, historyNode] = await Promise.all([
+        const [waterLevelData, criticalLevel, warningLevel, historyNode] = await Promise.all([
             readDatabaseNode(databaseUrl, "waterLevel", idToken, fetchImpl),
-            readDatabaseNode(databaseUrl, "settings", idToken, fetchImpl),
+            readDatabaseNode(databaseUrl, "settings/criticalLevel", idToken, fetchImpl),
+            readDatabaseNode(databaseUrl, "settings/warningLevel", idToken, fetchImpl),
             readDatabaseNode(databaseUrl, "history", idToken, fetchImpl, {
                 orderBy: '"$key"',
-                startAt: JSON.stringify(String(thirtyDaysAgo)),
-                limitToLast: 300
+                limitToLast: 100
             })
         ]);
         return buildSensorAnalysis({
             waterLevelData,
-            settings: settings || {},
+            settings: { criticalLevel, warningLevel },
             historyNode
         });
     } catch (error) {
         const category = error.category
             || (isNetworkError(error) ? "NETWORK_ERROR" : getFirebaseFailureCategory(error));
         logFailure(category, "firebase_read", error, requestId, {
-            paths: ["waterLevel", "settings", "history"]
+            paths: ["waterLevel", "settings/criticalLevel", "settings/warningLevel", "history"]
         });
-        throw createError(category, error.message, error.status || 502, error.code);
+        throw createError(
+            category,
+            error.message,
+            error.status || 502,
+            error.code,
+            error.diagnostic || error.message
+        );
     }
 }
 
@@ -249,14 +280,20 @@ async function requestGemini(messages, analysis, apiKey, fetchImpl, requestId) {
         logFailure(failure.category, "gemini_request", error, requestId, {
             model: GEMINI_MODEL
         });
-        throw createError(failure.category, failure.message, 503);
+        const diagnostic = [
+            error?.code,
+            error?.cause?.code,
+            error?.message,
+            error?.cause?.message
+        ].filter(Boolean).join(": ");
+        throw createError(failure.category, failure.message, 503, failure.code, diagnostic);
     }
 
     let result;
     try {
         result = await response.json();
-    } catch {
-        const error = new Error("Gemini returned a non-JSON response.");
+    } catch (error) {
+        const diagnostic = `Gemini returned a non-JSON response (HTTP ${response.status}): ${error?.message || "invalid JSON"}`;
         logFailure("INVALID_RESPONSE", "gemini_response", error, requestId, {
             model: GEMINI_MODEL,
             httpStatus: response.status
@@ -264,7 +301,9 @@ async function requestGemini(messages, analysis, apiKey, fetchImpl, requestId) {
         throw createError(
             "INVALID_RESPONSE",
             "The AI service returned an invalid response. Please try again later.",
-            502
+            502,
+            "",
+            diagnostic
         );
     }
 
@@ -282,7 +321,13 @@ async function requestGemini(messages, analysis, apiKey, fetchImpl, requestId) {
             model: GEMINI_MODEL
         });
         const status = failure.code === "resource-exhausted" ? 429 : 502;
-        throw createError(failure.category, failure.message, status);
+        throw createError(
+            failure.category,
+            failure.message,
+            status,
+            failure.code,
+            `Gemini returned HTTP ${response.status} (${error.code || "no provider code"}): ${error.message}`
+        );
     }
 
     const parsedResponse = parseGeminiResponse(result);
@@ -301,7 +346,9 @@ async function requestGemini(messages, analysis, apiKey, fetchImpl, requestId) {
             parsedResponse.category === "EMPTY_AI_RESPONSE"
                 ? "The AI service returned no response. Please try again later."
                 : "The AI service returned an invalid response. Please try again later.",
-            502
+            502,
+            "",
+            error.message
         );
     }
 
@@ -317,19 +364,25 @@ async function requestGemini(messages, analysis, apiKey, fetchImpl, requestId) {
 export async function handleAssistantRequest(request, env, fetchImpl = globalThis.fetch) {
     const requestId = request.headers.get("cf-ray") || crypto.randomUUID();
     const origin = request.headers.get("Origin");
-    const corsHeaders = getCorsHeaders(origin, env);
-    if (!corsHeaders) {
+    const corsHeaders = getCorsHeaders(origin);
+    if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: corsHeaders });
+    }
+    if (origin && !ALLOWED_ORIGINS.has(origin)) {
+        const diagnostic = `Origin ${sanitizeDiagnosticMessage(origin || "(missing Origin)") || "(missing Origin)"} is not included in ALLOWED_ORIGINS.`;
+        console.warn(JSON.stringify({
+            event: "waterwatch_ai_cors_denied",
+            requestId,
+            diagnostic
+        }));
         return errorResponse(
             "BACKEND_ERROR",
             "This website is not allowed to use the WaterWatch AI service.",
             403,
             requestId,
-            { Vary: "Origin" }
+            { Vary: "Origin" },
+            diagnostic
         );
-    }
-
-    if (request.method === "OPTIONS") {
-        return new Response(null, { status: 204, headers: corsHeaders });
     }
 
     const url = new URL(request.url);
@@ -353,7 +406,8 @@ export async function handleAssistantRequest(request, env, fetchImpl = globalThi
             "The requested WaterWatch AI endpoint was not found.",
             404,
             requestId,
-            corsHeaders
+            corsHeaders,
+            error.message
         );
     }
 
@@ -365,7 +419,8 @@ export async function handleAssistantRequest(request, env, fetchImpl = globalThi
             "WaterWatch AI is not configured. Please contact the system administrator.",
             503,
             requestId,
-            corsHeaders
+            corsHeaders,
+            error.message
         );
     }
     if (typeof env.FIREBASE_DATABASE_URL !== "string" || !env.FIREBASE_DATABASE_URL.trim()) {
@@ -376,7 +431,8 @@ export async function handleAssistantRequest(request, env, fetchImpl = globalThi
             "WaterWatch AI is not configured. Please contact the system administrator.",
             503,
             requestId,
-            corsHeaders
+            corsHeaders,
+            error.message
         );
     }
 
@@ -393,7 +449,8 @@ export async function handleAssistantRequest(request, env, fetchImpl = globalThi
             "Sign in to use the WaterWatch AI Assistant.",
             401,
             requestId,
-            corsHeaders
+            corsHeaders,
+            "The Authorization header must contain a Firebase ID token."
         );
     }
 
@@ -406,7 +463,8 @@ export async function handleAssistantRequest(request, env, fetchImpl = globalThi
             "The conversation is too long. Please shorten your message.",
             413,
             requestId,
-            corsHeaders
+            corsHeaders,
+            error.message
         );
     }
 
@@ -421,7 +479,8 @@ export async function handleAssistantRequest(request, env, fetchImpl = globalThi
             "The request body must be valid JSON.",
             400,
             requestId,
-            corsHeaders
+            corsHeaders,
+            error.message
         );
     }
 
@@ -430,7 +489,14 @@ export async function handleAssistantRequest(request, env, fetchImpl = globalThi
         messages = validateMessages(payload?.messages);
     } catch (error) {
         logFailure(error.category, "request_validation", error, requestId);
-        return errorResponse(error.category, error.message, error.status, requestId, corsHeaders);
+        return errorResponse(
+            error.category,
+            error.message,
+            error.status,
+            requestId,
+            corsHeaders,
+            error.message
+        );
     }
 
     console.info(JSON.stringify({
@@ -455,7 +521,14 @@ export async function handleAssistantRequest(request, env, fetchImpl = globalThi
             : category === "NETWORK_ERROR"
                 ? "WaterWatch could not reach Firebase. Please try again later."
                 : "Water-level data could not be loaded from Firebase. Please try again later.";
-        return errorResponse(category, message, error.status || 502, requestId, corsHeaders);
+        return errorResponse(
+            category,
+            message,
+            error.status || 502,
+            requestId,
+            corsHeaders,
+            error.diagnostic || error.message
+        );
     }
 
     try {
@@ -469,14 +542,27 @@ export async function handleAssistantRequest(request, env, fetchImpl = globalThi
         return jsonResponse({ reply }, 200, corsHeaders);
     } catch (error) {
         const category = error.category || "GEMINI_API_ERROR";
-        return errorResponse(category, error.message, error.status || 502, requestId, corsHeaders);
+        return errorResponse(
+            category,
+            error.message,
+            error.status || 502,
+            requestId,
+            corsHeaders,
+            error.diagnostic || error.message
+        );
     }
 }
 
 export default {
     async fetch(request, env) {
+        const corsHeaders = getCorsHeaders(request.headers.get("Origin"));
+        if (request.method === "OPTIONS") {
+            return new Response(null, { status: 204, headers: corsHeaders });
+        }
+
         try {
-            return await handleAssistantRequest(request, env);
+            const response = await handleAssistantRequest(request, env);
+            return withCorsHeaders(response, corsHeaders);
         } catch (error) {
             const requestId = request.headers.get("cf-ray") || crypto.randomUUID();
             logFailure("BACKEND_ERROR", "worker_handler", error, requestId);
@@ -485,7 +571,8 @@ export default {
                 "The WaterWatch AI backend could not complete this request.",
                 500,
                 requestId,
-                getCorsHeaders(request.headers.get("Origin"), env) || {}
+                corsHeaders,
+                error?.message || String(error)
             );
         }
     }

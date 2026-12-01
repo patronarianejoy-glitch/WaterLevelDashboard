@@ -3,11 +3,13 @@
     ".read": false,
     ".write": false,
     "waterLevel": {
-      ".read": "auth != null",
-      ".write": "auth != null && newData.exists() && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'device')",
-      ".validate": "newData.hasChildren(['distance_cm', 'updated'])",
+      ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || (auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+      ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && newData.exists() && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'device')",
       "distance_cm": {
         ".validate": "newData.isNumber() && newData.val() >= 0"
+      },
+      "status": {
+        ".validate": "newData.isString() && (newData.val() === 'Normal' || newData.val() === 'Warning' || newData.val() === 'Alert' || newData.val() === 'Critical')"
       },
       "updated": {
         ".validate": "newData.isNumber() && newData.val() > 0"
@@ -17,11 +19,13 @@
       }
     },
     "sensorData": {
-      ".read": "auth != null",
-      ".write": "auth != null && newData.exists() && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'device')",
-      ".validate": "newData.hasChildren(['distance_cm', 'updated'])",
+      ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || (auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+      ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && newData.exists() && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'device')",
       "distance_cm": {
         ".validate": "newData.isNumber() && newData.val() >= 0"
+      },
+      "status": {
+        ".validate": "newData.isString() && (newData.val() === 'Normal' || newData.val() === 'Warning' || newData.val() === 'Alert' || newData.val() === 'Critical')"
       },
       "updated": {
         ".validate": "newData.isNumber() && newData.val() > 0"
@@ -31,20 +35,18 @@
       }
     },
     "history": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
-      ".validate": "newData.hasChildren()",
+      ".read": "auth != null && ((auth.token.firebase.sign_in_provider === 'anonymous' && query.orderByKey === true && query.limitToLast != null && query.limitToLast <= 100) || (auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+      ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".indexOn": ["status"],
       "$timestamp": {
-        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (root.child('users').child(auth.uid).child('role').val() === 'device' && !data.exists() && newData.exists()))",
-        ".validate": "newData.hasChildren(['distance_cm', 'status', 'updated'])",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
         "distance_cm": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (root.child('users').child(auth.uid).child('role').val() === 'device' && !data.exists()))",
           ".validate": "newData.isNumber() && newData.val() >= 0"
         },
         "status": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (root.child('users').child(auth.uid).child('role').val() === 'device' && !data.exists()))",
           ".validate": "newData.isString() && (newData.val() === 'Normal' || newData.val() === 'Warning' || newData.val() === 'Alert' || newData.val() === 'Critical')"
-        },
-        "updated": {
-          ".validate": "newData.isNumber() && newData.val() > 0"
         },
         "$other": {
           ".validate": false
@@ -52,51 +54,31 @@
       }
     },
     "alerts": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
     "settings": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
-      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
-      ".validate": "newData.hasChildren()",
-      "maxWaterLevel": {
-        ".read": "auth != null",
-        ".validate": "newData.isNumber() && newData.val() > 0"
-      },
-      "max_water_level": {
-        ".read": "auth != null",
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".validate": "newData.hasChildren(['criticalLevel', 'warningLevel'])",
+      "criticalLevel": {
+        ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || (auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'))",
         ".validate": "newData.isNumber() && newData.val() > 0"
       },
       "warningLevel": {
-        ".read": "auth != null",
+        ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || (auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'))",
         ".validate": "newData.isNumber() && newData.val() > 0"
       },
-      "warningThreshold": {
-        ".read": "auth != null",
-        ".validate": "newData.isNumber() && newData.val() > 0"
-      },
-      "warning_level": {
-        ".read": "auth != null",
-        ".validate": "newData.isNumber() && newData.val() > 0"
-      },
-      "criticalLevel": {
-        ".read": "auth != null",
-        ".validate": "newData.isNumber() && newData.val() > 0"
-      },
-      "criticalThreshold": {
-        ".read": "auth != null",
-        ".validate": "newData.isNumber() && newData.val() > 0"
-      },
-      "critical_level": {
-        ".read": "auth != null",
-        ".validate": "newData.isNumber() && newData.val() > 0"
+      "$other": {
+        ".validate": false
       }
     },
     "users": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".read": false,
+      ".write": false,
       "$uid": {
-        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
-        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (auth.uid === $uid && !data.exists() && newData.child('role').val() === 'resident' && newData.child('email').val() === auth.token.email))",
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+        ".write": false,
         ".validate": "newData.hasChildren(['email', 'role', 'name', 'createdAt'])",
         "email": {
           ".validate": "newData.isString() && newData.val().length > 2 && newData.val().length <= 254"

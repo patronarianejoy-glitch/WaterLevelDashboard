@@ -1,6 +1,6 @@
 # WaterWatch AI Worker
 
-The dashboard uses this Cloudflare Worker as its Gemini backend. The Worker keeps `GEMINI_API_KEY` server-side and reads Firebase Realtime Database as the signed-in Firebase user. It uses the existing `waterLevel`, `settings`, and timestamp-keyed `history` paths; the Firebase ID token is sent only over HTTPS and is never logged.
+The dashboard uses this Cloudflare Worker as its Gemini backend. The Worker keeps `GEMINI_API_KEY` server-side and reads Firebase Realtime Database as the signed-in Firebase user. It reads `waterLevel`, the individual `settings/criticalLevel` and `settings/warningLevel` children, and at most the latest 100 timestamp-keyed `history` records ordered by key. The Firebase ID token is sent only over HTTPS and is never logged.
 
 The Worker uses the stable Gemini model `gemini-3.5-flash-lite`. Cloudflare Workers has a Free plan; Gemini API usage and account limits are separate.
 
@@ -16,6 +16,15 @@ npx wrangler secret put GEMINI_API_KEY
 
 `wrangler deploy` creates the Worker and prints its deployed HTTPS URL. When prompted by `secret put`, paste the Gemini API key directly into the terminal prompt. Wrangler stores it as an encrypted Worker Secret; the key is read only as `env.GEMINI_API_KEY` in `cloudflare/worker.js`. Never put it in `wrangler.jsonc`, `assistant-config.js`, Firebase Hosting, or chat messages. `secret put` deploys the secret binding immediately.
 
+The Worker uses these non-secret variables from `wrangler.jsonc`:
+
+```text
+FIREBASE_DATABASE_URL=https://waterlevelmonitoringsyst-30a3c-default-rtdb.europe-west1.firebasedatabase.app
+ALLOWED_ORIGINS=http://localhost:5500,http://127.0.0.1:5500,https://waterlevelmonitoringsyst-30a3c.web.app,https://waterlevelmonitoringsyst-30a3c.firebaseapp.com
+```
+
+In the Cloudflare dashboard, keep `GEMINI_API_KEY` under **Settings → Variables and Secrets → Secret**. `ALLOWED_ORIGINS` and `FIREBASE_DATABASE_URL` are plain-text variables, not secrets. The Worker handles `OPTIONS` preflights and returns the request origin only when it exactly matches this allowlist.
+
 Check Worker health without sending a key:
 
 ```text
@@ -30,7 +39,7 @@ Copy the exact base URL printed by Wrangler (do not append `/health`) into `assi
 export const WATERWATCH_AI_WORKER_URL = "https://<your-workers-subdomain>.workers.dev/";
 ```
 
-The production dashboard origins are already allow-listed in `wrangler.jsonc`. If the site origin changes, update `ALLOWED_ORIGINS` there and redeploy with `npx wrangler deploy`. Then publish the static frontend, including `assistant-config.js`:
+The four dashboard origins above are already allow-listed in `wrangler.jsonc`. If an origin changes, update `ALLOWED_ORIGINS` there and redeploy with `npx wrangler deploy`. Then publish the static frontend, including `assistant-config.js`:
 
 ```text
 firebase deploy --only hosting
@@ -38,7 +47,7 @@ firebase deploy --only hosting
 
 Verify the deployed frontend configuration is available at `https://<your-site-origin>/assistant-config.js`, then sign in to WaterWatch and send “Hello” and “What is the current water level?”. A successful `/health` response is not proof of a successful Gemini request; the dashboard must receive a JSON `{ "reply": "..." }` response from the Worker.
 
-The Worker’s allowed browser origins and Realtime Database URL are public configuration in `wrangler.jsonc`. Keep `ALLOWED_ORIGINS` restricted to trusted WaterWatch origins. The ID token is checked by Realtime Database rules on each read; the authenticated user must have read access to all three monitoring paths.
+The Worker’s allowed browser origins and Realtime Database URL are public configuration in `wrangler.jsonc`. Keep `ALLOWED_ORIGINS` restricted to trusted WaterWatch origins. The ID token is checked by Realtime Database rules on each read; the authenticated guest or administrator must have read access to the four monitoring paths.
 
 For local development, set `GEMINI_API_KEY` in a root `.dev.vars` file and run `npx wrangler dev`. `.dev.vars*` is git-ignored; do not commit it. The Worker sends the key to Gemini in the `x-goog-api-key` request header and never returns or logs it.
 

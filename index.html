@@ -33,37 +33,45 @@
 
             <p class="sidebar-label">WORKSPACE</p>
             <nav class="sidebar-nav" aria-label="Dashboard sections">
-                <a class="sidebar-link is-active" href="#overview" data-dashboard-view="overview" aria-current="page">
+                <a class="sidebar-link is-active" href="#overview" data-dashboard-view="overview" data-resident-view aria-current="page">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>
                     <span>Overview</span>
                 </a>
-                <a class="sidebar-link" href="#assistant" data-dashboard-view="assistant">
+                <a class="sidebar-link" href="#assistant" data-dashboard-view="assistant" data-resident-view>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.9L4 20l3.8-.8A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9 10h.01M15 10h.01M9 14c1.7 1.4 4.3 1.4 6 0"/></svg>
                     <span>AI Assistant</span>
                 </a>
-                <a class="sidebar-link" href="#monitoring" data-dashboard-view="monitoring">
+                <a class="sidebar-link" href="#monitoring" data-dashboard-view="monitoring" data-admin-only hidden>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2S5.5 10.1 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.1 12 3.2 12 3.2Z"/><path d="M9.1 15.1a3 3 0 0 0 3 3"/></svg>
                     <span>Live Monitoring</span>
                 </a>
-                <a class="sidebar-link" href="#history" data-dashboard-view="history">
+                <a class="sidebar-link" href="#monitoring" data-dashboard-view="monitoring" data-resident-view data-guest-only hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.3 8-8 10-4.7-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+                    <span>Live Monitoring</span>
+                </a>
+                <a class="sidebar-link" href="#history" data-dashboard-view="history" data-resident-view>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/></svg>
                     <span>Historical Water Level</span>
                 </a>
-                <a class="sidebar-link" href="#alerts" data-dashboard-view="alerts">
+                <a class="sidebar-link" href="#alerts" data-dashboard-view="alerts" data-admin-only hidden>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
                     <span>Alerts &amp; Notifications</span>
                     <span class="nav-count" id="navAlertCount" aria-label="Active alerts">--</span>
                 </a>
-                <a class="sidebar-link" href="#settings" data-dashboard-view="settings">
+                <a class="sidebar-link" href="#settings" data-dashboard-view="settings" data-admin-only hidden>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg>
                     <span>Settings</span>
+                </a>
+                <a class="sidebar-link" href="#guide" data-dashboard-view="guide" data-resident-view data-guest-only hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.2-8-10V5l8-3 8 3v6c0 5.8-8 10-8 10Z"/><path d="M12 8v5m0 3h.01"/></svg>
+                    <span>Flood Safety Guide</span>
                 </a>
             </nav>
 
             <div class="sidebar-bottom">
                 <div class="sidebar-system-state">
                     <span class="system-state-mark" aria-hidden="true"></span>
-                    <span><strong>Database status</strong><small id="sidebarConnection">Checking connection</small></span>
+                    <span><strong id="sidebarStatusLabel">Sensor status</strong><small id="sidebarConnection">Checking sensor</small></span>
                 </div>
                 <button class="logout-button" id="logoutButton" type="button">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
@@ -90,6 +98,10 @@
                         <span id="databaseConnection">Checking sign-in...</span>
                     </div>
                     <time class="header-clock" id="dashboardClock"></time>
+                    <div class="dashboard-language-toggle" role="group" aria-label="Dashboard language" data-guest-only hidden>
+                        <button type="button" data-dashboard-language="en" aria-pressed="true">EN</button>
+                        <button type="button" data-dashboard-language="fil" aria-pressed="false">FIL</button>
+                    </div>
                     <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to light mode">
                         <svg class="theme-toggle-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg>
                         <svg class="theme-toggle-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
@@ -98,7 +110,7 @@
                     <div class="account-chip">
                         <span class="account-avatar" id="userInitials" aria-hidden="true">WW</span>
                         <span class="account-email" id="userEmail">Loading account...</span>
-                        <span class="resident-view-badge" id="residentViewBadge" hidden>Resident View</span>
+                        <span class="resident-view-badge" id="residentViewBadge" hidden>Guest View</span>
                     </div>
                 </div>
             </header>
@@ -120,7 +132,7 @@
                         <div class="metric-progress" role="progressbar" aria-label="Water level percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="levelProgress"></span></div>
                     </article>
 
-                    <article class="metric-card">
+                    <article class="metric-card" data-admin-only hidden>
                         <div class="metric-topline"><span class="metric-icon metric-icon--slate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12.1V21M8 5.3l8 4.6"/></svg></span><span class="metric-context">SENSOR INPUT</span></div>
                         <p class="metric-label">Distance Measurement</p>
                         <p class="metric-value" id="distanceReading">-- m</p>
@@ -151,7 +163,7 @@
                     <article class="panel overview-alerts-panel">
                         <div class="panel-heading">
                             <div><p class="section-kicker">LATEST EVENTS</p><h2>Recent Alerts</h2></div>
-                            <a class="overview-card-link" href="#alerts" data-dashboard-view="alerts">View all</a>
+                            <a class="overview-card-link" href="#alerts" data-dashboard-view="alerts" data-admin-only hidden>View all</a>
                         </div>
                         <p class="overview-empty" id="overviewAlertsEmpty">No warning or critical events recorded.</p>
                         <div class="overview-alert-list" id="overviewRecentAlerts" aria-live="polite"></div>
@@ -162,10 +174,10 @@
                             <div><p class="section-kicker">SYSTEM SNAPSHOT</p><h2>Quick System Information</h2></div>
                         </div>
                         <dl class="overview-system-list">
-                            <div><dt>Sensor connection</dt><dd id="overviewSensorStatus">Waiting for sensor data</dd></div>
+                            <div><dt>Sensor connection</dt><dd id="overviewSensorStatus" data-state="loading">Waiting for sensor data</dd></div>
                             <div><dt>Last sensor update</dt><dd id="overviewSensorUpdated">Waiting for sensor data</dd></div>
-                            <div><dt>Controller</dt><dd>ESP32</dd></div>
-                            <div><dt>Warning / critical limits</dt><dd id="overviewThresholdSummary">Waiting for thresholds</dd></div>
+                            <div data-admin-only hidden><dt>Controller</dt><dd>ESP32</dd></div>
+                            <div data-admin-only hidden><dt>Warning / critical limits</dt><dd id="overviewThresholdSummary">Waiting for thresholds</dd></div>
                         </dl>
                     </article>
                 </section>
@@ -174,7 +186,7 @@
                 <section class="monitoring-grid dashboard-view" id="monitoring" aria-label="Water level monitoring" hidden>
                     <article class="panel tank-panel">
                         <div class="panel-heading">
-                            <div><p class="section-kicker">LIVE MONITORING</p><h2>Live Water Level</h2></div>
+                            <div><p class="section-kicker" id="monitoringKicker">LIVE MONITORING</p><h2 id="monitoringTitle">Live Water Level</h2></div>
                             <span class="reading-time"><span class="reading-time-dot"></span><span id="lastUpdated">Waiting for data</span></span>
                         </div>
 
@@ -190,6 +202,7 @@
                         <div class="tank-footer">
                             <div><span class="footer-label">CURRENT STATUS</span><span class="state-pill state-pill--unavailable" id="levelStatus">Waiting for data</span></div>
                             <div class="live-sensor-connection-item"><span class="footer-label">SENSOR CONNECTION</span><strong id="liveSensorConnection" data-state="loading">Waiting for sensor data</strong></div>
+                            <div class="live-sensor-connection-item"><span class="footer-label" id="freshnessLabel">READING FRESHNESS</span><strong class="sensor-freshness" id="statusFreshness" data-state="loading">Waiting for sensor data</strong></div>
                             <div class="tank-capacity"><span>Tank capacity</span><strong id="tankCapacity">Not configured</strong></div>
                         </div>
                     </article>
@@ -206,12 +219,32 @@
                         </div>
 
                         <div class="alert-reading-row"><span>Current reading</span><strong id="alertReading">-- m</strong></div>
-                        <div class="threshold-list">
+                        <div class="threshold-list" data-admin-only hidden>
                             <div class="threshold-item threshold-item--normal"><span class="threshold-indicator"></span><span>Normal</span><strong id="normalThreshold">Waiting for thresholds</strong></div>
                             <div class="threshold-item threshold-item--warning"><span class="threshold-indicator"></span><span>Warning</span><strong id="warningThreshold">Not set</strong></div>
                             <div class="threshold-item threshold-item--critical"><span class="threshold-indicator"></span><span>Critical</span><strong id="criticalThreshold">Not set</strong></div>
                         </div>
                     </article>
+                </section>
+
+                <section class="panel resident-guide dashboard-view" id="guide" aria-labelledby="floodGuideTitle" data-guest-only hidden>
+                    <div class="panel-heading"><div><p class="section-kicker">COMMUNITY PREPAREDNESS</p><h2 id="floodGuideTitle">Flood Safety Guide</h2></div></div>
+                    <div class="guest-language-copy" data-language-copy="en">
+                        <p class="resident-guide-intro">WaterWatch readings are advisory. Follow instructions from your local disaster-risk office and emergency services.</p>
+                        <div class="resident-guide-grid">
+                            <article><h3>Before flooding</h3><ul><li>Know your local evacuation routes and nearby safe, higher ground.</li><li>Prepare drinking water, essential medicines, a flashlight, and charged phones.</li><li>Move important documents and electrical items above likely flood levels.</li></ul></article>
+                            <article><h3>When water rises</h3><ul><li>Follow official evacuation instructions promptly; do not wait for a dashboard alert.</li><li>Keep away from rivers, drainage channels, bridges, and moving floodwater.</li><li>Never walk, swim, or drive through floodwater.</li></ul></article>
+                            <article><h3>After flooding</h3><ul><li>Return only when authorities say it is safe.</li><li>Avoid fallen wires, damaged structures, and contaminated water.</li><li>Seek help from local emergency services if someone is in immediate danger.</li></ul></article>
+                        </div>
+                    </div>
+                    <div class="guest-language-copy" data-language-copy="fil" hidden>
+                        <p class="resident-guide-intro">Gabay lamang ang mga sukat ng WaterWatch. Sundin ang mga tagubilin ng lokal na tanggapan para sa sakuna at mga awtoridad.</p>
+                        <div class="resident-guide-grid">
+                            <article><h3>Bago bumaha</h3><ul><li>Alamin ang mga ruta ng paglikas at ligtas na mataas na lugar na malapit sa inyo.</li><li>Maghanda ng inuming tubig, mahahalagang gamot, flashlight, at mga naka-charge na telepono.</li><li>Ilagay sa mataas na lugar ang mahahalagang dokumento at kagamitang de-kuryente.</li></ul></article>
+                            <article><h3>Kapag tumataas ang tubig</h3><ul><li>Agad sundin ang opisyal na utos ng paglikas; huwag hintayin ang alerto sa dashboard.</li><li>Layuan ang ilog, kanal, tulay, at rumaragasang tubig-baha.</li><li>Huwag maglakad, lumangoy, o magmaneho sa baha.</li></ul></article>
+                            <article><h3>Pagkatapos ng baha</h3><ul><li>Bumalik lamang kapag sinabi ng mga awtoridad na ligtas na.</li><li>Iwasan ang natumbang kawad, sirang gusali, at maruming tubig.</li><li>Humingi ng tulong sa lokal na awtoridad kung may taong nasa agarang panganib.</li></ul></article>
+                        </div>
+                    </div>
                 </section>
 
                 <section class="assistant-section dashboard-view" id="assistant" aria-labelledby="assistantTitle" hidden>
@@ -269,6 +302,7 @@
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.9-7.9L2 9.2 21 3Z"/><path d="M10 13 21 3"/></svg>
                                 </button>
                             </form>
+                            <p class="assistant-cooldown-message" id="assistantCooldownMessage" role="status" aria-live="polite" hidden></p>
                             <p class="assistant-disclaimer">AI responses are advisory only. Follow official weather, emergency, and disaster-management warnings. Never enter floodwater; contact local emergency services when in danger.</p>
                         </section>
                     </div>
@@ -311,20 +345,20 @@
                     </section>
                 </section>
 
-                <section class="panel recent-alerts-panel dashboard-view" id="alerts" aria-labelledby="recentAlertsTitle" hidden>
+                <section class="panel recent-alerts-panel dashboard-view" id="alerts" aria-labelledby="recentAlertsTitle" data-admin-only hidden>
                     <div class="panel-heading">
                         <div><p class="section-kicker">EVENT LOG</p><h2 id="recentAlertsTitle">Recent Alerts</h2></div>
-                        <div class="alerts-heading-actions">
+                        <div class="alerts-heading-actions" data-admin-only>
                             <span class="unread-alert-count" id="unreadAlertCount">0 unread</span>
                             <button class="alert-mark-all" id="markAllAlertsRead" type="button">Mark all as read</button>
                         </div>
                     </div>
-                    <p class="alerts-history-note" id="alertsHistoryNote">Recorded warnings and critical events from Firebase sensor history.</p>
-                    <div class="recent-alerts-empty" id="recentAlertsEmpty">No warning or critical events have been recorded.</div>
-                    <div class="recent-alerts-list" id="recentAlertsList" aria-live="polite"></div>
+                    <p class="alerts-history-note" id="alertsHistoryNote" data-admin-only>Recorded warnings and critical events from Firebase sensor history.</p>
+                    <div class="recent-alerts-empty" id="recentAlertsEmpty" data-admin-only>No warning or critical events have been recorded.</div>
+                    <div class="recent-alerts-list" id="recentAlertsList" aria-live="polite" data-admin-only></div>
                 </section>
 
-                <section class="settings-page dashboard-view" id="settings" aria-labelledby="settingsTitle" hidden>
+                <section class="settings-page dashboard-view" id="settings" aria-labelledby="settingsTitle" data-admin-only hidden>
                     <div class="settings-heading">
                         <div><p class="section-kicker">SYSTEM CONTROL</p><h2 id="settingsTitle">Settings</h2><p>Configure thresholds, notifications, and your dashboard experience.</p></div>
                         <span class="settings-heading-mark" aria-hidden="true">
@@ -456,6 +490,7 @@
             connection: document.getElementById("databaseConnection"),
             connectionDot: document.getElementById("connectionDot"),
             sidebarConnection: document.getElementById("sidebarConnection"),
+            sidebarStatusLabel: document.getElementById("sidebarStatusLabel"),
             liveSensorConnection: document.getElementById("liveSensorConnection"),
             overviewSensorStatus: document.getElementById("overviewSensorStatus"),
             overviewSensorUpdated: document.getElementById("overviewSensorUpdated"),
@@ -489,6 +524,10 @@
             systemStatus: document.getElementById("systemStatus"),
             alerts: document.getElementById("activeAlerts"),
             lastUpdated: document.getElementById("lastUpdated"),
+            statusUpdated: document.getElementById("lastUpdated"),
+            statusValue: document.getElementById("levelStatus"),
+            statusReading: document.getElementById("waterLevelReading"),
+            statusFreshness: document.getElementById("statusFreshness"),
             normalThreshold: document.getElementById("normalThreshold"),
             warningThreshold: document.getElementById("warningThreshold"),
             criticalThreshold: document.getElementById("criticalThreshold"),
@@ -522,6 +561,7 @@
             assistantInput: document.getElementById("assistantInput"),
             assistantSendButton: document.getElementById("assistantSendButton"),
             assistantClearButton: document.getElementById("assistantClearButton"),
+            assistantCooldownMessage: document.getElementById("assistantCooldownMessage"),
             saveThresholdsButton: document.getElementById("saveThresholdsButton"),
             notificationFormMessage: document.getElementById("notificationFormMessage"),
             passwordFormMessage: document.getElementById("passwordFormMessage"),
@@ -533,13 +573,13 @@
         };
 
         let waterLevelData = null;
-        let settings = {};
+        let sensorData = null;
+        let settings = { warningLevel: 0.4, criticalLevel: 0.7 };
         let historyReadings = [];
+        let historyChartReadings = [];
         let historyRange = "today";
-        let lastRecordedTimestamp = null;
-        let recordingTimestamp = null;
+        let historyReadFailed = false;
         let databaseInstance = null;
-        let runDatabaseTransaction = null;
         let updateDatabaseNode = null;
         let databaseReference = null;
         let databaseUnsubscribers = [];
@@ -551,9 +591,19 @@
         let currentUser = null;
         let currentRole = null;
         let roleResolved = false;
-        let roleReadFailed = false;
+        let serverTimeOffsetMs = 0;
+        let serverTimeOffsetReady = false;
+        let firebaseDatabaseConnected = null;
+        let firebaseDatabaseStatusError = false;
+        let sensorAgeSeconds = null;
+        const guestLanguageStorageKey = "waterwatch.guest.language";
+        const legacyLanguageStorageKey = "waterwatch.language";
+        let language = "en";
         let assistantWorkerUrl = WATERWATCH_AI_WORKER_URL.trim();
         let assistantConversation = [];
+        let assistantRequestBusy = false;
+        let assistantCooldownUntil = 0;
+        let assistantCooldownTimer = null;
         let readAlertIds = new Set();
         let alertReadStorageError = false;
         let thresholdFormDirty = false;
@@ -575,8 +625,8 @@
             warningLevel: (SENSOR_HEIGHT_CM - ALERT_DISTANCE_CM) / 100,
             criticalLevel: (SENSOR_HEIGHT_CM - CRITICAL_DISTANCE_CM) / 100
         };
-        const readStatus = { waterLevel: false, settings: false };
-        const readErrors = { waterLevel: false, settings: false };
+        const readStatus = { waterLevel: false, sensorData: false, settings: false };
+        const readErrors = { waterLevel: false, sensorData: false, settings: false };
 
         const dashboardShell = document.getElementById("dashboardShell");
         const menuToggle = document.getElementById("menuToggle");
@@ -596,10 +646,16 @@
             themeToggle.setAttribute("aria-pressed", String(selectedTheme === "light"));
             themeToggle.setAttribute(
                 "aria-label",
-                `Switch to ${selectedTheme === "light" ? "dark" : "light"} mode`
+                guestText(
+                    `Switch to ${selectedTheme === "light" ? "dark" : "light"} mode`,
+                    `Lumipat sa ${selectedTheme === "light" ? "madilim" : "maliwanag"} na mode`
+                )
             );
             document.getElementById("themeToggleLabel").textContent =
-                selectedTheme === "light" ? "Light Mode" : "Dark Mode";
+                guestText(
+                    selectedTheme === "light" ? "Light Mode" : "Dark Mode",
+                    selectedTheme === "light" ? "Maliwanag na Mode" : "Madilim na Mode"
+                );
             settingsThemeToggle.setAttribute("aria-pressed", String(selectedTheme === "dark"));
             settingsThemeToggle.setAttribute(
                 "aria-label",
@@ -624,7 +680,10 @@
         function setNavigationOpen(isOpen) {
             dashboardShell.classList.toggle("is-nav-open", isOpen);
             menuToggle.setAttribute("aria-expanded", String(isOpen));
-            menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+            menuToggle.setAttribute("aria-label", guestText(
+                isOpen ? "Close navigation" : "Open navigation",
+                isOpen ? "Isara ang navigation" : "Buksan ang navigation"
+            ));
         }
 
         menuToggle.addEventListener("click", () => {
@@ -634,47 +693,100 @@
         const dashboardViews = {
             overview: {
                 title: "Overview",
-                subtitle: "A concise view of current conditions and recent activity."
+                subtitle: "A concise view of current conditions and recent activity.",
+                titleFil: "Buod",
+                subtitleFil: "Maikling buod ng kasalukuyang kalagayan at mga kamakailang pangyayari."
             },
             assistant: {
                 title: "AI Assistant",
-                subtitle: "Ask questions and review advisory, sensor-based water-level analysis."
+                subtitle: "Ask questions and review advisory, sensor-based water-level analysis.",
+                titleFil: "AI Assistant",
+                subtitleFil: "Magtanong at suriin ang gabay na pagsusuri ng antas ng tubig mula sa sensor."
             },
             monitoring: {
                 title: "Live Monitoring",
-                subtitle: "Real-time water-level readings, sensor status, and threshold indicators."
+                subtitle: "Real-time water-level readings, sensor status, and threshold indicators.",
+                titleFil: "Live na Pagsubaybay",
+                subtitleFil: "Mga kasalukuyang sukat ng tubig, kalagayan ng sensor, at mga limitasyon."
             },
             history: {
                 title: "Historical Water Level",
-                subtitle: "Explore timestamped sensor readings and changes over time."
+                subtitle: "Explore timestamped sensor readings and changes over time.",
+                titleFil: "Kasaysayan ng Antas ng Tubig",
+                subtitleFil: "Suriin ang mga sukat ng sensor at pagbabago ng antas ng tubig sa paglipas ng panahon."
             },
             alerts: {
                 title: "Alerts & Notifications",
-                subtitle: "Review warning and critical events recorded from sensor history."
+                subtitle: "Review current alert status and recorded events."
+            },
+            guide: {
+                title: "Flood Safety Guide",
+                subtitle: "Practical steps for preparing for and responding to flooding.",
+                titleFil: "Gabay sa Kaligtasan sa Baha",
+                subtitleFil: "Mga praktikal na hakbang sa paghahanda at pagtugon sa baha."
             },
             settings: {
                 title: "Settings",
                 subtitle: "Manage water thresholds, notifications, account, and preferences."
             }
         };
+        const guestViews = new Set(["overview", "assistant", "monitoring", "history", "guide"]);
+
+        function dashboardViewDetails(viewId) {
+            if (viewId === "monitoring" && currentRole === "guest") {
+                return {
+                    title: "Live Monitoring",
+                    subtitle: "The latest water-level status and sensor reading.",
+                    titleFil: "Live na Pagsubaybay",
+                    subtitleFil: "Pinakabagong kalagayan ng tubig at sukat mula sa sensor."
+                };
+            }
+            return dashboardViews[viewId];
+        }
+
+        function localizedDashboardViewDetails(viewId) {
+            const details = dashboardViewDetails(viewId);
+            if (!details || currentRole !== "guest" || language !== "fil") return details;
+            return {
+                title: details.titleFil || details.title,
+                subtitle: details.subtitleFil || details.subtitle
+            };
+        }
+
+        function updateDashboardPageHeading(viewId) {
+            const details = localizedDashboardViewDetails(viewId);
+            if (!details) return;
+            pageTitle.textContent = details.title;
+            pageSubtitle.textContent = details.subtitle;
+            document.title = `${details.title} | WaterWatch Dashboard`;
+        }
 
         function activateDashboardView(viewId, updateHistory = false) {
-            if (roleResolved && currentRole === "resident" && viewId !== "monitoring") {
-                showAccessToast();
-                if (window.location.hash !== "#monitoring") {
-                    window.location.hash = "monitoring";
+            const selectedView = document.getElementById(viewId);
+            const guestDenied = roleResolved && currentRole === "guest"
+                && (selectedView?.hasAttribute("data-admin-only") || !guestViews.has(viewId));
+            const adminDenied = roleResolved && currentRole === "admin"
+                && (selectedView?.hasAttribute("data-guest-only") || viewId === "guide");
+            if (guestDenied || adminDenied || !dashboardViews[viewId]) {
+                showAccessToast(guestDenied
+                    ? "This section is for administrators only."
+                    : adminDenied
+                        ? "The Flood Safety Guide is available in Guest View."
+                        : "This section is unavailable.");
+                if (window.location.hash !== "#overview") {
+                    window.history.replaceState(null, "", "#overview");
                 }
-                viewId = "monitoring";
+                viewId = "overview";
                 updateHistory = false;
             }
-            const selectedView = document.getElementById(viewId);
-            const viewDetails = dashboardViews[viewId];
-            if (!selectedView || !selectedView.classList.contains("dashboard-view") || !viewDetails) {
+            const targetView = document.getElementById(viewId);
+            const viewDetails = localizedDashboardViewDetails(viewId);
+            if (!targetView || !targetView.classList.contains("dashboard-view") || !viewDetails) {
                 return false;
             }
 
             document.querySelectorAll(".dashboard-view").forEach((view) => {
-                const isSelected = view === selectedView;
+                const isSelected = view === targetView;
                 view.hidden = !isSelected;
                 view.classList.toggle("is-active", isSelected);
             });
@@ -685,9 +797,7 @@
                 else link.removeAttribute("aria-current");
             });
 
-            pageTitle.textContent = viewDetails.title;
-            pageSubtitle.textContent = viewDetails.subtitle;
-            document.title = `${viewDetails.title} | WaterWatch Dashboard`;
+            updateDashboardPageHeading(viewId);
             setNavigationOpen(false);
             if (updateHistory && window.location.hash !== `#${viewId}`) {
                 window.history.pushState({ dashboardView: viewId }, "", `#${viewId}`);
@@ -1062,11 +1172,18 @@
                 stage,
                 backend: "Cloudflare Worker",
                 endpointHost,
-                httpStatus: Number.isFinite(Number(error?.status))
+                workerUrl: sanitizeAssistantDiagnostic(assistantWorkerUrl),
+                errorType: sanitizeAssistantDiagnostic(
+                    String(error?.details?.errorType || "request error")
+                ),
+                responseStatus: Number.isFinite(Number(error?.status))
                     ? Number(error.status)
                     : null,
                 requestId: sanitizeAssistantDiagnostic(
                     String(error?.details?.requestId || "")
+                ) || null,
+                diagnostic: sanitizeAssistantDiagnostic(
+                    String(error?.details?.diagnostic || "")
                 ) || null,
                 code: sanitizeAssistantDiagnostic(String(error?.code || "")),
                 errorName: sanitizeAssistantDiagnostic(String(error?.name || "")),
@@ -1104,6 +1221,14 @@
                 role,
                 content: role === "assistant" ? content.slice(-1500) : content
             }));
+            if (currentRole === "guest" && language === "fil") {
+                const latestUserMessage = [...conversation].reverse()
+                    .find((message) => message.role === "user");
+                if (latestUserMessage) {
+                    latestUserMessage.content +=
+                        "\n\nTumugon sa Filipino. Panatilihing tama ang mga sukat, oras, kalagayan, at gabay pangkaligtasan.";
+                }
+            }
             const idToken = await authFunctions.getIdToken(currentUser);
             console.debug("[WaterWatch AI] Sending Worker request", {
                 backend: "Cloudflare Worker",
@@ -1128,14 +1253,49 @@
                 if (error?.name === "AbortError") {
                     const timeoutError = new Error("The WaterWatch AI request timed out.");
                     timeoutError.code = "NETWORK_ERROR";
+                    timeoutError.details = {
+                        errorType: "timeout",
+                        workerUrl: assistantWorkerUrl
+                    };
                     throw timeoutError;
                 }
-                throw error;
+                const networkError = new Error(
+                    error?.message || "The Worker fetch failed before receiving an HTTP response."
+                );
+                networkError.name = error?.name || "TypeError";
+                networkError.code = "NETWORK_ERROR";
+                networkError.details = {
+                    errorType: "network/CORS",
+                    workerUrl: assistantWorkerUrl
+                };
+                throw networkError;
             } finally {
                 window.clearTimeout(timeout);
             }
 
-            const responseText = await response.text();
+            console.debug("[WaterWatch AI] Worker HTTP response", {
+                workerUrl: sanitizeAssistantDiagnostic(assistantWorkerUrl),
+                responseStatus: response.status,
+                statusText: sanitizeAssistantDiagnostic(response.statusText),
+                ok: response.ok
+            });
+
+            let responseText;
+            try {
+                responseText = await response.text();
+            } catch (error) {
+                const responseReadError = new Error(
+                    error?.message || "The Worker response body could not be read."
+                );
+                responseReadError.name = error?.name || "TypeError";
+                responseReadError.code = "NETWORK_ERROR";
+                responseReadError.status = response.status;
+                responseReadError.details = {
+                    errorType: "response body read",
+                    workerUrl: assistantWorkerUrl
+                };
+                throw responseReadError;
+            }
             let result = null;
             if (responseText.trim()) {
                 try {
@@ -1144,6 +1304,11 @@
                     if (response.ok) {
                         const error = new Error("The AI Worker returned a non-JSON response.");
                         error.code = "INVALID_RESPONSE";
+                        error.status = response.status;
+                        error.details = {
+                            errorType: "invalid HTTP response",
+                            workerUrl: assistantWorkerUrl
+                        };
                         throw error;
                     }
                 }
@@ -1159,7 +1324,10 @@
                     : "BACKEND_ERROR";
                 error.details = {
                     category: error.code,
-                    requestId: result?.requestId
+                    requestId: result?.requestId,
+                    errorType: "HTTP error",
+                    workerUrl: assistantWorkerUrl,
+                    diagnostic: result?.diagnostic
                 };
                 error.status = response.status;
                 throw error;
@@ -1167,6 +1335,11 @@
             if (!result || typeof result !== "object" || typeof result.reply !== "string") {
                 const error = new Error("Worker response did not contain a string reply.");
                 error.code = "INVALID_RESPONSE";
+                error.status = response.status;
+                error.details = {
+                    errorType: "invalid HTTP response",
+                    workerUrl: assistantWorkerUrl
+                };
                 throw error;
             }
             console.info("[WaterWatch AI] Worker response received", {
@@ -1241,23 +1414,83 @@
             return "The AI Assistant could not respond just now. Please try again.";
         }
 
+        function getLocalizedAssistantErrorMessage(error) {
+            const englishMessage = getAssistantErrorMessage(error);
+            const translations = {
+                "Please sign in again to use the WaterWatch AI Assistant.": "Mag-sign in muli upang magamit ang WaterWatch AI Assistant.",
+                "The AI service is busy. Please wait a moment and try again.": "Abala ang serbisyo ng AI. Maghintay sandali at subukan muli.",
+                "Your message could not be processed. Please shorten it or try rephrasing.": "Hindi naproseso ang mensahe. Paikliin ito o subukang baguhin ang pagkakasabi.",
+                "The AI response took too long. Please try again.": "Masyadong natagalan ang tugon ng AI. Subukan muli.",
+                "The WaterWatch AI Worker returned HTTP 404. Check that the configured URL is the deployed Worker base URL, without /health.": "Nagbalik ng HTTP 404 ang WaterWatch AI Worker. Tiyaking ang itinakdang URL ay base URL ng Worker at walang /health.",
+                "The WaterWatch AI Worker URL is missing or invalid. Configure the deployed Worker base URL in assistant-config.js.": "Wala o hindi wasto ang URL ng WaterWatch AI Worker. Itakda ang base URL ng Worker sa assistant-config.js.",
+                "The WaterWatch AI backend could not be reached. Check the Worker deployment and endpoint, then try again.": "Hindi maabot ang backend ng WaterWatch AI. Suriin ang deployment at endpoint ng Worker, pagkatapos ay subukan muli.",
+                "The WaterWatch AI service needs administrator configuration. Please try again later.": "Kailangang i-configure ng administrator ang serbisyo ng WaterWatch AI. Subukan muli mamaya.",
+                "The WaterWatch AI model is unavailable. Please contact the system administrator.": "Hindi magagamit ang modelo ng WaterWatch AI. Makipag-ugnayan sa system administrator.",
+                "WaterWatch could not access monitoring data. Please contact the system administrator.": "Hindi ma-access ng WaterWatch ang datos ng pagsubaybay. Makipag-ugnayan sa system administrator.",
+                "WaterWatch could not load monitoring data from Firebase. Check the connection and data permissions, then try again.": "Hindi ma-load ng WaterWatch ang datos mula sa Firebase. Suriin ang koneksyon at mga pahintulot, pagkatapos ay subukan muli.",
+                "The AI service could not be reached. Check your connection, the Worker URL, and its CORS allowed origins, then try again.": "Hindi maabot ang serbisyo ng AI. Suriin ang koneksyon, URL ng Worker, at mga pinapayagang CORS origin, pagkatapos ay subukan muli.",
+                "The AI service returned an unexpected response. Please try again.": "Hindi inaasahan ang tugon ng serbisyo ng AI. Subukan muli.",
+                "The AI service returned an empty response. Please try again.": "Walang laman ang tugon ng serbisyo ng AI. Subukan muli.",
+                "Gemini could not generate a response. Please try again later.": "Hindi nakagawa ng tugon ang Gemini. Subukan muli mamaya.",
+                "The AI Assistant is temporarily unavailable. Check your connection and try again.": "Pansamantalang hindi magagamit ang AI Assistant. Suriin ang koneksyon at subukan muli.",
+                "The AI Assistant could not respond just now. Please try again.": "Hindi makasagot ang AI Assistant sa ngayon. Subukan muli."
+            };
+            const serverError = englishMessage.match(
+                /The WaterWatch AI Worker encountered a server error \(HTTP 500\)\. Please try again(?: and share request ID (.+) with the administrator)?\./
+            );
+            const filipinoMessage = serverError
+                ? `Nagkaroon ng error ang WaterWatch AI Worker (HTTP 500). Subukan muli${serverError[1] ? ` at ibahagi sa administrator ang request ID na ${serverError[1]}` : ""}.`
+                : translations[englishMessage] || "May naganap na error sa AI Assistant. Subukan muli.";
+            return guestText(englishMessage, filipinoMessage);
+        }
+
+        function updateAssistantControls() {
+            const remainingMs = Math.max(0, assistantCooldownUntil - Date.now());
+            const coolingDown = remainingMs > 0;
+            elements.assistantSendButton.disabled = assistantRequestBusy || coolingDown;
+            elements.assistantAnalysisButton.disabled = assistantRequestBusy || coolingDown;
+            elements.assistantClearButton.disabled = assistantRequestBusy;
+            elements.assistantCooldownMessage.hidden = !coolingDown;
+            elements.assistantCooldownMessage.textContent = coolingDown
+                ? guestText(
+                    `Please wait ${Math.ceil(remainingMs / 1000)} seconds before sending another AI request.`,
+                    `Maghintay ng ${Math.ceil(remainingMs / 1000)} segundo bago magpadala muli ng kahilingan sa AI.`
+                )
+                : "";
+            if (!assistantRequestBusy && !coolingDown && assistantCooldownTimer !== null) {
+                window.clearInterval(assistantCooldownTimer);
+                assistantCooldownTimer = null;
+            }
+        }
+
+        function beginAssistantRequest() {
+            if (assistantRequestBusy || Date.now() < assistantCooldownUntil) return false;
+            assistantRequestBusy = true;
+            assistantCooldownUntil = Date.now() + 5000;
+            if (assistantCooldownTimer !== null) window.clearInterval(assistantCooldownTimer);
+            assistantCooldownTimer = window.setInterval(updateAssistantControls, 250);
+            updateAssistantControls();
+            return true;
+        }
+
+        function finishAssistantRequest() {
+            assistantRequestBusy = false;
+            updateAssistantControls();
+        }
+
         elements.assistantForm.addEventListener("submit", async (event) => {
             event.preventDefault();
             const question = elements.assistantInput.value.trim();
-            if (!question || elements.assistantSendButton.disabled) return;
+            if (!question || question.length > 500 || !beginAssistantRequest()) return;
 
             elements.assistantInput.value = "";
             assistantConversation.push({ role: "user", content: question });
             appendAssistantMessage("user", question);
             const loadingMessage = appendAssistantMessage(
                 "assistant",
-                "Checking the latest Firebase readings…",
+                guestText("Checking the latest Firebase readings…", "Sinusuri ang pinakabagong mga sukat sa Firebase…"),
                 true
             );
-            elements.assistantSendButton.disabled = true;
-            elements.assistantAnalysisButton.disabled = true;
-            elements.assistantClearButton.disabled = true;
-
             try {
                 const result = await requestAssistantResponse(assistantConversation);
                 if (typeof result.reply !== "string" || !result.reply.trim()) {
@@ -1273,14 +1506,12 @@
                 assistantConversation.pop();
                 setAssistantPlainText(
                     loadingMessage.content,
-                    getAssistantErrorMessage(error)
+                    getLocalizedAssistantErrorMessage(error)
                 );
                 loadingMessage.message.classList.remove("is-loading");
                 elements.assistantMessages.scrollTop = elements.assistantMessages.scrollHeight;
             } finally {
-                elements.assistantSendButton.disabled = false;
-                elements.assistantAnalysisButton.disabled = false;
-                elements.assistantClearButton.disabled = false;
+                finishAssistantRequest();
                 elements.assistantInput.focus();
             }
         });
@@ -1306,43 +1537,57 @@
             elements.assistantMessages.replaceChildren();
             appendAssistantMessage(
                 "assistant",
-                "Conversation cleared. Ask me about current water levels, trends, or safety recommendations."
+                guestText(
+                    "Conversation cleared. Ask me about current water levels, trends, or safety recommendations.",
+                    "Binura ang usapan. Magtanong tungkol sa kasalukuyang antas ng tubig, mga trend, o rekomendasyong pangkaligtasan."
+                )
             );
             elements.assistantInput.value = "";
         });
 
         elements.assistantAnalysisButton.addEventListener("click", async () => {
-            elements.assistantAnalysisButton.disabled = true;
-            elements.assistantSendButton.disabled = true;
-            elements.assistantClearButton.disabled = true;
-            elements.assistantAnalysisButton.textContent = "Generating…";
+            if (!beginAssistantRequest()) return;
+            elements.assistantAnalysisButton.textContent = guestText("Generating…", "Gumagawa…");
             setAssistantPlainText(
                 elements.assistantAnalysisSummary,
-                "Analyzing current sensor readings and available historical records…"
+                guestText(
+                    "Analyzing current sensor readings and available historical records…",
+                    "Sinusuri ang kasalukuyang mga sukat ng sensor at makasaysayang tala…"
+                )
             );
             try {
                 const result = await requestAssistantResponse([{
                     role: "user",
-                    content: "Provide a concise current water-level assessment. State the actual reading and timestamp if available, its threshold status, the recent historical trend and any rapid-rise indicator, today's monitoring summary from the available records, and appropriate safety actions. If the sensor is missing or stale, say that clearly."
+                    content: guestText(
+                        "Provide a concise current water-level assessment. State the actual reading and timestamp if available, its threshold status, the recent historical trend and any rapid-rise indicator, today's monitoring summary from the available records, and appropriate safety actions. If the sensor is missing or stale, say that clearly.",
+                        "Magbigay ng maikling pagsusuri sa kasalukuyang antas ng tubig sa Filipino. Isama ang aktuwal na sukat at oras kung mayroon, kalagayan nito batay sa limitasyon, kamakailang trend at mabilis na pagtaas kung mayroon, buod ngayong araw mula sa mga tala, at angkop na hakbang pangkaligtasan. Sabihin nang malinaw kung walang sensor o luma na ang sukat."
+                    )
                 }]);
                 if (typeof result.reply !== "string" || !result.reply.trim()) {
                     throw new Error("The AI service returned an empty analysis.");
                 }
                 renderAssistantMarkdown(elements.assistantAnalysisSummary, result.reply);
                 elements.assistantAnalysisTime.textContent =
-                    `Generated ${formatTime(new Date())}`;
+                    guestText(
+                        `Generated ${formatTime(new Date())}`,
+                        `Ginawa noong ${formatTime(new Date())}`
+                    );
             } catch (error) {
                 logAssistantFailure(error, "analysis_request");
                 setAssistantPlainText(
                     elements.assistantAnalysisSummary,
-                    getAssistantErrorMessage(error)
+                    getLocalizedAssistantErrorMessage(error)
                 );
-                elements.assistantAnalysisTime.textContent = "Analysis unavailable";
+                elements.assistantAnalysisTime.textContent = guestText(
+                    "Analysis unavailable",
+                    "Hindi magagamit ang pagsusuri"
+                );
             } finally {
-                elements.assistantAnalysisButton.disabled = false;
-                elements.assistantSendButton.disabled = false;
-                elements.assistantClearButton.disabled = false;
-                elements.assistantAnalysisButton.textContent = "Generate AI Analysis";
+                finishAssistantRequest();
+                elements.assistantAnalysisButton.textContent = guestText(
+                    "Generate AI Analysis",
+                    "Gumawa ng Pagsusuri ng AI"
+                );
             }
         });
 
@@ -1380,19 +1625,258 @@
             return `${formatDateOnly(date)} · ${formatTime(date)}`;
         }
 
+        function formatRelativeTime(seconds) {
+            const amount = Math.max(0, Math.floor(seconds));
+            if (amount < 60) return language === "fil" ? "Ngayon lang" : "just now";
+            if (amount < 3600) {
+                const minutes = Math.floor(amount / 60);
+                return language === "fil"
+                    ? `${minutes} minuto ang nakalipas`
+                    : `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
+            }
+            if (amount < 86400) {
+                const hours = Math.floor(amount / 3600);
+                return language === "fil"
+                    ? `${hours} oras ang nakalipas`
+                    : `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+            }
+            const days = Math.floor(amount / 86400);
+            return language === "fil"
+                ? `${days} araw ang nakalipas`
+                : `${days} ${days === 1 ? "day" : "days"} ago`;
+        }
+
         function getThresholdValues() {
             return {
-                warningLevel: numericValue(
-                    settings.warningLevel,
-                    settings.warningThreshold,
-                    settings.warning_level
-                ) ?? (SENSOR_HEIGHT_CM - ALERT_DISTANCE_CM) / 100,
-                criticalLevel: numericValue(
-                    settings.criticalLevel,
-                    settings.criticalThreshold,
-                    settings.critical_level
-                ) ?? (SENSOR_HEIGHT_CM - CRITICAL_DISTANCE_CM) / 100
+                warningLevel: numericValue(settings.warningLevel)
+                    ?? (SENSOR_HEIGHT_CM - ALERT_DISTANCE_CM) / 100,
+                criticalLevel: numericValue(settings.criticalLevel)
+                    ?? (SENSOR_HEIGHT_CM - CRITICAL_DISTANCE_CM) / 100
             };
+        }
+
+        const guestStaticCopy = [
+            [".sidebar-label", "WORKSPACE", "MGA BAHAGI"],
+            ['#sidebar [data-dashboard-view="overview"] > span', "Overview", "Buod"],
+            ['#sidebar [data-dashboard-view="assistant"] > span', "AI Assistant", "AI Assistant"],
+            ['#sidebar [data-dashboard-view="monitoring"][data-resident-view] > span', "Live Monitoring", "Live na Pagsubaybay"],
+            ['#sidebar [data-dashboard-view="history"] > span', "Historical Water Level", "Kasaysayan ng Antas ng Tubig"],
+            ['#sidebar [data-dashboard-view="guide"] > span', "Flood Safety Guide", "Gabay sa Kaligtasan sa Baha"],
+            ["#sidebarStatusLabel", "Sensor status", "Kalagayan ng sensor"],
+            ["#logoutButton > span", "Logout", "Mag-logout"],
+            [".header-eyebrow", "WATER-LEVEL MONITORING AND WARNING SYSTEM", "SISTEMA NG PAGSUBAYBAY AT BABALA SA ANTAS NG TUBIG"],
+            ["#themeToggleLabel", "Dark Mode", "Madilim na Mode"],
+            ["#residentViewBadge", "Guest View", "Guest View"],
+            [".metrics-grid .metric-card:nth-child(1) .metric-context", "LATEST READING", "PINAKABAGONG SUKAT"],
+            [".metrics-grid .metric-card:nth-child(1) .metric-label", "Current Water Level", "Kasalukuyang Antas ng Tubig"],
+            [".metrics-grid .metric-card:nth-child(1) .metric-footnote", "Latest sensor measurement", "Pinakabagong sukat mula sa sensor"],
+            [".metrics-grid .metric-card:nth-child(2) .metric-context", "OF MAXIMUM", "MULA SA PINAKAMATAAS"],
+            [".metrics-grid .metric-card:nth-child(2) .metric-label", "Water Level Percentage", "Porsiyento ng Antas ng Tubig"],
+            [".metrics-grid .metric-card:nth-child(4) .metric-context", "THRESHOLD STATUS", "KALAGAYAN SA LIMITASYON"],
+            [".metrics-grid .metric-card:nth-child(4) .metric-label", "Water Status", "Kalagayan ng Tubig"],
+            ["#activeAlerts", "No alert status yet", "Wala pang kalagayan ng alerto"],
+            ["#overview .overview-trend-panel .section-kicker", "RECENT READINGS", "MGA KAMAKAILANG SUKAT"],
+            ["#overview .overview-trend-panel h2", "Water-Level Trend", "Trend ng Antas ng Tubig"],
+            ["#overview .overview-trend-panel .overview-card-link", "View history", "Tingnan ang kasaysayan"],
+            ["#overviewTrendEmpty", "Trend will appear when timestamped sensor readings are available.", "Lalabas ang trend kapag may mga sukat ng sensor na may oras at petsa."],
+            ["#overview .overview-alerts-panel .section-kicker", "LATEST EVENTS", "MGA PINAKABAGONG PANGYAYARI"],
+            ["#overview .overview-alerts-panel h2", "Recent Alerts", "Mga Kamakailang Alerto"],
+            ["#overviewAlertsEmpty", "No warning or critical events recorded.", "Walang naitalang babala o kritikal na pangyayari."],
+            ["#overview .overview-system-panel .section-kicker", "SYSTEM SNAPSHOT", "KALAGAYAN NG SISTEMA"],
+            ["#overview .overview-system-panel h2", "Quick System Information", "Mabilis na Impormasyon ng Sistema"],
+            ["#overview .overview-system-list > div:nth-child(1) dt", "Sensor connection", "Koneksyon ng sensor"],
+            ["#overview .overview-system-list > div:nth-child(2) dt", "Last sensor update", "Huling update ng sensor"],
+            ["#monitoring .tank-side-label > span", "CONFIGURED MAXIMUM", "NAITAKDANG PINAKAMATAAS"],
+            ["#monitoring .tank-footer > div:nth-child(1) .footer-label", "CURRENT STATUS", "KASALUKUYANG KALAGAYAN"],
+            ["#monitoring .tank-footer > div:nth-child(2) .footer-label", "SENSOR CONNECTION", "KONEKSYON NG SENSOR"],
+            ["#freshnessLabel", "READING FRESHNESS", "PAGKA-BAGO NG SUKAT"],
+            ["#monitoring .tank-capacity > span", "Tank capacity", "Kapasidad ng tangke"],
+            ["#thresholdMonitor .section-kicker", "THRESHOLD MONITOR", "PAGSUBAYBAY SA LIMITASYON"],
+            ["#thresholdMonitor h2", "Alerts and Warnings", "Mga Alerto at Babala"],
+            ["#thresholdMonitor .alert-reading-row > span", "Current reading", "Kasalukuyang sukat"],
+            ["#guide .section-kicker", "COMMUNITY PREPAREDNESS", "PAGHAHANDA NG KOMUNIDAD"],
+            ["#assistant .assistant-heading .section-kicker", "SMART MONITORING", "MATALINONG PAGSUBAYBAY"],
+            ["#assistant .assistant-heading > div > p:last-child", "Your intelligent water-level monitoring companion.", "Ang iyong matalinong katuwang sa pagsubaybay ng antas ng tubig."],
+            ["#assistant .assistant-generated-heading .section-kicker", "AI-GENERATED OVERVIEW", "BUOD NA GINAWA NG AI"],
+            ["#assistantOverviewTitle", "Current monitoring summary", "Buod ng kasalukuyang pagsubaybay"],
+            ["#assistantAnalysisButton", "Generate AI Analysis", "Gumawa ng Pagsusuri ng AI"],
+            ["#assistant .assistant-source-note", "This overview uses available sensor readings and history from Firebase. AI analysis is advisory and may be incomplete; always follow official weather and emergency warnings.", "Ginagamit ng buod na ito ang mga sukat at kasaysayan mula sa Firebase. Gabay lamang ang pagsusuri ng AI at maaaring hindi kumpleto; laging sundin ang mga opisyal na babala sa panahon at emerhensiya."],
+            ["#assistant .assistant-chat-heading .section-kicker", "ASK WATERWATCH", "MAGTANONG SA WATERWATCH"],
+            ["#assistantChatTitle", "Monitoring Assistant", "Katulong sa Pagsubaybay"],
+            ["#assistantClearButton", "Clear conversation", "Burahin ang usapan"],
+            ['#assistant .assistant-suggestions button:nth-child(1)', "Current water level", "Kasalukuyang antas ng tubig"],
+            ['#assistant .assistant-suggestions button:nth-child(2)', "Possible flood risk", "Posibleng panganib ng baha"],
+            ['#assistant .assistant-suggestions button:nth-child(3)', "Current flood status", "Kasalukuyang kalagayan ng baha"],
+            ['#assistant .assistant-suggestions button:nth-child(4)', "Sensor connection", "Koneksyon ng sensor"],
+            ['#assistant .assistant-suggestions button:nth-child(5)', "Today\'s summary", "Buod ngayong araw"],
+            ['#assistant .assistant-suggestions button:nth-child(6)', "Safety recommendations", "Mga rekomendasyong pangkaligtasan"],
+            ["#assistantForm label", "Ask a water-level question", "Magtanong tungkol sa antas ng tubig"],
+            ["#assistant .assistant-disclaimer", "AI responses are advisory only. Follow official weather, emergency, and disaster-management warnings. Never enter floodwater; contact local emergency services when in danger.", "Gabay lamang ang mga sagot ng AI. Sundin ang mga opisyal na babala sa panahon, emerhensiya, at pamamahala ng sakuna. Huwag pumasok sa baha; makipag-ugnayan sa mga serbisyong pang-emerhensiya kung may panganib."],
+            ["#history .section-kicker", "READING HISTORY", "KASAYSAYAN NG MGA SUKAT"],
+            ["#historyTitle", "Historical Water Levels", "Mga Nakaraang Antas ng Tubig"],
+            ["#history .history-unit", "Water level · meters", "Antas ng tubig · metro"],
+            ['#history [data-range="today"]', "Today", "Ngayon"],
+            ['#history [data-range="7"]', "Last 7 Days", "Nakaraang 7 Araw"],
+            ['#history [data-range="30"]', "Last 30 Days", "Nakaraang 30 Araw"],
+            ["#historyEmptyTitle", "Waiting for historical data", "Naghihintay ng makasaysayang datos"],
+            ["#historyEmptyMessage", "The chart will appear when timestamped sensor readings are available.", "Lalabas ang tsart kapag may mga sukat ng sensor na may oras at petsa."],
+            ["#history .history-stat-grid article:nth-child(1) > span", "Highest recorded", "Pinakamataas na naitala"],
+            ["#history .history-stat-grid article:nth-child(2) > span", "Lowest recorded", "Pinakamababa na naitala"],
+            ["#history .history-stat-grid article:nth-child(3) > span", "Readings in range", "Mga sukat sa saklaw"],
+            ["#historyTableTitle", "Timestamped Readings", "Mga Sukat na may Oras at Petsa"],
+            ["#history .history-table th:nth-child(1)", "Timestamp", "Oras at petsa"],
+            ["#history .history-table th:nth-child(2)", "Water level", "Antas ng tubig"],
+            ["#history .history-table th:nth-child(3)", "Status", "Kalagayan"],
+            ["#historyTableEmpty", "No timestamped readings are available for this date range.", "Walang mga sukat na may oras at petsa sa napiling saklaw."],
+            [".dashboard-footer span:first-child", "Water-Level Monitoring and Warning System", "Sistema ng Pagsubaybay at Babala sa Antas ng Tubig"],
+            [".dashboard-footer span:last-child", "WaterWatch · Live database readings", "WaterWatch · Mga kasalukuyang sukat mula sa database"]
+        ];
+
+        function applyGuestStaticCopy() {
+            if (currentRole !== "guest") return;
+            guestStaticCopy.forEach(([selector, english, filipino]) => {
+                document.querySelectorAll(selector).forEach((element) => {
+                    element.textContent = language === "fil" ? filipino : english;
+                });
+            });
+            document.querySelector(".dashboard-language-toggle")
+                ?.setAttribute("aria-label", language === "fil" ? "Wika ng dashboard" : "Dashboard language");
+            document.querySelector("#menuToggle")
+                ?.setAttribute("aria-label", language === "fil" ? "Buksan ang navigation" : "Open navigation");
+            document.querySelector("#themeToggle")
+                ?.setAttribute("aria-label", guestText(
+                    document.documentElement.dataset.theme === "light" ? "Switch to dark mode" : "Switch to light mode",
+                    document.documentElement.dataset.theme === "light" ? "Lumipat sa madilim na mode" : "Lumipat sa maliwanag na mode"
+                ));
+            document.querySelector(".assistant-suggestions")
+                ?.setAttribute("aria-label", language === "fil" ? "Mga mungkahing tanong" : "Suggested questions");
+            document.querySelector("#assistantMessages")
+                ?.setAttribute("aria-label", language === "fil" ? "Usapan sa AI Assistant" : "AI Assistant conversation");
+            document.querySelector("#history .history-controls")
+                ?.setAttribute("aria-label", language === "fil" ? "Salain ang mga nakaraang sukat" : "Filter historical readings");
+            document.querySelector("#assistantSendButton")
+                ?.setAttribute("aria-label", language === "fil" ? "Ipadala ang mensahe" : "Send message");
+            document.querySelector("#assistantInput")
+                ?.setAttribute("placeholder", language === "fil"
+                    ? "Magtanong tungkol sa antas ng tubig, trend, o kaligtasan..."
+                    : "Ask about water levels, trends, or safety...");
+            const assistantBadge = document.querySelector("#assistant .assistant-service-badge");
+            if (assistantBadge?.lastChild?.nodeType === Node.TEXT_NODE) {
+                assistantBadge.lastChild.textContent = guestText(
+                    "AI-powered monitoring",
+                    "Pagsubaybay na pinapagana ng AI"
+                );
+            }
+            if (assistantConversation.length === 0) {
+                const welcome = document.querySelector("#assistantMessages .assistant-message-content p");
+                if (welcome) {
+                    welcome.textContent = language === "fil"
+                        ? "Maipapaliwanag ko ang pinakabagong sukat ng sensor, maihahambing ito sa mga itinakdang limitasyon, at maibubuod ang kasaysayan. Ano ang nais mong malaman?"
+                        : "I can explain the latest sensor reading, compare it with your configured thresholds, and summarize available history. What would you like to know?";
+                }
+            }
+            if (["Not generated", "Hindi pa nagagawa"].includes(elements.assistantAnalysisTime.textContent)) {
+                elements.assistantAnalysisTime.textContent =
+                    guestText("Not generated", "Hindi pa nagagawa");
+                const analysisPlaceholder = document.querySelector("#assistantAnalysisSummary > p");
+                if (analysisPlaceholder) {
+                    analysisPlaceholder.textContent = guestText(
+                        "Generate an AI analysis for a plain-language summary of the latest available Firebase readings and history.",
+                        "Gumawa ng pagsusuri ng AI para sa malinaw na buod ng pinakabagong mga sukat at kasaysayan sa Firebase."
+                    );
+                }
+            } else if (elements.assistantAnalysisTime.textContent.startsWith("Generated ")) {
+                elements.assistantAnalysisTime.textContent = guestText(
+                    elements.assistantAnalysisTime.textContent,
+                    `Ginawa noong ${elements.assistantAnalysisTime.textContent.slice("Generated ".length)}`
+                );
+            } else if (elements.assistantAnalysisTime.textContent.startsWith("Ginawa noong ")) {
+                elements.assistantAnalysisTime.textContent = guestText(
+                    `Generated ${elements.assistantAnalysisTime.textContent.slice("Ginawa noong ".length)}`,
+                    elements.assistantAnalysisTime.textContent
+                );
+            } else if (["Analysis unavailable", "Hindi magagamit ang pagsusuri"].includes(elements.assistantAnalysisTime.textContent)) {
+                elements.assistantAnalysisTime.textContent = guestText(
+                    "Analysis unavailable",
+                    "Hindi magagamit ang pagsusuri"
+                );
+            }
+        }
+
+        function guestText(english, filipino) {
+            return currentRole === "guest" && language === "fil" ? filipino : english;
+        }
+
+        function applyDashboardLanguage(nextLanguage) {
+            language = nextLanguage === "fil" ? "fil" : "en";
+            document.documentElement.lang = language;
+            document.querySelectorAll("[data-dashboard-language]").forEach((button) => {
+                button.setAttribute("aria-pressed", String(button.dataset.dashboardLanguage === language));
+            });
+            document.querySelectorAll("[data-language-copy]").forEach((content) => {
+                content.hidden = content.dataset.languageCopy !== language;
+            });
+            document.getElementById("freshnessLabel").textContent =
+                language === "fil" ? "PAGKA-BAGO NG SUKAT" : "READING FRESHNESS";
+            document.getElementById("floodGuideTitle").textContent =
+                language === "fil" ? "Gabay sa Kaligtasan sa Baha" : "Flood Safety Guide";
+            if (currentRole === "guest") {
+                document.getElementById("monitoringKicker").textContent =
+                    language === "fil" ? "KASALUKUYANG KALAGAYAN" : "CURRENT STATUS";
+                document.getElementById("monitoringTitle").textContent =
+                    language === "fil" ? "Kasalukuyang Antas ng Tubig" : "Current Water Level";
+            }
+            applyGuestStaticCopy();
+            const activeView = document.querySelector(".dashboard-view.is-active");
+            if (activeView) updateDashboardPageHeading(activeView.id);
+            if (roleResolved && currentRole === "guest") {
+                renderHistoryDataNote();
+                if (readStatus.waterLevel || readStatus.sensorData) {
+                    updateDashboard();
+                } else {
+                    renderOverviewSystemInfo();
+                    renderRecentAlerts();
+                    renderHistoryChart(
+                        historyThresholds.maxLevel,
+                        historyThresholds.warningLevel,
+                        historyThresholds.criticalLevel
+                    );
+                }
+            } else if (roleResolved && (readStatus.waterLevel || readStatus.sensorData)) {
+                updateDashboard();
+            }
+        }
+
+        document.querySelectorAll("[data-dashboard-language]").forEach((button) => {
+            button.addEventListener("click", () => {
+                if (currentRole !== "guest") return;
+                applyDashboardLanguage(button.dataset.dashboardLanguage);
+                try {
+                    localStorage.setItem(guestLanguageStorageKey, language);
+                } catch (error) {
+                    console.error("Could not save dashboard language:", error);
+                }
+            });
+        });
+        applyDashboardLanguage(language);
+
+        function getSavedGuestLanguage() {
+            try {
+                const savedLanguage = localStorage.getItem(guestLanguageStorageKey);
+                if (savedLanguage !== null) {
+                    return savedLanguage === "fil" ? "fil" : "en";
+                }
+
+                const legacyLanguage = localStorage.getItem(legacyLanguageStorageKey);
+                const selectedLanguage = legacyLanguage === "fil" ? "fil" : "en";
+                if (legacyLanguage !== null) {
+                    localStorage.setItem(guestLanguageStorageKey, selectedLanguage);
+                }
+                return selectedLanguage;
+            } catch (error) {
+                console.error("Could not read dashboard language:", error);
+                return "en";
+            }
         }
 
         function setFormMessage(element, message, state = "idle") {
@@ -1660,7 +2144,7 @@
             const start = historyRange === "today"
                 ? new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
                 : Date.now() - Number(historyRange) * 24 * 60 * 60 * 1000;
-            return historyReadings.filter((reading) => reading.time.getTime() >= start);
+            return historyChartReadings.filter((reading) => reading.time.getTime() >= start);
         }
 
         function updateClock() {
@@ -1708,7 +2192,10 @@
             elements.overviewTrendEmpty.hidden = readings.length > 0;
             elements.overviewTrendSvg.hidden = readings.length === 0;
             if (readings.length === 0) {
-                elements.overviewTrendSummary.textContent = "No historical trend available.";
+                elements.overviewTrendSummary.textContent = guestText(
+                    "No historical trend available.",
+                    "Walang makasaysayang trend na magagamit."
+                );
                 return;
             }
 
@@ -1755,20 +2242,31 @@
             }));
             elements.overviewTrendSvg.setAttribute(
                 "aria-label",
-                `Recent Firebase readings: ${points.length} records, from ${formatDateTime(points[0].time)} to ${formatDateTime(points[points.length - 1].time)}. Latest level ${points[points.length - 1].level.toFixed(2)} meters.`
+                guestText(
+                    `Recent Firebase readings: ${points.length} records, from ${formatDateTime(points[0].time)} to ${formatDateTime(points[points.length - 1].time)}. Latest level ${points[points.length - 1].level.toFixed(2)} meters.`,
+                    `Mga kamakailang sukat sa Firebase: ${points.length} tala, mula ${formatDateTime(points[0].time)} hanggang ${formatDateTime(points[points.length - 1].time)}. Pinakabagong antas: ${points[points.length - 1].level.toFixed(2)} metro.`
+                )
             );
 
             if (points.length < 2) {
                 elements.overviewTrendSummary.textContent =
-                    `Latest recorded level: ${points[0].level.toFixed(2)} m · one reading available`;
+                    guestText(
+                        `Latest recorded level: ${points[0].level.toFixed(2)} m · one reading available`,
+                        `Pinakabagong naitalang antas: ${points[0].level.toFixed(2)} m · iisang sukat ang mayroon`
+                    );
                 return;
             }
 
             const change = points[points.length - 1].level - points[0].level;
-            const trend = change > 0.02 ? "Rising"
-                : change < -0.02 ? "Falling" : "Stable";
+            const trend = change > 0.02
+                ? guestText("Rising", "Tumataas")
+                : change < -0.02 ? guestText("Falling", "Bumababa")
+                    : guestText("Stable", "Matatag");
             elements.overviewTrendSummary.textContent =
-                `${trend} by ${Math.abs(change).toFixed(2)} m across the latest ${points.length} recorded readings.`;
+                guestText(
+                    `${trend} by ${Math.abs(change).toFixed(2)} m across the latest ${points.length} recorded readings.`,
+                    `${trend} nang ${Math.abs(change).toFixed(2)} m sa pinakahuling ${points.length} na naitalang sukat.`
+                );
         }
 
         function renderOverviewAlertPreview(alerts) {
@@ -1784,8 +2282,8 @@
                 const content = document.createElement("div");
                 const title = document.createElement("strong");
                 title.textContent = alert.status === "critical"
-                    ? "Critical water level"
-                    : "Warning threshold reached";
+                    ? guestText("Critical water level", "Kritikal na antas ng tubig")
+                    : guestText("Warning threshold reached", "Naabot ang antas ng babala");
                 const timestamp = document.createElement("time");
                 timestamp.dateTime = alert.time.toISOString();
                 timestamp.textContent = formatDateTime(alert.time);
@@ -1802,14 +2300,51 @@
             elements.overviewSensorStatus.textContent = elements.sensorConnection.textContent;
             elements.overviewSensorStatus.dataset.state =
                 elements.sensorConnection.dataset.state || "loading";
-            elements.overviewSensorUpdated.textContent = elements.sensorUpdated.textContent;
+            const sensorReadAvailable = readStatus.waterLevel || readStatus.sensorData;
+            const sensorReadFailed = readErrors.waterLevel && readErrors.sensorData;
+            const updated = numericValue(getCurrentSensorData()?.updated);
+            const updatedAt = updated === null ? null : new Date(updated * 1000);
+            elements.overviewSensorUpdated.textContent = sensorReadFailed
+                ? (language === "fil" ? "Hindi alam ang oras ng huling sukat" : "Last reading time unavailable")
+                : !sensorReadAvailable
+                    ? (language === "fil" ? "Naghihintay ng sensor data" : "Waiting for sensor data")
+                    : updatedAt && Number.isFinite(updatedAt.getTime())
+                        ? formatDateTime(updatedAt)
+                        : (language === "fil" ? "Hindi alam ang oras ng huling sukat" : "Last reading time unavailable");
             if (readStatus.settings && !readErrors.settings) {
                 const { warningLevel, criticalLevel } = getThresholdValues();
                 elements.overviewThresholdSummary.textContent =
                     `${displayMeters(warningLevel)} / ${displayMeters(criticalLevel)}`;
             } else {
-                elements.overviewThresholdSummary.textContent = "Waiting for thresholds";
+                    elements.overviewThresholdSummary.textContent = guestText(
+                        "Waiting for thresholds",
+                        "Naghihintay ng mga limitasyon"
+                    );
             }
+        }
+
+        function renderHistoryDataNote() {
+            if (historyReadFailed) {
+                elements.historyDataNote.textContent = currentRole === "guest"
+                    ? guestText(
+                        "Could not read the latest historical data. Check Firebase database read rules.",
+                        "Hindi mabasa ang pinakabagong makasaysayang datos. Suriin ang mga pahintulot sa pagbasa ng Firebase."
+                    )
+                    : "Could not read historical data. Check Firebase database read rules.";
+                return;
+            }
+
+            elements.historyDataNote.textContent = historyChartReadings.length
+                ? currentRole === "guest"
+                    ? guestText(
+                        `${historyChartReadings.length} latest timestamped readings loaded (maximum 100).`,
+                        `${historyChartReadings.length} pinakabagong sukat na may oras at petsa ang na-load (hanggang 100).`
+                    )
+                    : `${historyChartReadings.length} latest timestamped readings loaded (maximum 100).`
+                : guestText(
+                    "No timestamped measurements are available in Firebase history yet.",
+                    "Wala pang mga sukat na may oras at petsa sa kasaysayan ng Firebase."
+                );
         }
 
         function renderRecentAlerts() {
@@ -1818,6 +2353,8 @@
             );
             renderOverviewAlertPreview(alerts);
             renderOverviewTrend();
+            if (currentRole !== "admin") return;
+
             const unreadCount = alerts.filter((alert) => !readAlertIds.has(alert.id)).length;
             elements.recentAlertsList.replaceChildren();
             elements.recentAlertsEmpty.hidden = alerts.length > 0;
@@ -1915,8 +2452,14 @@
 
             const tableReadings = readings.slice(-200).reverse();
             elements.historyTableNote.textContent = readings.length > tableReadings.length
-                ? `Showing the latest ${tableReadings.length} of ${readings.length} readings in this range.`
-                : `Showing all ${readings.length} readings in this range.`;
+                ? guestText(
+                    `Showing the latest ${tableReadings.length} of ${readings.length} readings in this range.`,
+                    `Ipinapakita ang pinakabagong ${tableReadings.length} sa ${readings.length} sukat sa saklaw na ito.`
+                )
+                : guestText(
+                    `Showing all ${readings.length} readings in this range.`,
+                    `Ipinapakita ang lahat ng ${readings.length} sukat sa saklaw na ito.`
+                );
             tableReadings.forEach((reading) => {
                 const row = document.createElement("tr");
                 const timestampCell = document.createElement("td");
@@ -1931,7 +2474,11 @@
                 const statusCell = document.createElement("td");
                 const status = document.createElement("span");
                 status.className = `history-status history-status--${reading.status}`;
-                status.textContent = reading.status.charAt(0).toUpperCase() + reading.status.slice(1);
+                status.textContent = reading.status === "warning"
+                    ? guestText("Warning", "Babala")
+                    : reading.status === "critical"
+                        ? guestText("Critical", "Kritikal")
+                        : guestText("Normal", "Normal");
                 statusCell.append(status);
                 row.append(timestampCell, levelCell, statusCell);
                 elements.historyTableBody.append(row);
@@ -1945,12 +2492,18 @@
                 historyChart.hidden = true;
                 historyEmpty.hidden = false;
                 historyTooltip.hidden = true;
-                historyEmptyTitle.textContent = historyReadings.length === 0
-                    ? "Historical data is not available yet"
-                    : "No readings in this time range";
-                historyEmptyMessage.textContent = historyReadings.length === 0
-                    ? "Timestamped measurements will appear here after sensor data is received and saved."
-                    : "Try a wider date range to view recorded sensor measurements.";
+                historyEmptyTitle.textContent = historyChartReadings.length === 0
+                    ? guestText("Historical data is not available yet", "Wala pang makasaysayang datos")
+                    : guestText("No readings in this time range", "Walang sukat sa napiling saklaw ng oras");
+                historyEmptyMessage.textContent = historyChartReadings.length === 0
+                    ? guestText(
+                        "Timestamped measurements will appear here after sensor data is received and saved.",
+                        "Lalabas dito ang mga sukat na may oras at petsa kapag natanggap at na-save na ang datos ng sensor."
+                    )
+                    : guestText(
+                        "Try a wider date range to view recorded sensor measurements.",
+                        "Pumili ng mas malawak na saklaw ng petsa upang makita ang mga naitalang sukat."
+                    );
                 return;
             }
 
@@ -2007,7 +2560,7 @@
             });
             historySvg.append(xAxis);
 
-            if (userPreferences.historyThresholds) {
+            if (userPreferences.historyThresholds && currentRole === "admin") {
                 for (const [label, level, className] of [
                     ["Warning", warningLevel, "history-threshold--warning"],
                     ["Critical", criticalLevel, "history-threshold--critical"]
@@ -2066,7 +2619,7 @@
 
             const showTooltip = (point, target) => {
                 historyTooltip.textContent =
-                    `${formatDateTime(point.time)} · ${point.level.toFixed(2)} m · ${point.status}`;
+                    `${formatDateTime(point.time)} · ${point.level.toFixed(2)} m · ${guestText(point.status, point.status === "warning" ? "Babala" : point.status === "critical" ? "Kritikal" : "Normal")}`;
                 const bounds = historySvg.getBoundingClientRect();
                 const x = (point.x / width) * bounds.width;
                 const y = (point.y / height) * bounds.height;
@@ -2086,7 +2639,10 @@
                     class: "history-point",
                     tabindex: "0",
                     role: "button",
-                    "aria-label": `${formatDateTime(point.time)}, ${point.level.toFixed(2)} meters, ${point.status}`
+                    "aria-label": guestText(
+                        `${formatDateTime(point.time)}, ${point.level.toFixed(2)} meters, ${point.status}`,
+                        `${formatDateTime(point.time)}, ${point.level.toFixed(2)} metro, ${point.status === "warning" ? "Babala" : point.status === "critical" ? "Kritikal" : "Normal"}`
+                    )
                 });
                 pointGroup.append(
                     createSvgElement("circle", {
@@ -2131,7 +2687,10 @@
                 `${latest.level.toFixed(2)} m · ${formatDateTime(latest.time)}`;
             historySvg.setAttribute(
                 "aria-label",
-                `Historical water levels from ${formatDateTime(points[0].time)} to ${formatDateTime(latest.time)}. Latest: ${latest.level.toFixed(2)} meters.`
+                guestText(
+                    `Historical water levels from ${formatDateTime(points[0].time)} to ${formatDateTime(latest.time)}. Latest: ${latest.level.toFixed(2)} meters.`,
+                    `Mga makasaysayang antas ng tubig mula ${formatDateTime(points[0].time)} hanggang ${formatDateTime(latest.time)}. Pinakabago: ${latest.level.toFixed(2)} metro.`
+                )
             );
             historyTooltip.hidden = true;
             historyChart.hidden = false;
@@ -2141,21 +2700,40 @@
         function updateConnection(message, state) {
             elements.connection.textContent = message;
             elements.connectionDot.className = `connection-dot connection-dot--${state}`;
-            elements.sidebarConnection.textContent = state === "connected"
-                ? "Realtime database connected"
-                : state === "error" ? "Connection needs attention"
-                    : state === "offline" ? "Device offline" : "Connecting to database";
-            elements.sidebarSystemState.dataset.state = state;
+            if (currentRole === "admin") {
+                renderSidebarDatabaseStatus();
+            } else {
+                elements.sidebarConnection.textContent = state === "connected"
+                    ? guestText("Sensor online", "Aktibo ang sensor")
+                    : state === "delayed" ? guestText("Delayed reading", "Naantala ang sukat")
+                        : state === "error" ? guestText("Connection needs attention", "Suriin ang koneksyon")
+                            : state === "offline" ? message : guestText("Checking sensor", "Sinusuri ang sensor");
+                elements.sidebarSystemState.dataset.state = state;
+            }
             document.getElementById("connectionStatus").dataset.state = state;
-            elements.sensorConnection.textContent = state === "connected"
-                ? "Connected · receiving recent readings"
-                : state === "offline" ? "Offline · no recent sensor update"
-                    : state === "error" ? "Connection unavailable"
-                        : "Waiting for sensor data";
+            elements.sensorConnection.textContent = message;
             elements.sensorConnection.dataset.state = state;
             elements.liveSensorConnection.textContent = elements.sensorConnection.textContent;
             elements.liveSensorConnection.dataset.state = state;
             renderOverviewSystemInfo();
+        }
+
+        function renderSidebarDatabaseStatus() {
+            const state = firebaseDatabaseStatusError
+                ? "offline"
+                : firebaseDatabaseConnected === null
+                    ? "loading"
+                    : firebaseDatabaseConnected ? "connected" : "offline";
+            elements.sidebarConnection.textContent = state === "connected"
+                ? "Connected"
+                : state === "offline" ? "Offline" : "Connecting...";
+            elements.sidebarSystemState.dataset.state = state;
+        }
+
+        function updateSidebarDatabaseStatus(connected) {
+            firebaseDatabaseConnected = connected;
+            firebaseDatabaseStatusError = false;
+            if (roleResolved && currentRole === "admin") renderSidebarDatabaseStatus();
         }
 
         function showInAppNotification(state, waterLevel) {
@@ -2166,8 +2744,14 @@
 
             elements.inAppNotification.dataset.state = state;
             elements.inAppNotificationMessage.textContent = state === "critical"
-                ? `Critical water level: ${displayMeters(waterLevel)}.`
-                : `Warning water level: ${displayMeters(waterLevel)}.`;
+                ? guestText(
+                    `Critical water level: ${displayMeters(waterLevel)}.`,
+                    `Kritikal ang antas ng tubig: ${displayMeters(waterLevel)}.`
+                )
+                : guestText(
+                    `Warning water level: ${displayMeters(waterLevel)}.`,
+                    `Babala sa antas ng tubig: ${displayMeters(waterLevel)}.`
+                );
             elements.inAppNotification.hidden = false;
             if (notificationTimeout !== null) window.clearTimeout(notificationTimeout);
             notificationTimeout = window.setTimeout(() => {
@@ -2175,10 +2759,9 @@
             }, 9000);
         }
 
-        function showAccessToast() {
+        function showAccessToast(message = "This section is for administrators only.") {
             elements.inAppNotification.dataset.state = "warning";
-            elements.inAppNotificationMessage.textContent =
-                "This section is for administrators only.";
+            elements.inAppNotificationMessage.textContent = message;
             elements.inAppNotification.hidden = false;
             if (notificationTimeout !== null) window.clearTimeout(notificationTimeout);
             notificationTimeout = window.setTimeout(() => {
@@ -2186,30 +2769,67 @@
             }, 4000);
         }
 
-        function updateDeviceConnection() {
-            if (roleReadFailed) {
-                updateConnection("Account role unavailable. Resident-only access is enabled.", "error");
-                return;
-            }
-            if (!readStatus.waterLevel || !readStatus.settings
-                || readErrors.waterLevel || readErrors.settings) return;
+        function setSensorFreshness(message, state) {
+            elements.statusFreshness.textContent = message;
+            elements.statusFreshness.dataset.state = state;
+        }
 
-            const updated = numericValue(waterLevelData?.updated);
-            const updatedMs = updated === null ? null : updated * 1000;
-            const updatedDate = updatedMs === null ? null : new Date(updatedMs);
-            const ageSeconds = updatedDate && Number.isFinite(updatedMs) && !Number.isNaN(updatedDate.getTime())
-                ? Math.max(0, Math.floor((Date.now() - updatedMs) / 1000))
-                : null;
-            if (ageSeconds === null || ageSeconds > 30) {
-                updateConnection(
-                    ageSeconds === null
-                        ? "Device offline - last update unavailable"
-                        : `Device offline - last update ${ageSeconds} seconds ago`,
-                    "offline"
-                );
-                return;
+        function getCurrentSensorData() {
+            if (!waterLevelData) return sensorData;
+            if (!sensorData) return waterLevelData;
+
+            const waterLevelUpdated = numericValue(waterLevelData.updated);
+            const sensorDataUpdated = numericValue(sensorData.updated);
+            if (waterLevelUpdated === null) {
+                return sensorDataUpdated === null ? waterLevelData : sensorData;
             }
-            updateConnection("Firebase Realtime Database connected", "connected");
+            if (sensorDataUpdated === null) return waterLevelData;
+            return sensorDataUpdated > waterLevelUpdated ? sensorData : waterLevelData;
+        }
+
+        function updateDeviceConnection() {
+            if (!readStatus.waterLevel && !readStatus.sensorData) return;
+            const updated = numericValue(getCurrentSensorData()?.updated);
+            const updatedMs = updated === null ? null : updated * 1000;
+            const serverNow = Date.now() + serverTimeOffsetMs;
+            const ageSeconds = serverTimeOffsetReady && updatedMs !== null && Number.isFinite(updatedMs)
+                && updatedMs <= serverNow + 5000
+                ? Math.max(0, (serverNow - updatedMs) / 1000)
+                : null;
+            sensorAgeSeconds = ageSeconds;
+            const state = ageSeconds === null || ageSeconds >= 30
+                ? "offline"
+                : "connected";
+            const relativeTime = ageSeconds === null
+                ? (language === "fil" ? "hindi alam ang oras ng huling sukat" : "last reading time unavailable")
+                : formatRelativeTime(ageSeconds);
+            const message = state === "connected"
+                ? (language === "fil"
+                    ? `KONEKTADO · na-update ${relativeTime}`
+                    : `CONNECTED · updated ${relativeTime}`)
+                : (language === "fil"
+                    ? `WALANG SENSOR · huling sukat ${relativeTime}`
+                    : `DISCONNECTED · sensor offline · last reading ${relativeTime}`);
+            const previousState = elements.statusFreshness.dataset.state;
+            const lastReadingLabel = language === "fil" ? "Huling sukat" : "Last reading";
+            elements.lastUpdated.textContent = ageSeconds === null
+                ? (language === "fil" ? "Hindi alam ang oras ng huling sukat" : "Last reading time unavailable")
+                : `${lastReadingLabel} ${relativeTime}`;
+            elements.statusUpdated.textContent = elements.lastUpdated.textContent;
+            elements.sensorUpdated.textContent = elements.lastUpdated.textContent;
+            updateConnection(message, state);
+            setSensorFreshness(message, state);
+            if (state === "offline") {
+                elements.alertTitle.textContent = language === "fil" ? "WALANG SENSOR" : "SENSOR OFFLINE";
+                elements.alertMessage.textContent = language === "fil"
+                    ? `Hindi makumpirma ang kasalukuyang kalagayan. ${lastReadingLabel} ${relativeTime}.`
+                    : `Current conditions cannot be confirmed. ${lastReadingLabel} ${relativeTime}.`;
+                elements.gaugeWaiting.textContent = language === "fil"
+                    ? `Walang sensor · ${lastReadingLabel.toLowerCase()} ${relativeTime}`
+                    : `Sensor offline · ${lastReadingLabel.toLowerCase()} ${relativeTime}`;
+            }
+            if (previousState !== state && roleResolved
+                && (readStatus.waterLevel || readStatus.sensorData)) updateDashboard();
         }
 
         function setStatus(state, label) {
@@ -2217,6 +2837,7 @@
             elements.levelStatus.textContent = label;
             elements.systemStatus.className = `metric-value metric-value--status state-text--${state}`;
             elements.systemStatus.textContent = label;
+            elements.systemStatus.dataset.state = state;
             elements.warningPanel.dataset.state = state;
             elements.gaugeTank.dataset.state = state;
             elements.statusMetricIcon.className = `metric-icon metric-icon--status state-icon--${state}`;
@@ -2226,12 +2847,10 @@
         }
 
         function updateDashboard() {
-            if (!readStatus.waterLevel) return;
+            if (!readStatus.waterLevel && !readStatus.sensorData) return;
 
-            const maxLevel = numericValue(
-                settings.maxWaterLevel,
-                settings.max_water_level
-            ) ?? SENSOR_HEIGHT_CM / 100;
+            const currentSensorData = getCurrentSensorData();
+            const maxLevel = SENSOR_HEIGHT_CM / 100;
             const { warningLevel, criticalLevel } = getThresholdValues();
             historyThresholds = { maxLevel, warningLevel, criticalLevel };
 
@@ -2248,113 +2867,146 @@
             elements.settingsWarningThreshold.textContent = `At ${warningLevel.toFixed(2)} m`;
             elements.settingsCriticalThreshold.textContent = `At ${criticalLevel.toFixed(2)} m`;
 
-            const distanceCm = numericValue(waterLevelData?.distance_cm);
+            const distanceCm = numericValue(currentSensorData?.distance_cm);
             const waterLevel = distanceCm === null || distanceCm < 0
                 ? null
                 : Math.max(0, SENSOR_HEIGHT_CM - distanceCm) / 100;
             const distance = waterLevel === null ? null : distanceCm / 100;
+            const offline = sensorAgeSeconds === null || sensorAgeSeconds >= 30;
+            const displayedWaterLevel = offline ? null : waterLevel;
+            const displayedDistance = offline ? null : distance;
 
-            elements.level.textContent = waterLevel === null ? "--" : waterLevel.toFixed(2);
-            elements.levelReading.textContent = displayMeters(waterLevel);
-            elements.distance.textContent = displayMeters(distance);
-            elements.alertReading.textContent = displayMeters(waterLevel);
+            elements.level.textContent = displayedWaterLevel === null ? "--" : displayedWaterLevel.toFixed(2);
+            elements.levelReading.textContent = displayMeters(displayedWaterLevel);
+            elements.distance.textContent = displayMeters(displayedDistance);
+            elements.alertReading.textContent = displayMeters(displayedWaterLevel);
 
-            const percentage = maxLevel > 0 && waterLevel !== null
-                ? Math.min(100, Math.max(0, (waterLevel / maxLevel) * 100))
+            const percentage = maxLevel > 0 && displayedWaterLevel !== null
+                ? Math.min(100, Math.max(0, (displayedWaterLevel / maxLevel) * 100))
                 : null;
             elements.levelPercent.textContent = percentage === null
                 ? "--%"
                 : `${percentage.toFixed(1)}%`;
             elements.gaugePercent.textContent = percentage === null
-                ? "--% of capacity"
-                : `${percentage.toFixed(1)}% of capacity`;
+                ? guestText("--% of capacity", "--% ng kapasidad")
+                : guestText(
+                    `${percentage.toFixed(1)}% of capacity`,
+                    `${percentage.toFixed(1)}% ng kapasidad`
+                );
             elements.levelProgress.style.width = `${percentage ?? 0}%`;
             elements.levelProgress.parentElement.setAttribute("aria-valuenow", String(percentage ?? 0));
             elements.tankFill.style.height = `${percentage ?? 0}%`;
-            elements.gaugeMeasurement.hidden = waterLevel === null;
-            elements.gaugePercent.hidden = waterLevel === null;
-            elements.gaugeWaiting.hidden = waterLevel !== null;
+            elements.gaugeMeasurement.hidden = displayedWaterLevel === null;
+            elements.gaugePercent.hidden = displayedWaterLevel === null;
+            elements.gaugeWaiting.hidden = displayedWaterLevel !== null;
+            elements.gaugeWaiting.textContent = offline
+                ? (language === "fil"
+                    ? `Walang sensor · huling sukat ${sensorAgeSeconds === null ? "hindi alam" : formatRelativeTime(sensorAgeSeconds)}`
+                    : `Sensor offline · last reading ${sensorAgeSeconds === null ? "time unavailable" : formatRelativeTime(sensorAgeSeconds)}`)
+                : guestText("Waiting for sensor data...", "Naghihintay ng datos mula sa sensor...");
             elements.gaugeTank.setAttribute("aria-label", percentage === null
-                ? "Waiting for sensor data"
-                : `Water level ${waterLevel.toFixed(2)} meters, ${percentage.toFixed(1)} percent of capacity`);
+                ? guestText(
+                    offline ? "Sensor offline; current water level unavailable" : "Waiting for sensor data",
+                    offline ? "Hindi konektado ang sensor; hindi magagamit ang kasalukuyang antas ng tubig" : "Naghihintay ng datos mula sa sensor"
+                )
+                : guestText(
+                    `Water level ${displayedWaterLevel.toFixed(2)} meters, ${percentage.toFixed(1)} percent of capacity`,
+                    `Antas ng tubig: ${displayedWaterLevel.toFixed(2)} metro, ${percentage.toFixed(1)} porsiyento ng kapasidad`
+                ));
 
-            const state = waterLevel === null
+            const reportedStatus = String(currentSensorData?.status || "").trim().toLowerCase();
+            const guestReportedState = reportedStatus === "critical" || reportedStatus === "danger"
+                ? "critical"
+                : reportedStatus === "warning" || reportedStatus === "alert"
+                    ? "warning"
+                    : reportedStatus === "normal" ? "normal" : null;
+            let state = offline
+                ? "offline"
+                : waterLevel === null
                 ? "unavailable"
-                : classifyLevel(waterLevel, warningLevel, criticalLevel);
-            const stateLabel = state === "normal" ? "NORMAL"
-                : state === "warning" ? "WARNING"
-                    : state === "critical" ? "CRITICAL" : "Waiting for sensor data...";
+                : currentRole === "guest" && guestReportedState
+                    ? guestReportedState
+                    : classifyLevel(waterLevel, warningLevel, criticalLevel);
+            if (state !== "offline" && state !== "unavailable"
+                && ["critical", "danger"].includes(reportedStatus)) {
+                state = "critical";
+            } else if (state === "normal" && reportedStatus === "warning") {
+                state = "warning";
+            } else if (state === "normal" && reportedStatus === "alert") {
+                state = "warning";
+            }
+            const stateLabel = state === "normal" ? guestText("NORMAL", "NORMAL")
+                : state === "warning" && reportedStatus === "alert" ? guestText("ALERT", "ALERTO")
+                    : state === "warning" ? guestText("WARNING", "BABALA")
+                        : state === "critical" ? guestText("DANGER", "KRITIKAL")
+                            : state === "offline"
+                                ? (language === "fil" ? "WALANG SENSOR" : "SENSOR OFFLINE")
+                                : guestText("Waiting for sensor data...", "Naghihintay ng datos mula sa sensor...");
 
             if (hasRenderedSensorStatus && state !== previousSensorStatus
-                && (state === "warning" || state === "critical")) {
-                showInAppNotification(state, waterLevel);
+                && (state === "warning" || state === "critical") && displayedWaterLevel !== null) {
+                showInAppNotification(state, displayedWaterLevel);
             }
             previousSensorStatus = state;
             hasRenderedSensorStatus = true;
 
             setStatus(state, stateLabel);
+            elements.statusValue.textContent = stateLabel;
+            elements.statusValue.dataset.state = state;
+            elements.statusReading.textContent = displayMeters(displayedWaterLevel);
             elements.alerts.textContent = state === "critical" || state === "warning"
-                ? "1 Active Alert"
-                : state === "normal" ? "0 Alerts" : "--";
+                ? guestText("1 Active Alert", "1 Aktibong Alerto")
+                : state === "normal" ? guestText("0 Alerts", "0 Alerto") : "--";
 
             if (state === "normal") {
-                elements.alertTitle.textContent = "Water level is within normal range";
-                elements.alertMessage.textContent = `Current level is ${displayMeters(waterLevel)}. Warning begins at ${displayMeters(warningLevel)}.`;
+                elements.alertTitle.textContent = language === "fil"
+                    ? "Nasa normal na antas ang tubig"
+                    : "Water level is within normal range";
+                elements.alertMessage.textContent = language === "fil"
+                    ? `Huling reading: ${displayMeters(displayedWaterLevel)}. Nagsisimula ang babala sa ${displayMeters(warningLevel)}.`
+                    : `Latest reading: ${displayMeters(displayedWaterLevel)}. Warning begins at ${displayMeters(warningLevel)}.`;
             } else if (state === "warning") {
-                elements.alertTitle.textContent = "Warning threshold reached";
-                elements.alertMessage.textContent = `Current level is ${displayMeters(waterLevel)}. Critical threshold is ${displayMeters(criticalLevel)}.`;
+                elements.alertTitle.textContent = reportedStatus === "alert"
+                    ? (language === "fil" ? "Nag-ulat ng alert ang sensor" : "Alert status reported by sensor")
+                    : (language === "fil" ? "Naabot ang antas ng babala" : "Warning threshold reached");
+                elements.alertMessage.textContent = language === "fil"
+                    ? `Huling reading: ${displayMeters(displayedWaterLevel)}. Nagsisimula ang kritikal na antas sa ${displayMeters(criticalLevel)}.`
+                    : `Latest reading: ${displayMeters(displayedWaterLevel)}. Critical threshold is ${displayMeters(criticalLevel)}.`;
             } else if (state === "critical") {
-                elements.alertTitle.textContent = "Critical water level reached";
-                elements.alertMessage.textContent = `Current level is ${displayMeters(waterLevel)}, at or above the critical threshold of ${displayMeters(criticalLevel)}.`;
+                elements.alertTitle.textContent = language === "fil"
+                    ? "Panganib · naabot ang kritikal na antas ng tubig"
+                    : "Danger · critical water level reached";
+                elements.alertMessage.textContent = language === "fil"
+                    ? `Huling reading: ${displayMeters(displayedWaterLevel)}. Sundin ang opisyal na tagubilin sa emerhensiya.`
+                    : `Latest reading: ${displayMeters(displayedWaterLevel)}. Follow official emergency instructions.`;
+            } else if (state === "offline") {
+                elements.alertTitle.textContent = stateLabel;
+                elements.alertMessage.textContent = language === "fil"
+                    ? `Hindi makumpirma ang kasalukuyang kalagayan. Huling reading ${sensorAgeSeconds === null ? "hindi alam" : formatRelativeTime(sensorAgeSeconds)} ang nakalipas.`
+                    : `Current conditions cannot be confirmed. Last reading ${sensorAgeSeconds === null ? "time unavailable" : formatRelativeTime(sensorAgeSeconds)}.`;
             } else {
-                elements.alertTitle.textContent = "Waiting for sensor data";
-                elements.alertMessage.textContent = "A live water-level status will appear after a valid sensor reading is received.";
+                elements.alertTitle.textContent = language === "fil"
+                    ? "Naghihintay ng reading mula sa sensor"
+                    : "Waiting for sensor data";
+                elements.alertMessage.textContent = language === "fil"
+                    ? "Lalabas ang kasalukuyang kalagayan kapag may wastong reading mula sa sensor."
+                    : "A live water-level status will appear after a valid sensor reading is received.";
             }
 
-            const updated = numericValue(waterLevelData?.updated);
-            const updatedDate = updated === null ? null : new Date(updated * 1000);
-            elements.lastUpdated.textContent = updatedDate && !Number.isNaN(updatedDate.getTime())
-                ? formatDateTime(updatedDate)
-                : "Waiting for sensor data";
+            elements.lastUpdated.textContent = sensorAgeSeconds === null
+                ? (language === "fil" ? "Huling reading: oras hindi alam" : "Last reading time unavailable")
+                : `${language === "fil" ? "Huling reading" : "Last reading"} ${formatRelativeTime(sensorAgeSeconds)}`;
+            elements.statusUpdated.textContent = elements.lastUpdated.textContent;
             elements.sensorUpdated.textContent = elements.lastUpdated.textContent;
             renderOverviewSystemInfo();
             historyReadings.forEach((reading) => {
                 reading.status = classifyLevel(reading.level, warningLevel, criticalLevel);
             });
+            historyChartReadings.forEach((reading) => {
+                reading.status = classifyLevel(reading.level, warningLevel, criticalLevel);
+            });
             renderRecentAlerts();
             renderHistoryChart(maxLevel, warningLevel, criticalLevel);
-            recordHistory(distanceCm, updated, state);
-        }
-
-        async function recordHistory(distanceCm, updated, state) {
-            if (currentRole !== "admin" || distanceCm === null || distanceCm < 0
-                || !Number.isSafeInteger(updated) || updated <= 0
-                || state === "unavailable" || !readStatus.settings || readErrors.settings
-                || !databaseInstance || !runDatabaseTransaction || !databaseReference) {
-                return;
-            }
-            if (updated === lastRecordedTimestamp || updated === recordingTimestamp) return;
-            recordingTimestamp = updated;
-            try {
-                const historyRecord = {
-                    distance_cm: distanceCm,
-                    status: state === "warning" ? "Alert" : state === "critical" ? "Critical" : "Normal",
-                    updated
-                };
-                await runDatabaseTransaction(
-                    databaseReference(databaseInstance, `history/${updated}`),
-                    (existingRecord) => existingRecord === null ? historyRecord : existingRecord
-                );
-                lastRecordedTimestamp = updated;
-                elements.historyDataNote.textContent =
-                    "Live sensor readings are being recorded to Firebase history.";
-            } catch (error) {
-                console.error("History write error:", error);
-                elements.historyDataNote.textContent =
-                    "Could not save this reading to history. Check Firebase database write rules.";
-            } finally {
-                recordingTimestamp = null;
-            }
         }
 
         function cleanUpFirebaseListeners() {
@@ -2363,6 +3015,7 @@
             if (unsubscribeAuth) unsubscribeAuth();
             if (connectionInterval !== null) window.clearInterval(connectionInterval);
             if (clockInterval !== null) window.clearInterval(clockInterval);
+            if (assistantCooldownTimer !== null) window.clearInterval(assistantCooldownTimer);
             if (notificationTimeout !== null) window.clearTimeout(notificationTimeout);
         }
 
@@ -2371,6 +3024,8 @@
         window.addEventListener("storage", (event) => {
             if (event.key === "waterwatch.theme") {
                 applyTheme(event.newValue);
+            } else if (event.key === guestLanguageStorageKey && currentRole === "guest") {
+                applyDashboardLanguage(event.newValue);
             }
         });
         window.addEventListener("beforeunload", cleanUpFirebaseListeners, { once: true });
@@ -2381,12 +3036,20 @@
                 import("https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js"),
                 import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js")
             ]);
-            const { onValue, ref, query, orderByKey, startAt, runTransaction, update, get } = databaseApi;
+            const {
+                onValue,
+                ref,
+                query,
+                orderByKey,
+                startAt,
+                limitToLast,
+                update,
+                get
+            } = databaseApi;
             const { onAuthStateChanged, signOut } = authApi;
             authFunctions = authApi;
             databaseInstance = database;
             databaseReference = ref;
-            runDatabaseTransaction = runTransaction;
             updateDatabaseNode = update;
 
             const handleSignOut = async (event) => {
@@ -2413,36 +3076,58 @@
                 if (listenersStarted) return;
                 listenersStarted = true;
                 currentUser = user;
-                let role = "resident";
-                try {
-                    const roleSnapshot = await get(ref(database, `users/${user.uid}/role`));
-                    if (roleSnapshot.val() === "admin") role = "admin";
-                } catch (error) {
-                    roleReadFailed = true;
-                    console.error("User role read error:", error);
-                    updateConnection("Unable to read account role. Check Firebase database access.", "error");
+                let role = user.isAnonymous ? "guest" : null;
+                if (!user.isAnonymous) {
+                    try {
+                        const roleSnapshot = await get(ref(database, `users/${user.uid}/role`));
+                        const accountRole = roleSnapshot.val();
+                        if (accountRole === "admin") {
+                            role = "admin";
+                        } else {
+                            console.info("Only administrator accounts may use the admin dashboard.");
+                            await signOut(auth);
+                            window.location.replace("./login.html");
+                            return;
+                        }
+                    } catch (error) {
+                        console.error("Could not verify the administrator role:", error);
+                        try {
+                            await signOut(auth);
+                        } catch (signOutError) {
+                            console.error("Could not sign out the unverified dashboard session:", signOutError);
+                        }
+                        window.location.replace("./login.html");
+                        return;
+                    }
                 }
                 currentRole = role;
                 roleResolved = true;
-                document.body.classList.toggle("resident-mode", role === "resident");
-                residentViewBadge.hidden = role !== "resident";
-                if (role === "resident" && window.location.hash !== "#monitoring") {
-                    showAccessToast();
-                    window.location.replace("#monitoring");
-                    activateDashboardView("monitoring");
-                } else {
-                    activateDashboardView(window.location.hash.slice(1) || "overview");
-                }
+                document.body.classList.add("role-resolved");
+                document.body.classList.toggle("resident-mode", role === "guest");
+                elements.sidebarStatusLabel.textContent =
+                    role === "admin" ? "Database status" : "Sensor status";
+                if (role === "admin") renderSidebarDatabaseStatus();
+                language = role === "guest" ? getSavedGuestLanguage() : "en";
+                applyDashboardLanguage(language);
+                residentViewBadge.hidden = role !== "guest";
+                document.querySelectorAll("[data-admin-only]").forEach((element) => {
+                    element.hidden = role !== "admin";
+                });
+                document.querySelectorAll("[data-guest-only]").forEach((element) => {
+                    element.hidden = role !== "guest";
+                });
+                activateDashboardView(window.location.hash.slice(1) || "overview");
                 loadReadAlerts();
-                elements.userEmail.textContent = user.email || "Signed-in account";
+                elements.userEmail.textContent = role === "guest" ? "Guest" : user.email || "Signed-in account";
                 if (role === "admin") {
                     elements.settingsAccountEmail.textContent = user.email || "Signed-in account";
                 }
                 elements.userInitials.textContent = user.email
                     ? user.email.slice(0, 1).toUpperCase()
-                    : "WW";
+                    : "G";
+                residentViewBadge.textContent = "Guest View";
                 loadUserPreferences();
-                populateThresholdForm();
+                if (role === "admin") populateThresholdForm();
 
                 updateConnection("Signed in · connecting to database", "loading");
 
@@ -2452,6 +3137,16 @@
                     updateDeviceConnection();
                 };
 
+                if (role === "admin") {
+                    databaseUnsubscribers.push(onValue(ref(database, ".info/connected"), (snapshot) => {
+                        updateSidebarDatabaseStatus(snapshot.val() === true);
+                    }, (error) => {
+                        console.error("Firebase connection status error:", error);
+                        firebaseDatabaseStatusError = true;
+                        renderSidebarDatabaseStatus();
+                    }));
+                }
+
                 databaseUnsubscribers.push(onValue(ref(database, "waterLevel"), (snapshot) => {
                     waterLevelData = snapshot.val();
                     markRead("waterLevel");
@@ -2459,8 +3154,84 @@
                 }, (error) => {
                     console.error("Water level read error:", error);
                     readErrors.waterLevel = true;
-                    updateConnection("Cannot read waterLevel. Check database access.", "error");
+                    if (readErrors.sensorData) {
+                        updateConnection("Cannot read waterLevel or sensorData. Check database access.", "error");
+                    }
                 }));
+
+                databaseUnsubscribers.push(onValue(ref(database, "sensorData"), (snapshot) => {
+                    sensorData = snapshot.val();
+                    markRead("sensorData");
+                    updateDashboard();
+                }, (error) => {
+                    console.error("sensorData read error:", error);
+                    readErrors.sensorData = true;
+                    if (readErrors.waterLevel) {
+                        updateConnection("Cannot read waterLevel or sensorData. Check database access.", "error");
+                    }
+                }));
+
+                databaseUnsubscribers.push(onValue(ref(database, ".info/serverTimeOffset"), (snapshot) => {
+                    serverTimeOffsetMs = numericValue(snapshot.val()) ?? 0;
+                    serverTimeOffsetReady = true;
+                    updateDeviceConnection();
+                }, (error) => {
+                    console.error("Firebase server time offset read error:", error);
+                    serverTimeOffsetMs = 0;
+                    serverTimeOffsetReady = true;
+                    updateDeviceConnection();
+                }));
+
+                const parseHistoryRecords = (records) =>
+                    Object.entries(records || {})
+                        .flatMap(([key, record]) => {
+                            if (!record || typeof record !== "object") return [];
+                            const timestamp = Number(key);
+                            if (!/^\d+$/.test(key) || !Number.isSafeInteger(timestamp) || timestamp <= 0) return [];
+                            const distance = numericValue(record.distance_cm);
+                            const time = new Date(timestamp * 1000);
+                            if (Number.isNaN(time.getTime()) || distance === null || distance < 0) {
+                                return [];
+                            }
+                            const level = Math.max(0, SENSOR_HEIGHT_CM - distance) / 100;
+                            return [{
+                                id: key,
+                                time,
+                                level,
+                                status: classifyLevel(
+                                    level,
+                                    historyThresholds.warningLevel,
+                                    historyThresholds.criticalLevel
+                                )
+                            }];
+                        })
+                        .sort((first, second) => first.time.getTime() - second.time.getTime());
+
+                const renderHistoryRecords = (records) => {
+                    historyReadFailed = false;
+                    historyReadings = parseHistoryRecords(records);
+                    if (role === "guest") {
+                        historyChartReadings = historyReadings;
+                        renderHistoryDataNote();
+                        renderHistoryChart(
+                            historyThresholds.maxLevel,
+                            historyThresholds.warningLevel,
+                            historyThresholds.criticalLevel
+                        );
+                    }
+                    renderRecentAlerts();
+                };
+
+                const renderHistoryChartRecords = (records) => {
+                    historyReadFailed = false;
+                    historyChartReadings = parseHistoryRecords(records);
+                    renderHistoryDataNote();
+                    renderHistoryChart(
+                        historyThresholds.maxLevel,
+                        historyThresholds.warningLevel,
+                        historyThresholds.criticalLevel
+                    );
+                };
 
                 if (role === "admin") {
                     databaseUnsubscribers.push(onValue(ref(database, "settings"), (snapshot) => {
@@ -2473,77 +3244,51 @@
                         readErrors.settings = true;
                         updateConnection("Cannot read settings. Check database access.", "error");
                     }));
-
-                    const thirtyDaysAgo = Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60;
+                    const thirtyDaysAgo = Math.floor((Date.now() + serverTimeOffsetMs) / 1000)
+                        - 30 * 24 * 60 * 60;
                     databaseUnsubscribers.push(onValue(
                         query(ref(database, "history"), orderByKey(), startAt(String(thirtyDaysAgo))),
-                        (snapshot) => {
-                            const records = snapshot.val() || {};
-                            historyReadings = Object.entries(records)
-                                .flatMap(([key, record]) => {
-                                    if (!record || typeof record !== "object") return [];
-                                    const timestamp = Number(key);
-                                    if (!/^\d+$/.test(key) || !Number.isSafeInteger(timestamp) || timestamp <= 0) return [];
-                                    const distance = numericValue(record.distance_cm);
-                                    const time = new Date(timestamp * 1000);
-                                    if (Number.isNaN(time.getTime()) || distance === null || distance < 0) {
-                                        return [];
-                                    }
-                                    const level = Math.max(0, SENSOR_HEIGHT_CM - distance) / 100;
-                                    return [{
-                                        id: key,
-                                        time,
-                                        level,
-                                        status: classifyLevel(
-                                            level,
-                                            historyThresholds.warningLevel,
-                                            historyThresholds.criticalLevel
-                                        )
-                                    }];
-                                })
-                                .sort((a, b) => a.time.getTime() - b.time.getTime());
-                            elements.historyDataNote.textContent = historyReadings.length
-                                ? `${historyReadings.length} real sensor measurement${historyReadings.length === 1 ? "" : "s"} loaded from Firebase.`
-                                : "No timestamped measurements are available in Firebase history yet.";
-                            renderRecentAlerts();
-                            renderHistoryChart(
-                                historyThresholds.maxLevel,
-                                historyThresholds.warningLevel,
-                                historyThresholds.criticalLevel
-                            );
-                        }, (error) => {
+                        (snapshot) => renderHistoryRecords(snapshot.val()),
+                        (error) => {
                             console.error("History read error:", error);
-                            elements.historyDataNote.textContent =
-                                "Could not read historical data. Check Firebase database read rules.";
-                        }));
+                            historyReadFailed = true;
+                            renderHistoryDataNote();
+                        }
+                    ));
                 } else {
-                    const residentThresholdKeys = [
-                        "maxWaterLevel",
-                        "max_water_level",
-                        "warningLevel",
-                        "warningThreshold",
-                        "warning_level",
-                        "criticalLevel",
-                        "criticalThreshold",
-                        "critical_level"
-                    ];
-                    residentThresholdKeys.forEach((key) => {
+                    const guestThresholdReads = new Set();
+                    for (const key of ["warningLevel", "criticalLevel"]) {
                         databaseUnsubscribers.push(onValue(
                             ref(database, `settings/${key}`),
                             (snapshot) => {
-                                if (snapshot.exists()) settings[key] = snapshot.val();
-                                else delete settings[key];
-                                markRead("settings");
-                                updateDashboard();
+                                settings = { ...settings, [key]: snapshot.val() };
+                                guestThresholdReads.add(key);
+                                if (guestThresholdReads.size === 2) {
+                                    markRead("settings");
+                                    updateDashboard();
+                                }
                             },
                             (error) => {
-                                console.error(`Settings threshold read error (${key}):`, error);
+                                console.error(`Settings ${key} read error:`, error);
                                 readErrors.settings = true;
-                                updateConnection("Cannot read monitoring thresholds. Check database access.", "error");
                             }
                         ));
-                    });
+                    }
                 }
+                databaseUnsubscribers.push(onValue(
+                    query(ref(database, "history"), orderByKey(), limitToLast(100)),
+                    (snapshot) => role === "admin"
+                        ? renderHistoryChartRecords(snapshot.val())
+                        : renderHistoryRecords(snapshot.val()),
+                    (error) => {
+                        console.error(
+                            role === "admin" ? "History chart read error:" : "Guest history read error:",
+                            error
+                        );
+                        historyReadFailed = true;
+                        renderHistoryDataNote();
+                    }
+                ));
 
                 connectionInterval = window.setInterval(() => {
                     updateDeviceConnection();

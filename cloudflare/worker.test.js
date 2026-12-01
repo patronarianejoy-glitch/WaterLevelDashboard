@@ -4,9 +4,15 @@ import worker, { handleAssistantRequest } from "./worker.js";
 
 const databaseUrl =
     "https://waterlevelmonitoringsyst-30a3c-default-rtdb.europe-west1.firebasedatabase.app";
-const allowedOrigin = "https://waterlevelmonitoringsyst-30a3c.web.app";
+const allowedOrigins = [
+    "http://localhost:5500",
+    "http://127.0.0.1:5500",
+    "https://waterlevelmonitoringsyst-30a3c.web.app",
+    "https://waterlevelmonitoringsyst-30a3c.firebaseapp.com"
+];
+const allowedOrigin = allowedOrigins[2];
 const environment = {
-    ALLOWED_ORIGINS: allowedOrigin,
+    ALLOWED_ORIGINS: allowedOrigins.join(","),
     FIREBASE_DATABASE_URL: databaseUrl,
     GEMINI_API_KEY: "test-secret"
 };
@@ -45,8 +51,11 @@ function createSuccessfulFetch(calls = []) {
                 updated: Math.floor(Date.now() / 1000)
             });
         }
-        if (url.pathname.endsWith("/settings.json")) {
-            return Response.json({ warningLevel: 0.4, criticalLevel: 0.7 });
+        if (url.pathname.endsWith("/settings/criticalLevel.json")) {
+            return Response.json(0.7);
+        }
+        if (url.pathname.endsWith("/settings/warningLevel.json")) {
+            return Response.json(0.4);
         }
         if (url.pathname.endsWith("/history.json")) {
             return Response.json(null);
@@ -81,18 +90,16 @@ test("Worker authenticates, reads existing Firebase paths, and returns generated
 
         assert.equal(response.status, 200);
         assert.equal(body.reply, "Hello from the WaterWatch assistant.");
-        assert.equal(calls.length, 4);
-        assert.ok(calls.slice(0, 3).every(({ url }) =>
+        assert.equal(calls.length, 5);
+        assert.ok(calls.slice(0, 4).every(({ url }) =>
             url.searchParams.get("auth") === "test-firebase-id-token"
         ));
+        assert.ok(calls.some(({ url }) => url.pathname.endsWith("/settings/criticalLevel.json")));
+        assert.ok(calls.some(({ url }) => url.pathname.endsWith("/settings/warningLevel.json")));
         const historyUrl = calls.find(({ url }) => url.pathname.endsWith("/history.json"))?.url;
-        assert.equal(historyUrl.searchParams.get("limitToLast"), "300");
-        const startAt = historyUrl.searchParams.get("startAt");
-        assert.match(startAt, /^"\d+"$/);
-        assert.ok(Math.abs(
-            Number(JSON.parse(startAt))
-                - (Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60)
-        ) <= 2);
+        assert.equal(historyUrl.searchParams.get("limitToLast"), "100");
+        assert.equal(historyUrl.searchParams.get("orderBy"), '"$key"');
+        assert.equal(historyUrl.searchParams.has("startAt"), false);
         const geminiCall = calls.find(({ url }) =>
             url.hostname === "generativelanguage.googleapis.com"
         );
@@ -154,10 +161,46 @@ test("Worker reports Firebase permission failures without calling Gemini", async
 
         assert.equal(response.status, 401);
         assert.equal(body.category, "FIREBASE_PERMISSION_ERROR");
+        assert.match(body.diagnostic, /waterLevel.*Permission denied/i);
         assert.equal(geminiCalled, false);
     } finally {
         console.error = originalError;
         console.info = originalInfo;
+    }
+});
+
+test("Worker returns sanitized provider diagnostics as JSON", async () => {
+    const originalInfo = console.info;
+    const originalError = console.error;
+    console.info = () => {};
+    console.error = () => {};
+    try {
+        const successfulFirebaseFetch = createSuccessfulFetch();
+        const response = await handleAssistantRequest(
+            createRequest([{ role: "user", content: "Hello" }]),
+            environment,
+            async (input, init) => {
+                const url = new URL(input);
+                if (url.hostname === "generativelanguage.googleapis.com") {
+                    return Response.json({
+                        error: {
+                            message: "API key not valid. Please pass a valid API key.",
+                            status: "INVALID_ARGUMENT"
+                        }
+                    }, { status: 401 });
+                }
+                return successfulFirebaseFetch(input, init);
+            }
+        );
+        const body = await response.json();
+
+        assert.equal(response.status, 502);
+        assert.equal(body.category, "INVALID_API_KEY");
+        assert.match(body.diagnostic, /HTTP 401.*API key not valid/i);
+        assert.doesNotMatch(JSON.stringify(body), /test-secret/);
+    } finally {
+        console.info = originalInfo;
+        console.error = originalError;
     }
 });
 
@@ -180,8 +223,9 @@ test("Worker categorizes empty Gemini text separately", async () => {
                     updated: Math.floor(Date.now() / 1000)
                 });
             }
-            if (url.pathname.endsWith("/settings.json")) {
-                return Response.json({});
+            if (url.pathname.endsWith("/settings/criticalLevel.json")
+                || url.pathname.endsWith("/settings/warningLevel.json")) {
+                return Response.json(null);
             }
             return Response.json(null);
         };
@@ -200,8 +244,26 @@ test("Worker categorizes empty Gemini text separately", async () => {
     }
 });
 
-test("Worker preflight allows the configured dashboard origin", async () => {
-    const request = new Request("https://waterwatch-ai.example.workers.dev/", {
+test("Worker preflight allows each configured dashboard origin", async () => {
+    for (const origin of allowedOrigins) {
+        const request = new Request("https://waterwatch-ai.example.workers.dev/", {
+            method: "OPTIONS",
+            headers: {
+                Origin: origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "authorization,content-type"
+            }
+        });
+        const response = await handleAssistantRequest(request, environment, fetch);
+
+        assert.equal(response.status, 204);
+        assert.equal(response.headers.get("Access-Control-Allow-Origin"), origin);
+        assert.match(response.headers.get("Access-Control-Allow-Headers"), /Authorization/i);
+    }
+});
+
+test("Worker fetch handles preflight before running the route handler", async () => {
+    const request = new Request("https://waterwatch-ai.example.workers.dev/not-a-route", {
         method: "OPTIONS",
         headers: {
             Origin: allowedOrigin,
@@ -209,11 +271,36 @@ test("Worker preflight allows the configured dashboard origin", async () => {
             "Access-Control-Request-Headers": "authorization,content-type"
         }
     });
-    const response = await handleAssistantRequest(request, environment, fetch);
+    const response = await worker.fetch(request, environment);
 
     assert.equal(response.status, 204);
     assert.equal(response.headers.get("Access-Control-Allow-Origin"), allowedOrigin);
-    assert.match(response.headers.get("Access-Control-Allow-Headers"), /Authorization/i);
+    assert.equal(response.headers.get("Vary"), "Origin");
+    assert.equal(response.headers.get("Access-Control-Allow-Methods"), "GET, POST, OPTIONS");
+    assert.equal(response.headers.get("Access-Control-Allow-Headers"), "Content-Type, Authorization");
+    assert.equal(response.headers.get("Access-Control-Max-Age"), "86400");
+});
+
+test("Worker reports a disallowed origin in JSON without granting CORS access", async () => {
+    const originalWarn = console.warn;
+    console.warn = () => {};
+    try {
+        const response = await handleAssistantRequest(
+            new Request("https://waterwatch-ai.example.workers.dev/", {
+                method: "POST",
+                headers: { Origin: "http://localhost:5000" }
+            }),
+            environment,
+            fetch
+        );
+        const body = await response.json();
+
+        assert.equal(response.status, 403);
+        assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+        assert.match(body.diagnostic, /localhost:5000.*ALLOWED_ORIGINS/);
+    } finally {
+        console.warn = originalWarn;
+    }
 });
 
 test("Worker returns a CORS-readable 404 for an unsupported route", async () => {
