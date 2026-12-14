@@ -8,11 +8,8 @@ import {
 } from "@firebase/rules-unit-testing";
 import {
     get,
-    limitToLast,
-    orderByKey,
     ref,
     set,
-    query
 } from "firebase/database";
 
 const emulatorAddress = process.env.FIREBASE_DATABASE_EMULATOR_HOST;
@@ -52,12 +49,6 @@ before(async () => {
                 name: "Rules Test Device",
                 createdAt: Date.now()
             },
-            "rules-test-legacy-resident": {
-                email: "resident@example.com",
-                role: "resident",
-                name: "Legacy Resident",
-                createdAt: Date.now()
-            }
         });
         await set(ref(database, "waterLevel"), {
             distance_cm: 55,
@@ -92,56 +83,20 @@ after(async () => {
     await testEnvironment?.cleanup();
 });
 
-test("anonymous guest can read only the approved monitoring data", {
+test("anonymous authentication cannot read or write monitoring data", {
     skip: !emulatorAddress
 }, async () => {
     const database = testEnvironment.authenticatedContext(
-        "rules-test-guest",
+        "rules-test-anonymous",
         { firebase: { sign_in_provider: "anonymous" } }
     ).database();
 
-    await assertSucceeds(get(ref(database, "waterLevel")));
-    await assertSucceeds(get(ref(database, "sensorData")));
-    await assertSucceeds(get(ref(database, "settings/warningLevel")));
-    await assertSucceeds(get(ref(database, "settings/criticalLevel")));
-    await assertFails(get(ref(database, "settings")));
-    await assertFails(get(ref(database, "settings/maxWaterLevel")));
-    await assertFails(get(ref(database, "alerts")));
-    await assertSucceeds(get(query(
-        ref(database, "history"),
-        orderByKey(),
-        limitToLast(100)
-    )));
-    await assertFails(get(ref(database, "history")));
-    await assertFails(get(query(
-        ref(database, "history"),
-        orderByKey(),
-        limitToLast(101)
-    )));
-    await assertFails(get(query(ref(database, "history"), limitToLast(100))));
-    await assertFails(get(ref(database, "users")));
-    await assertFails(get(ref(database, "users/rules-test-guest")));
-    await assertFails(get(ref(database, "users/rules-test-admin")));
-
-    await assertFails(set(ref(database, "waterLevel/distance_cm"), 12.5));
-    await assertFails(set(ref(database, "settings/warningLevel"), 0.5));
-    await assertFails(set(ref(database, "alerts/rules-test-alert/status"), "Normal"));
-    await assertFails(set(ref(database, `history/${Date.now()}/status`), "Critical"));
-    await assertFails(set(ref(database, "users/rules-test-guest/role"), "admin"));
-});
-
-test("legacy resident role does not grant guest or admin permissions", {
-    skip: !emulatorAddress
-}, async () => {
-    const database = testEnvironment.authenticatedContext(
-        "rules-test-legacy-resident",
-        { email: "resident@example.com" }
-    ).database();
-
-    await assertSucceeds(get(ref(database, "users/rules-test-legacy-resident/role")));
     await assertFails(get(ref(database, "waterLevel")));
-    await assertFails(get(ref(database, "settings/warningLevel")));
+    await assertFails(get(ref(database, "sensorData")));
+    await assertFails(get(ref(database, "settings/criticalLevel")));
     await assertFails(get(ref(database, "history")));
+    await assertFails(get(ref(database, "alerts")));
+    await assertFails(set(ref(database, "waterLevel/status"), "Normal"));
 });
 
 test("device can make the five separate firmware writes without history overwrites", {
@@ -151,11 +106,15 @@ test("device can make the five separate firmware writes without history overwrit
         "rules-test-device",
         { email: "device@example.com" }
     ).database();
-    const profile = await get(ref(database, "users/rules-test-device"));
-    assert.equal(profile.val()?.role, "device");
+    const role = await get(ref(database, "users/rules-test-device/role"));
+    assert.equal(role.val(), "device");
+    await assertFails(get(ref(database, "users/rules-test-device")));
     await assertFails(get(ref(database, "waterLevel")));
+    await assertFails(get(ref(database, "sensorData")));
     await assertFails(get(ref(database, "settings/warningLevel")));
+    await assertFails(get(ref(database, "settings")));
     await assertFails(get(ref(database, "history")));
+    await assertFails(get(ref(database, "alerts")));
 
     const timestamp = Math.floor(Date.now() / 1000) + 10;
     const writes = [
@@ -190,8 +149,11 @@ test("administrator can use dashboard paths but cannot list or modify users", {
     ).database();
 
     await assertSucceeds(get(ref(database, "users/rules-test-admin/role")));
+    await assertFails(get(ref(database, "users/rules-test-admin")));
     await assertFails(get(ref(database, "users")));
     await assertFails(get(ref(database, "users/rules-test-device")));
+    await assertSucceeds(get(ref(database, "waterLevel")));
+    await assertSucceeds(get(ref(database, "sensorData")));
     await assertSucceeds(get(ref(database, "settings")));
     await assertSucceeds(get(ref(database, "history")));
     await assertSucceeds(get(ref(database, "alerts")));
@@ -200,7 +162,7 @@ test("administrator can use dashboard paths but cannot list or modify users", {
     await assertSucceeds(set(ref(database, "settings/warningLevel"), 0.45));
     await assertSucceeds(set(ref(database, "alerts/rules-test-alert/status"), "Normal"));
     await assertSucceeds(set(ref(database, `history/${Date.now()}/distance_cm`), 45));
-    await assertFails(set(ref(database, "users/rules-test-device/role"), "resident"));
+    await assertFails(set(ref(database, "users/rules-test-device/role"), "device"));
 });
 
 test("unauthenticated users cannot read or write protected paths", {

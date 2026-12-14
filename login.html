@@ -148,17 +148,17 @@
 
                 <form id="loginForm">
                     <div class="field-group">
-                        <label for="adminEmail" data-copy="emailLabel">Email Address</label>
+                        <label for="emailInput" data-copy="emailLabel">Email Address</label>
                         <div class="input-wrap">
                             <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
-                            <input type="email" id="adminEmail" name="email" placeholder="Enter your email address" autocomplete="username" inputmode="email" required>
+                            <input type="email" id="emailInput" name="email" placeholder="Enter your email address" autocomplete="username" inputmode="email" required>
                         </div>
                     </div>
                     <div class="field-group" id="passwordField">
-                        <label for="adminPassword" data-copy="passwordLabel">Password</label>
+                        <label for="passwordInput" data-copy="passwordLabel">Password</label>
                         <div class="input-wrap password-field">
                             <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>
-                            <input type="password" id="adminPassword" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                            <input type="password" id="passwordInput" name="password" placeholder="Enter your password" autocomplete="current-password" required>
                             <button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password" aria-pressed="false" data-copy-aria="showPassword">
                                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                     <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/>
@@ -167,19 +167,13 @@
                             </button>
                         </div>
                     </div>
-                    <button type="submit" class="login-button" id="adminSubmitButton" disabled>
+                    <button type="submit" class="login-button" id="signInButton" disabled>
                         <span class="button-spinner" aria-hidden="true"></span>
-                        <span class="button-label" data-copy="adminButton">Sign In</span>
+                        <span class="button-label" data-copy="signInButton">Sign In</span>
                         <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
                     </button>
-                    <button class="login-button guest-login-button" id="guestButton" type="button" disabled hidden>
-                        <span class="button-spinner" aria-hidden="true"></span>
-                        <span class="button-label" data-copy="guestButton">Guest View</span>
-                        <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-                    </button>
-                    <p class="login-message" id="adminMessage" role="status" aria-live="polite" hidden></p>
+                    <p class="login-message" id="loginMessage" role="status" aria-live="polite" hidden></p>
                     <p class="lockout-message" id="lockoutMessage" role="status" aria-live="polite" hidden></p>
-                    <p class="login-message" id="guestMessage" role="status" aria-live="polite" hidden></p>
                 </form>
 
                 <div class="security-note">
@@ -212,27 +206,22 @@
                     kicker: "SECURE SYSTEM ACCESS",
                     welcome: "Welcome to WaterWatch",
                     subtitle: "Water-Level Monitoring and Warning System",
-                    guestButton: "Guest View",
-                    guestNote: "No account or email needed. View the water level and flood safety information.",
-                    adminToggle: "Administrator sign in · Admin account",
                     emailLabel: "Email Address",
                     passwordLabel: "Password",
-                    adminButton: "Sign In",
+                    signInButton: "Sign In",
                     showPassword: "Show password",
                     hidePassword: "Hide password",
                     security: "Secure Authentication",
                     loading: "Connecting...",
-                    continueGuest: "Guest View",
                     signingIn: "Signing in...",
-                    notAdmin: "This account is not an administrator.",
-                    roleNotConfigured: "Admin role is missing or invalid. In Realtime Database, set users/<Firebase Auth UID>/role to \"admin\".",
+                    roleNotAuthorized: "This account is not authorized to access the WaterWatch administrator dashboard.",
+                    roleNotConfigured: "Your account role is missing or invalid. In Realtime Database, set users/<Firebase Auth UID>/role to \"admin\".",
                     wrongCredentials: "Incorrect email or password.",
                     invalidEmail: "Enter a valid email address.",
                     tooMany: "Too many attempts. Try again later.",
                     network: "Network error. Check your connection and try again.",
-                    anonymousDisabled: "Guest sign-in is unavailable. Enable Anonymous Authentication in Firebase.",
                     generic: "We couldn't sign you in. Please try again.",
-                    guestGeneric: "Guest sign-in couldn't start. Please try again.",
+                    signInDisabled: "Email and password sign-in is unavailable. Contact the administrator.",
                     lockout: "Too many failed attempts. Try again in {seconds}s.",
                     attemptsLeft: "{count} attempts remaining before a 60-second lockout.",
                     service: "The sign-in service couldn't be loaded. Check your connection.",
@@ -240,15 +229,12 @@
                     unauthorizedDomain: "This host ({host}) is not authorized in Firebase Authentication. Add its hostname under Authentication settings."
                 },
             };
-            const guestSessionKey = "waterwatch.guestSession";
             const lockoutKey = "waterwatch.adminLoginLockout";
-            const guestButton = document.getElementById("guestButton");
-            const adminForm = document.getElementById("loginForm");
-            const adminEmail = document.getElementById("adminEmail");
-            const adminPassword = document.getElementById("adminPassword");
-            const adminSubmitButton = document.getElementById("adminSubmitButton");
-            const guestMessage = document.getElementById("guestMessage");
-            const adminMessage = document.getElementById("adminMessage");
+            const signInForm = document.getElementById("loginForm");
+            const emailInput = document.getElementById("emailInput");
+            const passwordInput = document.getElementById("passwordInput");
+            const signInButton = document.getElementById("signInButton");
+            const loginMessage = document.getElementById("loginMessage");
             const lockoutMessage = document.getElementById("lockoutMessage");
             const passwordToggle = document.getElementById("passwordToggle");
             let auth;
@@ -256,19 +242,14 @@
             let authApi;
             let databaseApi;
             let authReady = false;
-            let guestBusy = false;
-            let adminBusy = false;
-            let adminSignInInProgress = false;
-            let guestRecoveryInProgress = false;
+            let signInBusy = false;
+            let signInInProgress = false;
             let lockoutTimer = null;
             let failedAttempts = 0;
             let lockedUntil = 0;
 
             function translate(key, values = {}) {
-                return Object.entries(values).reduce(
-                    (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
-                    messages.en[key] || key
-                );
+                return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),messages.en[key] || key);
             }
 
             function setMessage(element, key, values = {}) {
@@ -278,9 +259,7 @@
 
             function valuesForMessage(key) {
                 if (key === "unauthorizedDomain") {
-                    return {
-                        host: window.location.host || window.location.hostname || window.location.origin
-                    };
+                    return {host: window.location.host || window.location.hostname || window.location.origin};
                 }
                 return {};
             }
@@ -290,11 +269,9 @@
                 setMessage(element, key, valuesForMessage(key));
             }
 
-            function adminRoleFailureKey(roleSnapshot) {
+            function roleFailureKey(roleSnapshot) {
                 const role = roleSnapshot.val();
-                return role === "resident" || role === "device"
-                    ? "notAdmin"
-                    : "roleNotConfigured";
+                return role == null ? "roleNotConfigured" : "roleNotAuthorized";
             }
 
             function setButtonLoading(button, loading, labelKey) {
@@ -332,8 +309,7 @@
 
             function updateControls() {
                 const locked = lockedUntil > Date.now();
-                guestButton.disabled = !authReady || guestBusy || adminBusy;
-                adminSubmitButton.disabled = !authReady || adminBusy || guestBusy || locked;
+                signInButton.disabled = !authReady || signInBusy || locked;
                 if (locked) {
                     lockoutMessage.hidden = false;
                     lockoutMessage.textContent = translate("lockout", {
@@ -372,7 +348,7 @@
                 if (failedAttempts >= 5) {
                     startLockout();
                 } else {
-                    showMessage(adminMessage, "wrongCredentials");
+                    showMessage(loginMessage, "wrongCredentials");
                     lockoutMessage.hidden = false;
                     lockoutMessage.textContent = translate("attemptsLeft", {
                         count: 5 - failedAttempts
@@ -380,75 +356,18 @@
                 }
             }
 
-            function isInvalidStoredSession(error) {
-                return ["auth/user-not-found", "auth/user-token-expired", "auth/invalid-user-token"]
-                    .includes(error?.code);
-            }
-
-            async function recoverDeletedGuestSession() {
-                if (guestRecoveryInProgress) return;
-                guestRecoveryInProgress = true;
-                guestBusy = true;
-                updateControls();
-                try {
-                    await authApi.signOut(auth);
-                    const credential = await authApi.signInAnonymously(auth);
-                    localStorage.setItem(guestSessionKey, "true");
-                    window.location.replace("./guest-dashboard.html#overview");
-                    return credential;
-                } catch (error) {
-                    console.error("Guest session recovery error:", error);
-                    try {
-                        localStorage.removeItem(guestSessionKey);
-                    } catch (storageError) {
-                        console.error("Could not clear the guest session marker:", storageError);
-                    }
-                    guestBusy = false;
-                    authReady = true;
-                    showMessage(guestMessage, error.code === "auth/operation-not-allowed"
-                        ? "anonymousDisabled"
-                        : error.code === "auth/unauthorized-domain"
-                            ? "unauthorizedDomain"
-                            : "guestGeneric");
-                    updateControls();
-                } finally {
-                    guestRecoveryInProgress = false;
-                }
-            }
-
             async function routeExistingSession(user) {
-                if (user.isAnonymous) {
-                    try {
-                        await user.getIdToken(true);
-                        localStorage.setItem(guestSessionKey, "true");
-                        window.location.replace("./guest-dashboard.html#overview");
-                    } catch (error) {
-                        if (isInvalidStoredSession(error)) {
-                            await recoverDeletedGuestSession();
-                            return;
-                        }
-                        console.error("Could not validate guest session:", error);
-                        authReady = true;
-                        showMessage(guestMessage, error.code === "auth/network-request-failed"
-                            ? "network"
-                            : "guestGeneric");
-                        updateControls();
-                    }
-                    return;
-                }
-
                 try {
                     const roleSnapshot = await databaseApi.get(
                         databaseApi.ref(database, `users/${user.uid}/role`)
                     );
                     if (roleSnapshot.val() === "admin") {
-                        localStorage.removeItem(guestSessionKey);
                         window.location.replace("./index.html#overview");
                         return;
                     }
                     await authApi.signOut(auth);
                     authReady = true;
-                    showMessage(adminMessage, adminRoleFailureKey(roleSnapshot));
+                    showMessage(loginMessage, roleFailureKey(roleSnapshot));
                 } catch (error) {
                     console.error("Could not verify existing account role:", error);
                     try {
@@ -457,7 +376,7 @@
                         console.error("Could not clear unverified session:", signOutError);
                     }
                     authReady = true;
-                    showMessage(adminMessage, error.code === "auth/unauthorized-domain"
+                    showMessage(loginMessage, error.code === "auth/unauthorized-domain"
                         ? "unauthorizedDomain"
                         : "generic");
                 }
@@ -469,7 +388,7 @@
                     .includes(error.code)) return "wrongCredentials";
                 if (error.code === "auth/too-many-requests") return "tooMany";
                 if (error.code === "auth/network-request-failed") return "network";
-                if (error.code === "auth/operation-not-allowed") return "anonymousDisabled";
+                if (error.code === "auth/operation-not-allowed") return "signInDisabled";
                 if (error.code === "auth/unauthorized-domain") return "unauthorizedDomain";
                 if (error.code === "auth/invalid-email") return "invalidEmail";
                 if (error.code === "auth/user-disabled") return "userDisabled";
@@ -477,70 +396,58 @@
             }
 
             passwordToggle.addEventListener("click", () => {
-                const show = adminPassword.type === "password";
-                adminPassword.type = show ? "text" : "password";
+                const show = passwordInput.type === "password";
+                passwordInput.type = show ? "text" : "password";
                 passwordToggle.setAttribute("aria-pressed", String(show));
                 passwordToggle.setAttribute("aria-label", translate(show ? "hidePassword" : "showPassword"));
             });
 
-            guestButton.addEventListener("click", async () => {
-                if (!authReady || guestBusy || adminBusy || auth.currentUser) {
-                    if (auth.currentUser) await routeExistingSession(auth.currentUser);
+            signInForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+
+                // Never attempt Firebase authentication with empty credentials.
+                const email = emailInput.value.trim();
+                const password = passwordInput.value;
+                if (!email || !password) {
+                    if (!email) {
+                        emailInput.reportValidity();
+                    } else {
+                        passwordInput.reportValidity();
+                    }
                     return;
                 }
-                guestBusy = true;
-                showMessage(guestMessage, "");
-                setButtonLoading(guestButton, true, "guestButton");
-                updateControls();
-                try {
-                    const credential = await authApi.signInAnonymously(auth);
-                    localStorage.setItem(guestSessionKey, "true");
-                    window.location.replace("./guest-dashboard.html#overview");
-                    return credential;
-                } catch (error) {
-                    console.error("Guest sign-in error:", error);
-                    showMessage(guestMessage, mapAuthError(error));
-                } finally {
-                    guestBusy = false;
-                    setButtonLoading(guestButton, false, "guestButton");
-                    updateControls();
-                }
-            });
 
-            adminForm.addEventListener("submit", async (event) => {
-                event.preventDefault();
-                if (!authReady || adminBusy || lockedUntil > Date.now()) return;
-                adminBusy = true;
-                adminSignInInProgress = true;
-                showMessage(adminMessage, "");
-                setButtonLoading(adminSubmitButton, true, "adminButton");
+                if (!authReady || signInBusy || lockedUntil > Date.now()) return;
+                signInBusy = true;
+                signInInProgress = true;
+                showMessage(loginMessage, "");
+                setButtonLoading(signInButton, true, "signInButton");
                 updateControls();
                 try {
                     const credential = await authApi.signInWithEmailAndPassword(
                         auth,
-                        adminEmail.value.trim(),
-                        adminPassword.value
+                        email,
+                        password
                     );
                     const roleSnapshot = await databaseApi.get(
                         databaseApi.ref(database, `users/${credential.user.uid}/role`)
                     );
                     if (roleSnapshot.val() !== "admin") {
                         await authApi.signOut(auth);
-                        showMessage(adminMessage, adminRoleFailureKey(roleSnapshot));
+                        showMessage(loginMessage, roleFailureKey(roleSnapshot));
                         return;
                     }
                     failedAttempts = 0;
                     lockedUntil = 0;
                     saveLockout();
-                    localStorage.removeItem(guestSessionKey);
                     window.location.replace("./index.html#overview");
                 } catch (error) {
-                    console.error("Admin sign-in error:", error);
+                    console.error("Sign-in error:", error);
                     if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found"]
                         .includes(error.code)) {
                         recordFailedAttempt();
                     } else {
-                        showMessage(adminMessage, mapAuthError(error));
+                        showMessage(loginMessage, mapAuthError(error));
                     }
                     if (auth.currentUser) {
                         try {
@@ -550,9 +457,9 @@
                         }
                     }
                 } finally {
-                    adminBusy = false;
-                    adminSignInInProgress = false;
-                    setButtonLoading(adminSubmitButton, false, "adminButton");
+                    signInBusy = false;
+                    signInInProgress = false;
+                    setButtonLoading(signInButton, false, "signInButton");
                     updateControls();
                 }
             });
@@ -572,22 +479,27 @@
                 }
                 updateControls();
                 const unsubscribeAuth = authApi.onAuthStateChanged(auth, async (user) => {
-                    if (adminSignInInProgress) return;
-                    if (!user) {
-                        authReady = true;
-                        updateControls();
-                        return;
+                    // Ignore auth-state changes caused by the current sign-in attempt.
+                    if (signInInProgress) return;
+
+                    // A previous Firebase session must not trigger automatic Admin
+                    // verification or redirect from the login page. Clear it and
+                    // wait for the user to submit fresh credentials.
+                    if (user) {
+                        try {
+                            await authApi.signOut(auth);
+                        } catch (signOutError) {
+                            console.error("Could not clear previous login session:", signOutError);
+                            showMessage(loginMessage, "generic");
+                        }
                     }
-                    if (user.isAnonymous) {
-                        authReady = true;
-                        updateControls();
-                        return;
-                    }
-                    await routeExistingSession(user);
-                }, async (error) => {
+
+                    authReady = true;
+                    updateControls();
+                }, (error) => {
                     console.error("Authentication state error:", error);
                     authReady = true;
-                    showMessage(guestMessage, error.code === "auth/network-request-failed"
+                    showMessage(loginMessage, error.code === "auth/network-request-failed"
                         ? "network"
                         : "generic");
                     updateControls();
@@ -596,7 +508,7 @@
             }).catch((error) => {
                 console.error("Firebase loading error:", error);
                 authReady = true;
-                showMessage(guestMessage, "service");
+                showMessage(loginMessage, "service");
                 updateControls();
             });
         }

@@ -1,6 +1,10 @@
 # WaterWatch AI Worker
 
-The dashboard uses this Cloudflare Worker as its Gemini backend. The Worker keeps `GEMINI_API_KEY` server-side and reads Firebase Realtime Database as the signed-in Firebase user. It reads `waterLevel`, the individual `settings/criticalLevel` and `settings/warningLevel` children, and at most the latest 100 timestamp-keyed `history` records ordered by key. The Firebase ID token is sent only over HTTPS and is never logged.
+The dashboard uses this Cloudflare Worker as its Gemini backend. The Worker keeps `GEMINI_API_KEY` server-side and reads Firebase Realtime Database as the signed-in Firebase user. It reads both current sensor records (`waterLevel` and `sensorData`), selects the one with the newest valid timestamp, reads the individual `settings/criticalLevel` and `settings/warningLevel` children, and reads at most the latest 100 timestamp-keyed `history` records ordered by key. Historical records inform trends but never determine current sensor freshness or connection status. The Firebase ID token is sent only over HTTPS and is never logged.
+
+When available, the AI request also carries a compact snapshot from the dashboard's existing Open-Meteo Forecast API request for Samang Norte, Bolinao. The Worker schema-checks the location, timezone, forecast values, and one-hour freshness window; it does not make a second weather request. Forecasts are advisory context only. Firebase remains the authoritative source for measured water levels, sensor freshness, thresholds, and trends, and a weather forecast alone must never be described as proof that flooding is occurring.
+
+Deploy both the updated dashboard files and Worker for the live assistant to receive these changes. The dashboard's configured Worker URL does not deploy local Worker code automatically. After deploying the Worker, `GET /health` should include `"weatherContextEnabled":true` and `"currentSensorRecordSelectionEnabled":true`.
 
 The Worker uses the stable Gemini model `gemini-3.5-flash-lite`. Cloudflare Workers has a Free plan; Gemini API usage and account limits are separate.
 
@@ -47,7 +51,7 @@ firebase deploy --only hosting
 
 Verify the deployed frontend configuration is available at `https://<your-site-origin>/assistant-config.js`, then sign in to WaterWatch and send “Hello” and “What is the current water level?”. A successful `/health` response is not proof of a successful Gemini request; the dashboard must receive a JSON `{ "reply": "..." }` response from the Worker.
 
-The Worker’s allowed browser origins and Realtime Database URL are public configuration in `wrangler.jsonc`. Keep `ALLOWED_ORIGINS` restricted to trusted WaterWatch origins. The ID token is checked by Realtime Database rules on each read; the authenticated guest or administrator must have read access to the four monitoring paths.
+The Worker’s allowed browser origins and Realtime Database URL are public configuration in `wrangler.jsonc`. Keep `ALLOWED_ORIGINS` restricted to trusted WaterWatch origins. Before reading monitoring data or calling Gemini, the Worker uses the caller’s Firebase ID token to read `users/{uid}/role` and requires the role to be `admin`. Realtime Database rules independently restrict monitoring reads to administrators and preserve the device-only sensor upload paths.
 
 For local development, set `GEMINI_API_KEY` in a root `.dev.vars` file and run `npx wrangler dev`. `.dev.vars*` is git-ignored; do not commit it. The Worker sends the key to Gemini in the `x-goog-api-key` request header and never returns or logs it.
 
@@ -69,4 +73,4 @@ Run the local Worker tests with:
 node --test cloudflare/worker.test.js
 ```
 
-After deployment and endpoint configuration, sign in to WaterWatch and try “Hello” and “What is the current water level?”. A successful live test requires the Gemini secret, Firebase authenticated read rules, and the deployed Worker URL to be configured.
+After deployment and endpoint configuration, sign in to WaterWatch and try “Uulan ba ngayon sa Samang Norte?”, “Will it rain tomorrow?”, “What is the current water level?”, “Can heavy rain affect our monitored water level?”, and “Is there an increased flood concern based on the current readings?”. English and Filipino/Tagalog answers should follow the language of each question. A successful live test requires the Gemini secret, Firebase authenticated read rules, and the deployed Worker URL to be configured.

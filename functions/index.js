@@ -5,12 +5,7 @@ import { defineSecret } from "firebase-functions/params";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { buildSensorAnalysis } from "./analysis.js";
-import {
-    getFirebaseFailureCategory,
-    getGeminiFailure,
-    parseGeminiResponse,
-    sanitizeDiagnosticMessage
-} from "./assistant-utils.js";
+import {getFirebaseFailureCategory,getGeminiFailure,parseGeminiResponse,sanitizeDiagnosticMessage} from "./assistant-utils.js";
 
 initializeApp();
 setGlobalOptions({ region: "europe-west1", maxInstances: 10 });

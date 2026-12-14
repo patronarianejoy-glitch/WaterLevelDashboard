@@ -9,6 +9,13 @@
   "hosting": {
     "site": "waterlevelmonitoringsyst-30a3c",
     "public": ".",
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "/login.html",
+        "type": 302
+      }
+    ],
     "ignore": [
       "firebase.json",
       "database.rules.json",

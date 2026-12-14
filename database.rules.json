@@ -3,7 +3,7 @@
     ".read": false,
     ".write": false,
     "waterLevel": {
-      ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || (auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && newData.exists() && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'device')",
       "distance_cm": {
         ".validate": "newData.isNumber() && newData.val() >= 0"
@@ -19,7 +19,7 @@
       }
     },
     "sensorData": {
-      ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || (auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && newData.exists() && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'device')",
       "distance_cm": {
         ".validate": "newData.isNumber() && newData.val() >= 0"
@@ -35,7 +35,7 @@
       }
     },
     "history": {
-      ".read": "auth != null && ((auth.token.firebase.sign_in_provider === 'anonymous' && query.orderByKey === true && query.limitToLast != null && query.limitToLast <= 100) || (auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       ".indexOn": ["status"],
       "$timestamp": {
@@ -62,11 +62,11 @@
       ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       ".validate": "newData.hasChildren(['criticalLevel', 'warningLevel'])",
       "criticalLevel": {
-        ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || (auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
         ".validate": "newData.isNumber() && newData.val() > 0"
       },
       "warningLevel": {
-        ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'anonymous' || (auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() === 'admin'",
         ".validate": "newData.isNumber() && newData.val() > 0"
       },
       "$other": {
@@ -77,14 +77,15 @@
       ".read": false,
       ".write": false,
       "$uid": {
-        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+        ".read": false,
         ".write": false,
         ".validate": "newData.hasChildren(['email', 'role', 'name', 'createdAt'])",
         "email": {
           ".validate": "newData.isString() && newData.val().length > 2 && newData.val().length <= 254"
         },
         "role": {
-          ".validate": "newData.isString() && (newData.val() === 'admin' || newData.val() === 'resident' || newData.val() === 'device')"
+          ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+          ".validate": "newData.isString() && (newData.val() === 'admin' || newData.val() === 'device')"
         },
         "name": {
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"

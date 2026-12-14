@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0F172A">
+    <meta name="theme-color" content="#071426">
     <title>WaterWatch Dashboard</title>
     <script>
         (() => {
@@ -11,7 +11,7 @@
                 const theme = localStorage.getItem("waterwatch.theme") === "light" ? "light" : "dark";
                 document.documentElement.dataset.theme = theme;
                 document.querySelector('meta[name="theme-color"]').content =
-                    theme === "light" ? "#F8FAFC" : "#0F172A";
+                    theme === "light" ? "#F1F6FB" : "#071426";
             } catch (error) {
                 document.documentElement.dataset.theme = "dark";
             }
@@ -20,6 +20,9 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="dashboard-page">
+    <div class="dashboard-auth-gate" id="dashboardAuthGate" role="status" aria-live="polite">
+        Verifying administrator access…
+    </div>
     <div class="dashboard-shell" id="dashboardShell">
         <button class="nav-backdrop" id="navBackdrop" type="button" aria-label="Close navigation"></button>
 
@@ -33,23 +36,23 @@
 
             <p class="sidebar-label">WORKSPACE</p>
             <nav class="sidebar-nav" aria-label="Dashboard sections">
-                <a class="sidebar-link is-active" href="#overview" data-dashboard-view="overview" data-resident-view aria-current="page">
+                <a class="sidebar-link is-active" href="#overview" data-dashboard-view="overview" aria-current="page">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>
                     <span>Overview</span>
                 </a>
-                <a class="sidebar-link" href="#assistant" data-dashboard-view="assistant" data-resident-view>
+                <a class="sidebar-link" href="#assistant" data-dashboard-view="assistant">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.9L4 20l3.8-.8A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9 10h.01M15 10h.01M9 14c1.7 1.4 4.3 1.4 6 0"/></svg>
                     <span>AI Assistant</span>
+                </a>
+                <a class="sidebar-link" href="#weather" data-dashboard-view="weather">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 18.5h9a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.7 1.2 3.5 3.5 0 0 0 1.3 6.8Z"/><path d="m9 21 1-1.5m4 1.5 1-1.5"/></svg>
+                    <span>Weather Forecast</span>
                 </a>
                 <a class="sidebar-link" href="#monitoring" data-dashboard-view="monitoring" data-admin-only hidden>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2S5.5 10.1 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.1 12 3.2 12 3.2Z"/><path d="M9.1 15.1a3 3 0 0 0 3 3"/></svg>
                     <span>Live Monitoring</span>
                 </a>
-                <a class="sidebar-link" href="#monitoring" data-dashboard-view="monitoring" data-resident-view data-guest-only hidden>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.3 8-8 10-4.7-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
-                    <span>Live Monitoring</span>
-                </a>
-                <a class="sidebar-link" href="#history" data-dashboard-view="history" data-resident-view>
+                <a class="sidebar-link" href="#history" data-dashboard-view="history">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/></svg>
                     <span>Historical Water Level</span>
                 </a>
@@ -61,10 +64,6 @@
                 <a class="sidebar-link" href="#settings" data-dashboard-view="settings" data-admin-only hidden>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg>
                     <span>Settings</span>
-                </a>
-                <a class="sidebar-link" href="#guide" data-dashboard-view="guide" data-resident-view data-guest-only hidden>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.2-8-10V5l8-3 8 3v6c0 5.8-8 10-8 10Z"/><path d="M12 8v5m0 3h.01"/></svg>
-                    <span>Flood Safety Guide</span>
                 </a>
             </nav>
 
@@ -97,11 +96,7 @@
                         <span class="connection-dot" id="connectionDot" aria-hidden="true"></span>
                         <span id="databaseConnection">Checking sign-in...</span>
                     </div>
-                    <time class="header-clock" id="dashboardClock"></time>
-                    <div class="dashboard-language-toggle" role="group" aria-label="Dashboard language" data-guest-only hidden>
-                        <button type="button" data-dashboard-language="en" aria-pressed="true">EN</button>
-                        <button type="button" data-dashboard-language="fil" aria-pressed="false">FIL</button>
-                    </div>
+                    <time class="header-clock" id="dashboardClock" aria-label="Last sensor update">Waiting for sensor data</time>
                     <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to light mode">
                         <svg class="theme-toggle-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg>
                         <svg class="theme-toggle-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
@@ -110,7 +105,7 @@
                     <div class="account-chip">
                         <span class="account-avatar" id="userInitials" aria-hidden="true">WW</span>
                         <span class="account-email" id="userEmail">Loading account...</span>
-                        <span class="resident-view-badge" id="residentViewBadge" hidden>Guest View</span>
+                        <span class="role-badge" id="roleBadge" hidden>Admin</span>
                     </div>
                 </div>
             </header>
@@ -147,6 +142,23 @@
                     </article>
                 </section>
 
+                <article class="panel overview-weather-summary" id="overviewWeatherSummary" aria-label="Weather forecast summary">
+                    <div class="overview-weather-icon" id="overviewWeatherIcon" aria-hidden="true"></div>
+                    <div class="overview-weather-current">
+                        <p class="section-kicker">LOCAL FORECAST</p>
+                        <strong id="overviewWeatherLocation">Samang Norte, Bolinao, Pangasinan, Philippines</strong>
+                        <span id="overviewWeatherCondition">Weather forecast is loading…</span>
+                    </div>
+                    <div class="overview-weather-temperature"><strong id="overviewWeatherTemperature">--°C</strong><span>Rain <b id="overviewWeatherRain">--%</b></span></div>
+                    <div class="overview-weather-days" id="overviewWeatherDays" aria-label="Upcoming daily forecast">
+                        <span>Upcoming forecast will appear when data is available.</span>
+                    </div>
+                    <div class="overview-weather-meta">
+                        <span id="overviewWeatherUpdated">Last updated: waiting for data</span>
+                        <a class="overview-card-link" href="#weather" data-dashboard-view="weather">View forecast</a>
+                    </div>
+                </article>
+
                 <section class="overview-support-grid" aria-label="Overview details">
                     <article class="panel overview-trend-panel">
                         <div class="panel-heading">
@@ -181,6 +193,72 @@
                         </dl>
                     </article>
                 </section>
+                </section>
+
+                <section class="weather-view dashboard-view" id="weather" aria-labelledby="weatherTitle" hidden>
+                    <div class="weather-heading">
+                        <div><p class="section-kicker">LOCAL WEATHER</p><h2 id="weatherTitle">Samang Norte, Bolinao, Pangasinan</h2><p id="weatherSubtitle">Fixed location · Philippines · Seven-day forecast</p></div>
+                        <button class="weather-refresh-button" id="weatherRefreshButton" type="button" aria-label="Refresh weather forecast">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M19.1 12a7.1 7.1 0 0 0-12.3-4.8L4 10m0 7v-5h5"/><path d="M4.9 12a7.1 7.1 0 0 0 12.3 4.8L20 14"/></svg>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                    <p class="weather-status" id="weatherStatus" role="status" aria-live="polite">Weather forecast is loading…</p>
+
+                    <article class="panel weather-current-panel" aria-label="Current weather conditions">
+                        <div class="weather-current-main">
+                            <div class="weather-condition-icon" id="weatherCurrentIcon" aria-hidden="true"></div>
+                            <div>
+                                <p class="weather-current-label">CURRENT WEATHER</p>
+                                <p class="weather-temperature"><span id="weatherTemperature">--</span><span class="weather-unit">°C</span></p>
+                                <p class="weather-condition" id="weatherCondition">Waiting for weather data</p>
+                                <p class="weather-apparent">Feels like <strong id="weatherApparent">--°C</strong></p>
+                            </div>
+                        </div>
+                        <div class="weather-current-location">
+                            <span class="weather-location-mark" aria-hidden="true">⌖</span>
+                            <span><strong id="weatherLocationName">Samang Norte</strong><small id="weatherLocationDetail">Bolinao, Pangasinan, Philippines</small></span>
+                        </div>
+                    </article>
+
+                    <section class="weather-metrics-grid" aria-label="Current weather details">
+                        <article class="panel weather-metric-card">
+                            <span class="weather-metric-icon weather-rain-icon" aria-hidden="true">☂</span>
+                            <span class="weather-metric-label">Rain probability</span>
+                            <strong id="weatherRainProbability">--%</strong>
+                            <small>Nearest forecast hour</small>
+                        </article>
+                        <article class="panel weather-metric-card">
+                            <span class="weather-metric-icon weather-drop-icon" aria-hidden="true">↓</span>
+                            <span class="weather-metric-label">Rainfall</span>
+                            <strong><span id="weatherRainfall">--</span><small> mm</small></strong>
+                            <small>Current reported precipitation</small>
+                        </article>
+                        <article class="panel weather-metric-card">
+                            <span class="weather-metric-icon weather-humidity-icon" aria-hidden="true">◌</span>
+                            <span class="weather-metric-label">Humidity</span>
+                            <strong><span id="weatherHumidity">--</span><small>%</small></strong>
+                            <small>Relative humidity</small>
+                        </article>
+                        <article class="panel weather-metric-card">
+                            <span class="weather-metric-icon weather-wind-icon" aria-hidden="true">≋</span>
+                            <span class="weather-metric-label">Wind speed</span>
+                            <strong><span id="weatherWindSpeed">--</span><small> km/h</small></strong>
+                            <small>At 10 m above ground</small>
+                        </article>
+                    </section>
+
+                    <section class="panel weather-forecast-panel" aria-labelledby="weatherHourlyTitle">
+                        <div class="weather-section-heading"><div><p class="section-kicker">UPCOMING HOURS</p><h3 id="weatherHourlyTitle">Hourly forecast</h3></div><span>Next 24 hours · <b id="weatherHourlyTimezone">Asia/Manila</b></span></div>
+                        <div class="weather-hourly-list" id="weatherHourlyForecast" aria-live="polite"><p class="weather-empty-state">Hourly forecast will appear when data is available.</p></div>
+                    </section>
+
+                    <section class="panel weather-forecast-panel" aria-labelledby="weatherDailyTitle">
+                        <div class="weather-section-heading"><div><p class="section-kicker">THE WEEK AHEAD</p><h3 id="weatherDailyTitle">Seven-day forecast</h3></div><span>Daily high and low · <b id="weatherDailyTimezone">Asia/Manila</b></span></div>
+                        <div class="weather-daily-list" id="weatherDailyForecast" aria-live="polite"><p class="weather-empty-state">Daily forecast will appear when data is available.</p></div>
+                    </section>
+
+                    <p class="weather-updated">Last updated <time id="weatherLastUpdated">Waiting for data</time><span>Weather data by Open-Meteo</span></p>
                 </section>
 
                 <section class="monitoring-grid dashboard-view" id="monitoring" aria-label="Water level monitoring" hidden>
@@ -227,26 +305,6 @@
                     </article>
                 </section>
 
-                <section class="panel resident-guide dashboard-view" id="guide" aria-labelledby="floodGuideTitle" data-guest-only hidden>
-                    <div class="panel-heading"><div><p class="section-kicker">COMMUNITY PREPAREDNESS</p><h2 id="floodGuideTitle">Flood Safety Guide</h2></div></div>
-                    <div class="guest-language-copy" data-language-copy="en">
-                        <p class="resident-guide-intro">WaterWatch readings are advisory. Follow instructions from your local disaster-risk office and emergency services.</p>
-                        <div class="resident-guide-grid">
-                            <article><h3>Before flooding</h3><ul><li>Know your local evacuation routes and nearby safe, higher ground.</li><li>Prepare drinking water, essential medicines, a flashlight, and charged phones.</li><li>Move important documents and electrical items above likely flood levels.</li></ul></article>
-                            <article><h3>When water rises</h3><ul><li>Follow official evacuation instructions promptly; do not wait for a dashboard alert.</li><li>Keep away from rivers, drainage channels, bridges, and moving floodwater.</li><li>Never walk, swim, or drive through floodwater.</li></ul></article>
-                            <article><h3>After flooding</h3><ul><li>Return only when authorities say it is safe.</li><li>Avoid fallen wires, damaged structures, and contaminated water.</li><li>Seek help from local emergency services if someone is in immediate danger.</li></ul></article>
-                        </div>
-                    </div>
-                    <div class="guest-language-copy" data-language-copy="fil" hidden>
-                        <p class="resident-guide-intro">Gabay lamang ang mga sukat ng WaterWatch. Sundin ang mga tagubilin ng lokal na tanggapan para sa sakuna at mga awtoridad.</p>
-                        <div class="resident-guide-grid">
-                            <article><h3>Bago bumaha</h3><ul><li>Alamin ang mga ruta ng paglikas at ligtas na mataas na lugar na malapit sa inyo.</li><li>Maghanda ng inuming tubig, mahahalagang gamot, flashlight, at mga naka-charge na telepono.</li><li>Ilagay sa mataas na lugar ang mahahalagang dokumento at kagamitang de-kuryente.</li></ul></article>
-                            <article><h3>Kapag tumataas ang tubig</h3><ul><li>Agad sundin ang opisyal na utos ng paglikas; huwag hintayin ang alerto sa dashboard.</li><li>Layuan ang ilog, kanal, tulay, at rumaragasang tubig-baha.</li><li>Huwag maglakad, lumangoy, o magmaneho sa baha.</li></ul></article>
-                            <article><h3>Pagkatapos ng baha</h3><ul><li>Bumalik lamang kapag sinabi ng mga awtoridad na ligtas na.</li><li>Iwasan ang natumbang kawad, sirang gusali, at maruming tubig.</li><li>Humingi ng tulong sa lokal na awtoridad kung may taong nasa agarang panganib.</li></ul></article>
-                        </div>
-                    </div>
-                </section>
-
                 <section class="assistant-section dashboard-view" id="assistant" aria-labelledby="assistantTitle" hidden>
                     <div class="assistant-heading">
                         <div>
@@ -269,9 +327,9 @@
                                 </div>
                             </div>
                             <div class="assistant-overview-summary" id="assistantAnalysisSummary" role="status" aria-live="polite">
-                                <p>Generate an AI analysis for a plain-language summary of the latest available Firebase readings and history.</p>
+                                <p>Generate an AI analysis of the latest Firebase readings, history, and available local weather forecast.</p>
                             </div>
-                            <p class="assistant-source-note">This overview uses available sensor readings and history from Firebase. AI analysis is advisory and may be incomplete; always follow official weather and emergency warnings.</p>
+                            <p class="assistant-source-note">Water levels and thresholds come from Firebase. Local weather is an Open-Meteo forecast, not an onsite water observation. AI analysis is advisory; follow official weather and emergency warnings.</p>
                         </section>
 
                         <section class="assistant-chat panel" aria-labelledby="assistantChatTitle">
@@ -283,7 +341,7 @@
                                 <article class="assistant-message assistant-message--assistant">
                                     <span class="assistant-message-avatar" aria-hidden="true">AI</span>
                                     <div class="assistant-message-content">
-                                        <p>I can explain the latest sensor reading, compare it with your configured thresholds, and summarize available history. What would you like to know?</p>
+                                        <p>I can explain the latest water-level reading, local weather forecast, and how they relate. What would you like to know?</p>
                                     </div>
                                 </article>
                             </div>
@@ -294,10 +352,12 @@
                                 <button type="button" data-assistant-question="Is the sensor connected?">Sensor connection</button>
                                 <button type="button" data-assistant-question="Summarize today's water-level monitoring data.">Today's summary</button>
                                 <button type="button" data-assistant-question="What should residents do during a critical water level?">Safety recommendations</button>
+                                <button type="button" data-assistant-question="Will it rain tomorrow?">Rain tomorrow</button>
+                                <button type="button" data-assistant-question="Uulan ba ngayon sa Samang Norte?">Uulan ba ngayon?</button>
                             </div>
                             <form class="assistant-form" id="assistantForm">
                                 <label class="visually-hidden" for="assistantInput">Ask a water-level question</label>
-                                <textarea id="assistantInput" name="question" rows="1" maxlength="500" placeholder="Ask about water levels, trends, or safety..." required></textarea>
+                                <textarea id="assistantInput" name="question" rows="1" maxlength="500" placeholder="Ask about water levels, local weather, trends, or safety..." required></textarea>
                                 <button id="assistantSendButton" type="submit" aria-label="Send message">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.9-7.9L2 9.2 21 3Z"/><path d="M10 13 21 3"/></svg>
                                 </button>
@@ -477,6 +537,15 @@
         const SENSOR_HEIGHT_CM = 100; // Height from the bottom to the sensor.
         const ALERT_DISTANCE_CM = 60; // Distance below which the ESP32 reports Alert.
         const CRITICAL_DISTANCE_CM = 30; // Distance below which the ESP32 reports Critical.
+        const MANILA_TIME_ZONE = "Asia/Manila";
+        const MIN_SENSOR_TIMESTAMP_MS = Date.UTC(2020, 0, 1);
+        const MAX_SENSOR_FUTURE_SKEW_MS = 5000;
+        const MANILA_DATE_PARTS_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            timeZone: MANILA_TIME_ZONE
+        });
         const historyEmpty = document.getElementById("historyEmpty");
         const historyChart = document.getElementById("historyChart");
         const historyLatest = document.getElementById("historyLatest");
@@ -585,7 +654,6 @@
         let databaseUnsubscribers = [];
         let unsubscribeAuth = null;
         let connectionInterval = null;
-        let clockInterval = null;
         let notificationTimeout = null;
         let authFunctions = null;
         let currentUser = null;
@@ -596,9 +664,7 @@
         let firebaseDatabaseConnected = null;
         let firebaseDatabaseStatusError = false;
         let sensorAgeSeconds = null;
-        const guestLanguageStorageKey = "waterwatch.guest.language";
-        const legacyLanguageStorageKey = "waterwatch.language";
-        let language = "en";
+        const language = "en";
         let assistantWorkerUrl = WATERWATCH_AI_WORKER_URL.trim();
         let assistantConversation = [];
         let assistantRequestBusy = false;
@@ -629,6 +695,7 @@
         const readErrors = { waterLevel: false, sensorData: false, settings: false };
 
         const dashboardShell = document.getElementById("dashboardShell");
+        const dashboardAuthGate = document.getElementById("dashboardAuthGate");
         const menuToggle = document.getElementById("menuToggle");
         const navBackdrop = document.getElementById("navBackdrop");
         const themeToggle = document.getElementById("themeToggle");
@@ -636,23 +703,23 @@
         const settingsThemeLabel = document.getElementById("settingsThemeLabel");
         const pageTitle = document.getElementById("dashboardPageTitle");
         const pageSubtitle = document.getElementById("dashboardPageSubtitle");
-        const residentViewBadge = document.getElementById("residentViewBadge");
+        const roleBadge = document.getElementById("roleBadge");
 
         function applyTheme(theme) {
             const selectedTheme = theme === "light" ? "light" : "dark";
             document.documentElement.dataset.theme = selectedTheme;
             document.querySelector('meta[name="theme-color"]').content =
-                selectedTheme === "light" ? "#F8FAFC" : "#0F172A";
+                selectedTheme === "light" ? "#F1F6FB" : "#071426";
             themeToggle.setAttribute("aria-pressed", String(selectedTheme === "light"));
             themeToggle.setAttribute(
                 "aria-label",
-                guestText(
+                dashboardText(
                     `Switch to ${selectedTheme === "light" ? "dark" : "light"} mode`,
                     `Lumipat sa ${selectedTheme === "light" ? "madilim" : "maliwanag"} na mode`
                 )
             );
             document.getElementById("themeToggleLabel").textContent =
-                guestText(
+                dashboardText(
                     selectedTheme === "light" ? "Light Mode" : "Dark Mode",
                     selectedTheme === "light" ? "Maliwanag na Mode" : "Madilim na Mode"
                 );
@@ -680,7 +747,7 @@
         function setNavigationOpen(isOpen) {
             dashboardShell.classList.toggle("is-nav-open", isOpen);
             menuToggle.setAttribute("aria-expanded", String(isOpen));
-            menuToggle.setAttribute("aria-label", guestText(
+            menuToggle.setAttribute("aria-label", dashboardText(
                 isOpen ? "Close navigation" : "Open navigation",
                 isOpen ? "Isara ang navigation" : "Buksan ang navigation"
             ));
@@ -690,67 +757,560 @@
             setNavigationOpen(!dashboardShell.classList.contains("is-nav-open"));
         });
         navBackdrop.addEventListener("click", () => setNavigationOpen(false));
+        const weatherElements = {
+            status: document.getElementById("weatherStatus"),
+            refreshButton: document.getElementById("weatherRefreshButton"),
+            title: document.getElementById("weatherTitle"),
+            subtitle: document.getElementById("weatherSubtitle"),
+            locationName: document.getElementById("weatherLocationName"),
+            locationDetail: document.getElementById("weatherLocationDetail"),
+            hourlyTimezone: document.getElementById("weatherHourlyTimezone"),
+            dailyTimezone: document.getElementById("weatherDailyTimezone"),
+            currentIcon: document.getElementById("weatherCurrentIcon"),
+            temperature: document.getElementById("weatherTemperature"),
+            condition: document.getElementById("weatherCondition"),
+            apparent: document.getElementById("weatherApparent"),
+            rainProbability: document.getElementById("weatherRainProbability"),
+            rainfall: document.getElementById("weatherRainfall"),
+            humidity: document.getElementById("weatherHumidity"),
+            windSpeed: document.getElementById("weatherWindSpeed"),
+            hourly: document.getElementById("weatherHourlyForecast"),
+            daily: document.getElementById("weatherDailyForecast"),
+            lastUpdated: document.getElementById("weatherLastUpdated"),
+            overviewIcon: document.getElementById("overviewWeatherIcon"),
+            overviewLocation: document.getElementById("overviewWeatherLocation"),
+            overviewCondition: document.getElementById("overviewWeatherCondition"),
+            overviewTemperature: document.getElementById("overviewWeatherTemperature"),
+            overviewRain: document.getElementById("overviewWeatherRain"),
+            overviewDays: document.getElementById("overviewWeatherDays"),
+            overviewUpdated: document.getElementById("overviewWeatherUpdated")
+        };
+        const WEATHER_REFRESH_INTERVAL_MS = 15 * 60 * 1000;
+        const WEATHER_CONTEXT_MAX_AGE_MS = 60 * 60 * 1000;
+        const DEFAULT_WEATHER_LOCATION = Object.freeze({
+            name: "Samang Norte",
+            admin1: "Bolinao, Pangasinan",
+            country: "Philippines",
+            latitude: 16.29360,
+            longitude: 119.86869,
+            timezone: MANILA_TIME_ZONE
+        });
+        const WEATHER_ICON_SVG = {
+            clear: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+            partly: '<circle cx="16" cy="7" r="3"/><path d="M16 1v2m0 8v2m6-6h-2m-8 0h-2m8.2-4.2-1.4 1.4m-5.6 5.6-1.4 1.4"/><path d="M6.5 19h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.7 1.2A3.5 3.5 0 0 0 6.5 19Z"/>',
+            cloudy: '<path d="M7.5 19h9a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.7 1.2A3.5 3.5 0 0 0 7.5 19Z"/>',
+            fog: '<path d="M7.5 15h9a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 6.2 8.2 3.5 3.5 0 0 0 7.5 15Z"/><path d="M4 18h16M6 21h12"/>',
+            rain: '<path d="M7.5 15h9a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 6.2 8.2 3.5 3.5 0 0 0 7.5 15Z"/><path d="m8 18-1 2m6-2-1 2m6-2-1 2"/>',
+            snow: '<path d="M7.5 15h9a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 6.2 8.2 3.5 3.5 0 0 0 7.5 15Z"/><path d="M8 18v3m-1.3-.8 2.6 1.6m0-1.6-2.6 1.6m8.3-3.8v3m-1.3-.8 2.6 1.6m0-1.6-2.6 1.6"/>',
+            storm: '<path d="M7.5 14h9a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 6.2 7.2 3.5 3.5 0 0 0 7.5 14Z"/><path d="m13 13-3 5h3l-1 4 4-6h-3l1-3"/>'
+        };
+        let weatherRequest = null;
+        let weatherRefreshInterval = null;
+        let weatherHasData = false;
+        let latestWeatherData = null;
+        let weatherFetchedAtMs = null;
+        let weatherDataLocationKey = null;
+        let weatherLocation = { ...DEFAULT_WEATHER_LOCATION };
+
+        function weatherSummary(code) {
+            if (code === 0) return { description: "Clear sky", icon: "clear" };
+            if (code === 1) return { description: "Mainly clear", icon: "clear" };
+            if (code === 2) return { description: "Partly cloudy", icon: "partly" };
+            if (code === 3) return { description: "Overcast", icon: "cloudy" };
+            if (code === 45 || code === 48) return { description: "Fog", icon: "fog" };
+            if ([51, 53, 55, 56, 57].includes(code)) return { description: "Drizzle", icon: "rain" };
+            if ([61, 63, 65, 66, 67].includes(code)) return { description: "Rain", icon: "rain" };
+            if ([71, 73, 75, 77].includes(code)) return { description: "Snow", icon: "snow" };
+            if ([80, 81, 82].includes(code)) return { description: "Rain showers", icon: "rain" };
+            if ([85, 86].includes(code)) return { description: "Snow showers", icon: "snow" };
+            if ([95, 96, 99].includes(code)) return { description: "Thunderstorm", icon: "storm" };
+            return { description: "Weather conditions unavailable", icon: "cloudy" };
+        }
+
+        function weatherIconMarkup(icon, className = "") {
+            const paths = WEATHER_ICON_SVG[icon] || WEATHER_ICON_SVG.cloudy;
+            return `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+        }
+
+        function weatherNumber(value, label) {
+            if (typeof value !== "number" || !Number.isFinite(value)) {
+                throw new Error(`Open-Meteo did not return a valid ${label}.`);
+            }
+            return value;
+        }
+
+        function weatherLocationKey(location) {
+            return `${location.latitude.toFixed(5)},${location.longitude.toFixed(5)}`;
+        }
+
+        function weatherLocationLabel(location) {
+            return [location.name, location.admin1, location.country]
+                .filter(Boolean)
+                .join(", ");
+        }
+
+        function weatherLocalDate(value) {
+            const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(value);
+            if (!match) return null;
+            const [, yearText, monthText, dayText, hourText = "12", minuteText = "0"] = match;
+            const year = Number(yearText);
+            const month = Number(monthText) - 1;
+            const day = Number(dayText);
+            const hour = Number(hourText);
+            const minute = Number(minuteText);
+            const date = new Date(Date.UTC(year, month, day, hour, minute));
+            if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month
+                || date.getUTCDate() !== day || hour > 23 || minute > 59) {
+                return null;
+            }
+            return date;
+        }
+
+        function weatherTime(dateTime, options) {
+            const date = weatherLocalDate(dateTime);
+            if (!date) return "—";
+            return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(date);
+        }
+
+        function weatherInstant(dateTime) {
+            return weatherLocalDate(dateTime)?.getTime() ?? null;
+        }
+
+        function isValidWeatherTimezone(timezone) {
+            if (typeof timezone !== "string" || timezone.length > 64) return false;
+            try {
+                new Intl.DateTimeFormat("en-US", { timeZone: timezone });
+                return true;
+            } catch (error) {
+                if (error instanceof RangeError) return false;
+                throw error;
+            }
+        }
+
+        function closestWeatherHourIndex(times, referenceTime) {
+            const referenceMs = weatherInstant(referenceTime);
+            if (referenceMs === null) return -1;
+            let closestIndex = -1;
+            let closestDistance = Infinity;
+            times.forEach((time, index) => {
+                const timestamp = weatherInstant(time);
+                if (timestamp === null) return;
+                const distance = Math.abs(timestamp - referenceMs);
+                if (distance < closestDistance) {
+                    closestIndex = index;
+                    closestDistance = distance;
+                }
+            });
+            return closestIndex;
+        }
+
+        function getAssistantWeatherContext() {
+            if (!weatherHasData || !latestWeatherData || !weatherFetchedAtMs
+                || Date.now() - weatherFetchedAtMs > WEATHER_CONTEXT_MAX_AGE_MS) {
+                return null;
+            }
+            if (weatherDataLocationKey !== weatherLocationKey(weatherLocation)) return null;
+            const { current, hourly, daily } = latestWeatherData;
+            if (!current || !hourly || !daily || !Array.isArray(hourly.time)
+                || !Array.isArray(daily.time)) return null;
+
+            const numberOrNull = (value) =>
+                typeof value === "number" && Number.isFinite(value) ? value : null;
+            const currentHourIndex = closestWeatherHourIndex(hourly.time, current.time);
+            const currentLocalMs = weatherInstant(current.time);
+            const firstFutureHourIndex = hourly.time.findIndex((time) => {
+                const timestamp = weatherInstant(time);
+                return currentLocalMs !== null && timestamp !== null && timestamp >= currentLocalMs;
+            });
+            if (currentHourIndex < 0 || firstFutureHourIndex < 0) return null;
+
+            const currentContext = {
+                time: current.time,
+                temperatureC: numberOrNull(current.temperature_2m),
+                apparentTemperatureC: numberOrNull(current.apparent_temperature),
+                weatherCode: numberOrNull(current.weather_code),
+                precipitationMm: numberOrNull(current.precipitation),
+                rainProbabilityPct: numberOrNull(hourly.precipitation_probability[currentHourIndex]),
+                humidityPct: numberOrNull(current.relative_humidity_2m),
+                windSpeedKmh: numberOrNull(current.wind_speed_10m)
+            };
+            const hourlyForecast = hourly.time
+                .slice(firstFutureHourIndex, firstFutureHourIndex + 24)
+                .map((time, offset) => {
+                    const index = firstFutureHourIndex + offset;
+                    return {
+                        time,
+                        temperatureC: numberOrNull(hourly.temperature_2m[index]),
+                        precipitationProbabilityPct: numberOrNull(hourly.precipitation_probability[index]),
+                        precipitationMm: numberOrNull(hourly.precipitation[index]),
+                        weatherCode: numberOrNull(hourly.weather_code[index])
+                    };
+                });
+            const dailyForecast = daily.time.slice(0, 7).map((date, index) => ({
+                date,
+                weatherCode: numberOrNull(daily.weather_code[index]),
+                temperatureMaxC: numberOrNull(daily.temperature_2m_max[index]),
+                temperatureMinC: numberOrNull(daily.temperature_2m_min[index]),
+                precipitationProbabilityPct: numberOrNull(daily.precipitation_probability_max[index]),
+                precipitationMm: numberOrNull(daily.precipitation_sum[index]),
+                windSpeedKmh: numberOrNull(daily.wind_speed_10m_max[index])
+            }));
+            const allValues = [
+                ...Object.values(currentContext).filter((value) => typeof value === "number"),
+                ...hourlyForecast.flatMap((hour) => Object.values(hour)
+                    .filter((value) => typeof value === "number")),
+                ...dailyForecast.flatMap((day) => Object.values(day)
+                    .filter((value) => typeof value === "number"))
+            ];
+            if (Object.values(currentContext).some((value) => value === null)
+                || hourlyForecast.length === 0
+                || hourlyForecast.some((hour) => Object.values(hour).some((value) => value === null))
+                || dailyForecast.length !== 7
+                || dailyForecast.some((day) => Object.values(day).some((value) => value === null))
+                || allValues.some((value) => !Number.isFinite(value))) {
+                return null;
+            }
+
+            return {
+                source: "Open-Meteo Forecast API",
+                location: weatherLocationLabel(weatherLocation),
+                timezone: latestWeatherData.timezone,
+                weatherLocationMatchesMonitor:
+                    weatherLocationKey(weatherLocation) === weatherLocationKey(DEFAULT_WEATHER_LOCATION),
+                fetchedAt: new Date(weatherFetchedAtMs).toISOString(),
+                current: currentContext,
+                hourlyForecast,
+                dailyForecast
+            };
+        }
+
+        function formatWeatherTimestamp(timestamp, timezone) {
+            return new Intl.DateTimeFormat("en-US", {
+                dateStyle: "medium",
+                timeStyle: "short",
+                timeZone: timezone
+            }).format(timestamp);
+        }
+
+        function renderOverviewWeather(data, location, fetchedAtMs) {
+            const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+            const current = data.current;
+            const summary = weatherSummary(weatherNumber(current.weather_code, "current weather code"));
+            const currentHourIndex = closestWeatherHourIndex(data.hourly.time, current.time);
+            weatherElements.overviewIcon.innerHTML = weatherIconMarkup(summary.icon, "overview-weather-svg");
+            weatherElements.overviewLocation.textContent = weatherLocationLabel(location);
+            weatherElements.overviewCondition.textContent = summary.description;
+            weatherElements.overviewTemperature.textContent =
+                `${numberFormat.format(weatherNumber(current.temperature_2m, "current temperature"))}°C`;
+            weatherElements.overviewRain.textContent = currentHourIndex < 0
+                ? "Unavailable"
+                : `${Math.round(weatherNumber(
+                    data.hourly.precipitation_probability[currentHourIndex],
+                    "precipitation probability"
+                ))}%`;
+            const days = data.daily.time.slice(0, 3).map((date, index) => {
+                const day = document.createElement("span");
+                const dayName = index === 0 ? "Today" : weatherTime(date, { weekday: "short" });
+                day.textContent = `${dayName} ${Math.round(weatherNumber(
+                    data.daily.temperature_2m_max[index],
+                    "daily maximum temperature"
+                ))}° / ${Math.round(weatherNumber(
+                    data.daily.temperature_2m_min[index],
+                    "daily minimum temperature"
+                ))}°C`;
+                return day;
+            });
+            weatherElements.overviewDays.replaceChildren(...days);
+            weatherElements.overviewUpdated.textContent =
+                `Updated ${formatWeatherTimestamp(new Date(fetchedAtMs), data.timezone)}`;
+            document.getElementById("overviewWeatherSummary").dataset.state = "success";
+        }
+
+        function renderOverviewWeatherUnavailable(message, state = "loading") {
+            weatherElements.overviewIcon.replaceChildren();
+            weatherElements.overviewLocation.textContent = weatherLocationLabel(weatherLocation);
+            weatherElements.overviewCondition.textContent = message;
+            weatherElements.overviewTemperature.textContent = "--°C";
+            weatherElements.overviewRain.textContent = "--";
+            const status = document.createElement("span");
+            status.textContent = message;
+            weatherElements.overviewDays.replaceChildren(status);
+            weatherElements.overviewUpdated.textContent = "Last updated: unavailable";
+            document.getElementById("overviewWeatherSummary").dataset.state = state;
+        }
+
+        function renderWeatherForecast(data, location, fetchedAtMs) {
+            const current = data.current;
+            const hourly = data.hourly;
+            const daily = data.daily;
+            if (!current || !hourly || !daily
+                || !isValidWeatherTimezone(data.timezone)
+                || !Array.isArray(hourly.time) || !Array.isArray(daily.time)
+                || !Array.isArray(hourly.precipitation_probability)
+                || !Array.isArray(hourly.precipitation)
+                || !Array.isArray(hourly.temperature_2m)
+                || !Array.isArray(hourly.weather_code)
+                || !Array.isArray(daily.temperature_2m_max)
+                || !Array.isArray(daily.temperature_2m_min)
+                || !Array.isArray(daily.weather_code)
+                || !Array.isArray(daily.precipitation_probability_max)
+                || !Array.isArray(daily.precipitation_sum)
+                || !Array.isArray(daily.wind_speed_10m_max)
+                || daily.time.length < 7) {
+                throw new Error("Open-Meteo returned an incomplete forecast.");
+            }
+            const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+            const currentCode = weatherNumber(current.weather_code, "current weather code");
+            const summary = weatherSummary(currentCode);
+            const locationParts = [location.admin1, location.country].filter(Boolean);
+            weatherElements.hourlyTimezone.textContent = data.timezone;
+            weatherElements.dailyTimezone.textContent = data.timezone;
+            updateWeatherLocationPresentation(location);
+            weatherElements.currentIcon.innerHTML = weatherIconMarkup(summary.icon, "weather-current-svg");
+            weatherElements.temperature.textContent = numberFormat.format(
+                weatherNumber(current.temperature_2m, "current temperature")
+            );
+            weatherElements.condition.textContent = summary.description;
+            weatherElements.apparent.textContent = `${numberFormat.format(
+                weatherNumber(current.apparent_temperature, "apparent temperature")
+            )}°C`;
+            weatherElements.humidity.textContent = numberFormat.format(
+                weatherNumber(current.relative_humidity_2m, "relative humidity")
+            );
+            weatherElements.windSpeed.textContent = numberFormat.format(
+                weatherNumber(current.wind_speed_10m, "wind speed")
+            );
+            weatherElements.rainfall.textContent = numberFormat.format(
+                weatherNumber(current.precipitation, "current precipitation")
+            );
+
+            const closestHourIndex = closestWeatherHourIndex(hourly.time, current.time);
+            if (closestHourIndex < 0) {
+                throw new Error("Open-Meteo did not return a valid current hourly forecast.");
+            }
+            weatherElements.rainProbability.textContent = `${Math.round(weatherNumber(
+                hourly.precipitation_probability[closestHourIndex],
+                "precipitation probability"
+            ))}%`;
+
+            const currentLocalMs = weatherInstant(current.time);
+            const firstFutureHourIndex = hourly.time.findIndex((time) => {
+                const timestamp = weatherInstant(time);
+                return currentLocalMs !== null && timestamp !== null && timestamp >= currentLocalMs;
+            });
+            if (firstFutureHourIndex < 0) {
+                throw new Error("Open-Meteo did not return any upcoming hourly forecast.");
+            }
+            const hourlyItems = hourly.time.slice(firstFutureHourIndex, firstFutureHourIndex + 24).map((time, offset) => {
+                const index = firstFutureHourIndex + offset;
+                const hourSummary = weatherSummary(weatherNumber(hourly.weather_code[index], "hourly weather code"));
+                const item = document.createElement("article");
+                item.className = "weather-hour-item";
+                const timeLabel = document.createElement("span");
+                timeLabel.className = "weather-hour-time";
+                timeLabel.textContent = weatherTime(time, { hour: "numeric" });
+                const icon = document.createElement("span");
+                icon.className = "weather-hour-icon";
+                icon.innerHTML = weatherIconMarkup(hourSummary.icon);
+                icon.setAttribute("aria-label", hourSummary.description);
+                const temperature = document.createElement("strong");
+                temperature.textContent = `${Math.round(weatherNumber(hourly.temperature_2m[index], "hourly temperature"))}°`;
+                const probability = document.createElement("span");
+                probability.className = "weather-hour-rain";
+                probability.textContent = `${Math.round(weatherNumber(
+                    hourly.precipitation_probability[index],
+                    "hourly precipitation probability"
+                ))}% rain`;
+                item.append(timeLabel, icon, temperature, probability);
+                return item;
+            });
+            weatherElements.hourly.replaceChildren(...hourlyItems);
+
+            const dailyItems = daily.time.slice(0, 7).map((date, index) => {
+                const daySummary = weatherSummary(weatherNumber(daily.weather_code[index], "daily weather code"));
+                const item = document.createElement("article");
+                item.className = "weather-day-item";
+                const dayName = document.createElement("strong");
+                dayName.className = "weather-day-name";
+                dayName.textContent = date === current.time.slice(0, 10)
+                    ? "Today"
+                    : weatherTime(date, { weekday: "short" });
+                const icon = document.createElement("span");
+                icon.className = "weather-day-icon";
+                icon.innerHTML = weatherIconMarkup(daySummary.icon);
+                icon.setAttribute("aria-label", daySummary.description);
+                const condition = document.createElement("span");
+                condition.className = "weather-day-condition";
+                condition.textContent = daySummary.description;
+                const temperature = document.createElement("span");
+                temperature.className = "weather-day-temperatures";
+                temperature.textContent = `${Math.round(weatherNumber(daily.temperature_2m_max[index], "daily maximum temperature"))}° / ${Math.round(weatherNumber(daily.temperature_2m_min[index], "daily minimum temperature"))}°C`;
+                const details = document.createElement("span");
+                details.className = "weather-day-details";
+                details.textContent = `${Math.round(weatherNumber(
+                    daily.precipitation_probability_max[index],
+                    "daily precipitation probability"
+                ))}% rain · ${numberFormat.format(weatherNumber(
+                    daily.precipitation_sum[index],
+                    "daily precipitation"
+                ))} mm · ${numberFormat.format(weatherNumber(
+                    daily.wind_speed_10m_max[index],
+                    "daily maximum wind speed"
+                ))} km/h wind`;
+                item.append(dayName, icon, condition, temperature, details);
+                return item;
+            });
+            weatherElements.daily.replaceChildren(...dailyItems);
+
+            const updated = new Date(fetchedAtMs);
+            weatherElements.lastUpdated.dateTime = updated.toISOString();
+            weatherElements.lastUpdated.textContent = formatWeatherTimestamp(updated, data.timezone);
+            renderOverviewWeather(data, location, fetchedAtMs);
+            weatherHasData = true;
+            weatherElements.status.textContent = "Weather data is up to date.";
+            weatherElements.status.dataset.state = "success";
+        }
+
+        function buildWeatherApiUrl(location) {
+            const url = new URL("https://api.open-meteo.com/v1/forecast");
+            url.search = new URLSearchParams({
+                latitude: String(location.latitude),
+                longitude: String(location.longitude),
+                current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m",
+                hourly: "temperature_2m,precipitation_probability,precipitation,weather_code",
+                daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max",
+                timezone: "auto",
+                forecast_days: "7",
+                forecast_hours: "168",
+                temperature_unit: "celsius",
+                wind_speed_unit: "kmh",
+                precipitation_unit: "mm"
+            }).toString();
+            return url;
+        }
+
+        function refreshWeather() {
+            const location = weatherLocation;
+            const locationKey = weatherLocationKey(location);
+            if (weatherRequest?.locationKey === locationKey) return weatherRequest.promise;
+            weatherRequest?.controller.abort();
+            weatherElements.refreshButton.disabled = true;
+            weatherElements.status.textContent = weatherHasData
+                ? "Refreshing weather data…"
+                : "Weather forecast is loading…";
+            weatherElements.status.dataset.state = "loading";
+            const controller = new AbortController();
+            let request;
+            request = (async () => {
+                try {
+                    const response = await fetch(buildWeatherApiUrl(location), {
+                        headers: { Accept: "application/json" },
+                        signal: controller.signal
+                    });
+                    if (!response.ok) {
+                        throw new Error(`Open-Meteo request failed with HTTP ${response.status}.`);
+                    }
+                    const data = await response.json();
+                    if (data.error) {
+                        throw new Error(data.reason || "Open-Meteo could not provide a forecast.");
+                    }
+                    if (weatherLocationKey(weatherLocation) !== locationKey) return null;
+                    const fetchedAtMs = Date.now();
+                    renderWeatherForecast(data, location, fetchedAtMs);
+                    latestWeatherData = data;
+                    weatherFetchedAtMs = fetchedAtMs;
+                    weatherDataLocationKey = locationKey;
+                    return data;
+                } catch (error) {
+                    if (error.name === "AbortError") return null;
+                    if (weatherLocationKey(weatherLocation) !== locationKey) return null;
+                    console.error("Could not load the Open-Meteo weather forecast:", error);
+                    weatherElements.status.textContent = weatherHasData
+                        ? "Could not refresh weather data. Showing the last successful forecast."
+                        : "Weather data is unavailable. Check your connection and try again.";
+                    weatherElements.status.dataset.state = "error";
+                    if (!weatherHasData) {
+                        weatherElements.hourly.innerHTML = '<p class="weather-empty-state">Hourly forecast is unavailable.</p>';
+                        weatherElements.daily.innerHTML = '<p class="weather-empty-state">Daily forecast is unavailable.</p>';
+                        renderOverviewWeatherUnavailable(
+                            "Weather data is unavailable. Check your connection and try refreshing again.",
+                            "error"
+                        );
+                    }
+                    return null;
+                } finally {
+                    if (weatherRequest?.promise === request) {
+                        weatherRequest = null;
+                        weatherElements.refreshButton.disabled = false;
+                    }
+                }
+            })();
+            weatherRequest = { locationKey, promise: request, controller };
+            return request;
+        }
+
+        function updateWeatherLocationPresentation(location) {
+            const locationParts = [location.admin1, location.country].filter(Boolean);
+            weatherElements.title.textContent =
+                [location.name, location.admin1].filter(Boolean).join(", ");
+            weatherElements.subtitle.textContent =
+                `${location.country || "Philippines"} · Fixed location · Seven-day forecast`;
+            weatherElements.locationName.textContent = location.name;
+            weatherElements.locationDetail.textContent = locationParts.join(", ");
+            const timezone = location.timezone || "Local time";
+            weatherElements.hourlyTimezone.textContent = timezone;
+            weatherElements.dailyTimezone.textContent = timezone;
+        }
+
+        function startWeatherUpdates() {
+            if (weatherRefreshInterval === null) {
+                weatherRefreshInterval = window.setInterval(refreshWeather, WEATHER_REFRESH_INTERVAL_MS);
+            }
+            if (weatherHasData && weatherDataLocationKey === weatherLocationKey(weatherLocation)
+                && weatherFetchedAtMs !== null
+                && Date.now() - weatherFetchedAtMs < WEATHER_REFRESH_INTERVAL_MS) {
+                return Promise.resolve(latestWeatherData);
+            }
+            return refreshWeather();
+        }
+
+        weatherElements.refreshButton.addEventListener("click", refreshWeather);
         const dashboardViews = {
             overview: {
                 title: "Overview",
-                subtitle: "A concise view of current conditions and recent activity.",
-                titleFil: "Buod",
-                subtitleFil: "Maikling buod ng kasalukuyang kalagayan at mga kamakailang pangyayari."
+                subtitle: "A concise view of current conditions and recent activity."
             },
             assistant: {
                 title: "AI Assistant",
-                subtitle: "Ask questions and review advisory, sensor-based water-level analysis.",
-                titleFil: "AI Assistant",
-                subtitleFil: "Magtanong at suriin ang gabay na pagsusuri ng antas ng tubig mula sa sensor."
+                subtitle: "Ask questions and review advisory, sensor-based water-level analysis."
+            },
+           weather: {
+                title: "Weather Forecast",
+                subtitle: "Current conditions and a seven-day forecast for Samang Norte, Bolinao, Pangasinan."
             },
             monitoring: {
                 title: "Live Monitoring",
-                subtitle: "Real-time water-level readings, sensor status, and threshold indicators.",
-                titleFil: "Live na Pagsubaybay",
-                subtitleFil: "Mga kasalukuyang sukat ng tubig, kalagayan ng sensor, at mga limitasyon."
+                subtitle: "Real-time water-level readings, sensor status, and threshold indicators."
             },
             history: {
                 title: "Historical Water Level",
-                subtitle: "Explore timestamped sensor readings and changes over time.",
-                titleFil: "Kasaysayan ng Antas ng Tubig",
-                subtitleFil: "Suriin ang mga sukat ng sensor at pagbabago ng antas ng tubig sa paglipas ng panahon."
+                subtitle: "Explore timestamped sensor readings and changes over time."
             },
             alerts: {
                 title: "Alerts & Notifications",
                 subtitle: "Review current alert status and recorded events."
-            },
-            guide: {
-                title: "Flood Safety Guide",
-                subtitle: "Practical steps for preparing for and responding to flooding.",
-                titleFil: "Gabay sa Kaligtasan sa Baha",
-                subtitleFil: "Mga praktikal na hakbang sa paghahanda at pagtugon sa baha."
             },
             settings: {
                 title: "Settings",
                 subtitle: "Manage water thresholds, notifications, account, and preferences."
             }
         };
-        const guestViews = new Set(["overview", "assistant", "monitoring", "history", "guide"]);
-
         function dashboardViewDetails(viewId) {
-            if (viewId === "monitoring" && currentRole === "guest") {
-                return {
-                    title: "Live Monitoring",
-                    subtitle: "The latest water-level status and sensor reading.",
-                    titleFil: "Live na Pagsubaybay",
-                    subtitleFil: "Pinakabagong kalagayan ng tubig at sukat mula sa sensor."
-                };
-            }
             return dashboardViews[viewId];
         }
 
         function localizedDashboardViewDetails(viewId) {
-            const details = dashboardViewDetails(viewId);
-            if (!details || currentRole !== "guest" || language !== "fil") return details;
-            return {
-                title: details.titleFil || details.title,
-                subtitle: details.subtitleFil || details.subtitle
-            };
+            return dashboardViewDetails(viewId);
         }
 
         function updateDashboardPageHeading(viewId) {
@@ -762,17 +1322,9 @@
         }
 
         function activateDashboardView(viewId, updateHistory = false) {
-            const selectedView = document.getElementById(viewId);
-            const guestDenied = roleResolved && currentRole === "guest"
-                && (selectedView?.hasAttribute("data-admin-only") || !guestViews.has(viewId));
-            const adminDenied = roleResolved && currentRole === "admin"
-                && (selectedView?.hasAttribute("data-guest-only") || viewId === "guide");
-            if (guestDenied || adminDenied || !dashboardViews[viewId]) {
-                showAccessToast(guestDenied
-                    ? "This section is for administrators only."
-                    : adminDenied
-                        ? "The Flood Safety Guide is available in Guest View."
-                        : "This section is unavailable.");
+            if (!roleResolved || currentRole !== "admin") return false;
+            if (!dashboardViews[viewId]) {
+                showAccessToast("This section is unavailable.");
                 if (window.location.hash !== "#overview") {
                     window.history.replaceState(null, "", "#overview");
                 }
@@ -798,6 +1350,7 @@
             });
 
             updateDashboardPageHeading(viewId);
+            if (viewId === "weather") startWeatherUpdates();
             setNavigationOpen(false);
             if (updateHistory && window.location.hash !== `#${viewId}`) {
                 window.history.pushState({ dashboardView: viewId }, "", `#${viewId}`);
@@ -1221,21 +1774,14 @@
                 role,
                 content: role === "assistant" ? content.slice(-1500) : content
             }));
-            if (currentRole === "guest" && language === "fil") {
-                const latestUserMessage = [...conversation].reverse()
-                    .find((message) => message.role === "user");
-                if (latestUserMessage) {
-                    latestUserMessage.content +=
-                        "\n\nTumugon sa Filipino. Panatilihing tama ang mga sukat, oras, kalagayan, at gabay pangkaligtasan.";
-                }
-            }
+            await startWeatherUpdates();
+            const weather = getAssistantWeatherContext();
             const idToken = await authFunctions.getIdToken(currentUser);
             console.debug("[WaterWatch AI] Sending Worker request", {
                 backend: "Cloudflare Worker",
                 endpointHost,
                 messageCount: conversation.length
             });
-
             const controller = new AbortController();
             const timeout = window.setTimeout(() => controller.abort(), 60000);
             let response;
@@ -1246,7 +1792,7 @@
                         Authorization: `Bearer ${idToken}`,
                         "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({ messages: conversation }),
+                    body: JSON.stringify({ messages: conversation, weather }),
                     signal: controller.signal
                 });
             } catch (error) {
@@ -1441,7 +1987,7 @@
             const filipinoMessage = serverError
                 ? `Nagkaroon ng error ang WaterWatch AI Worker (HTTP 500). Subukan muli${serverError[1] ? ` at ibahagi sa administrator ang request ID na ${serverError[1]}` : ""}.`
                 : translations[englishMessage] || "May naganap na error sa AI Assistant. Subukan muli.";
-            return guestText(englishMessage, filipinoMessage);
+            return dashboardText(englishMessage, filipinoMessage);
         }
 
         function updateAssistantControls() {
@@ -1452,7 +1998,7 @@
             elements.assistantClearButton.disabled = assistantRequestBusy;
             elements.assistantCooldownMessage.hidden = !coolingDown;
             elements.assistantCooldownMessage.textContent = coolingDown
-                ? guestText(
+                ? dashboardText(
                     `Please wait ${Math.ceil(remainingMs / 1000)} seconds before sending another AI request.`,
                     `Maghintay ng ${Math.ceil(remainingMs / 1000)} segundo bago magpadala muli ng kahilingan sa AI.`
                 )
@@ -1488,7 +2034,7 @@
             appendAssistantMessage("user", question);
             const loadingMessage = appendAssistantMessage(
                 "assistant",
-                guestText("Checking the latest Firebase readings…", "Sinusuri ang pinakabagong mga sukat sa Firebase…"),
+                dashboardText("Checking the latest Firebase readings and local forecast…", "Sinusuri ang pinakabagong mga sukat sa Firebase at lokal na taya…"),
                 true
             );
             try {
@@ -1537,9 +2083,9 @@
             elements.assistantMessages.replaceChildren();
             appendAssistantMessage(
                 "assistant",
-                guestText(
-                    "Conversation cleared. Ask me about current water levels, trends, or safety recommendations.",
-                    "Binura ang usapan. Magtanong tungkol sa kasalukuyang antas ng tubig, mga trend, o rekomendasyong pangkaligtasan."
+                dashboardText(
+                    "Conversation cleared. Ask me about current water levels, local weather, trends, or safety recommendations.",
+                    "Binura ang usapan. Magtanong tungkol sa kasalukuyang antas ng tubig, lokal na panahon, mga trend, o rekomendasyong pangkaligtasan."
                 )
             );
             elements.assistantInput.value = "";
@@ -1547,20 +2093,20 @@
 
         elements.assistantAnalysisButton.addEventListener("click", async () => {
             if (!beginAssistantRequest()) return;
-            elements.assistantAnalysisButton.textContent = guestText("Generating…", "Gumagawa…");
+            elements.assistantAnalysisButton.textContent = dashboardText("Generating…", "Gumagawa…");
             setAssistantPlainText(
                 elements.assistantAnalysisSummary,
-                guestText(
-                    "Analyzing current sensor readings and available historical records…",
-                    "Sinusuri ang kasalukuyang mga sukat ng sensor at makasaysayang tala…"
+                dashboardText(
+                    "Analyzing current sensor readings, available history, and local forecast…",
+                    "Sinusuri ang kasalukuyang mga sukat ng sensor, makasaysayang tala, at lokal na taya…"
                 )
             );
             try {
                 const result = await requestAssistantResponse([{
                     role: "user",
-                    content: guestText(
-                        "Provide a concise current water-level assessment. State the actual reading and timestamp if available, its threshold status, the recent historical trend and any rapid-rise indicator, today's monitoring summary from the available records, and appropriate safety actions. If the sensor is missing or stale, say that clearly.",
-                        "Magbigay ng maikling pagsusuri sa kasalukuyang antas ng tubig sa Filipino. Isama ang aktuwal na sukat at oras kung mayroon, kalagayan nito batay sa limitasyon, kamakailang trend at mabilis na pagtaas kung mayroon, buod ngayong araw mula sa mga tala, at angkop na hakbang pangkaligtasan. Sabihin nang malinaw kung walang sensor o luma na ang sukat."
+                    content: dashboardText(
+                        "Provide a concise current water-level assessment. State the actual Firebase reading and timestamp if available, its threshold status, recent historical trend and rapid-rise indicator, and today's monitoring summary. Include the local Open-Meteo forecast when available, clearly separate forecast from measured water levels, and explain any combined concern cautiously. If sensor data is missing or stale, say so plainly.",
+                        "Magbigay ng maikling pagsusuri sa antas ng tubig. Sabihin ang aktuwal na sukat mula sa Firebase at oras kung mayroon, kalagayan batay sa threshold, kamakailang trend at mabilis na pagtaas kung mayroon, at buod ngayong araw. Isama ang lokal na taya mula sa Open-Meteo kung mayroon, ihiwalay ito sa aktuwal na sukat ng tubig, at maingat na ipaliwanag ang pinagsamang panganib. Sabihin nang malinaw kung wala o luma na ang datos ng sensor."
                     )
                 }]);
                 if (typeof result.reply !== "string" || !result.reply.trim()) {
@@ -1568,7 +2114,7 @@
                 }
                 renderAssistantMarkdown(elements.assistantAnalysisSummary, result.reply);
                 elements.assistantAnalysisTime.textContent =
-                    guestText(
+                    dashboardText(
                         `Generated ${formatTime(new Date())}`,
                         `Ginawa noong ${formatTime(new Date())}`
                     );
@@ -1578,13 +2124,13 @@
                     elements.assistantAnalysisSummary,
                     getLocalizedAssistantErrorMessage(error)
                 );
-                elements.assistantAnalysisTime.textContent = guestText(
+                elements.assistantAnalysisTime.textContent = dashboardText(
                     "Analysis unavailable",
                     "Hindi magagamit ang pagsusuri"
                 );
             } finally {
                 finishAssistantRequest();
-                elements.assistantAnalysisButton.textContent = guestText(
+                elements.assistantAnalysisButton.textContent = dashboardText(
                     "Generate AI Analysis",
                     "Gumawa ng Pagsusuri ng AI"
                 );
@@ -1598,18 +2144,54 @@
             return null;
         };
 
+        function getEpochMilliseconds(value) {
+            const timestamp = typeof value === "number"
+                ? value
+                : typeof value === "string" && /^\d+$/.test(value) ? Number(value) : NaN;
+            if (!Number.isSafeInteger(timestamp)) return null;
+
+            const milliseconds = timestamp >= 1e12 ? timestamp : timestamp * 1000;
+            if (!Number.isSafeInteger(milliseconds)
+                || milliseconds < MIN_SENSOR_TIMESTAMP_MS
+                || milliseconds > Date.now() + MAX_SENSOR_FUTURE_SKEW_MS) {
+                return null;
+            }
+            return milliseconds;
+        }
+
+        function dateFromSensorTimestamp(value) {
+            const milliseconds = getEpochMilliseconds(value);
+            return milliseconds === null ? null : new Date(milliseconds);
+        }
+
+        function getManilaDateParts(date) {
+            return Object.fromEntries(
+                MANILA_DATE_PARTS_FORMATTER.formatToParts(date)
+                    .filter((part) => part.type !== "literal")
+                    .map(({ type, value }) => [type, value])
+            );
+        }
+
+        function getManilaDayStartMs(date) {
+            const { year, month, day } = getManilaDateParts(date);
+            return Date.UTC(Number(year), Number(month) - 1, Number(day)) - 8 * 60 * 60 * 1000;
+        }
+
         const displayMeters = (value) =>
             value === null ? "-- m" : `${value.toFixed(2)} m`;
 
         function formatDateOnly(date) {
             const pad = (value) => String(value).padStart(2, "0");
-            const year = date.getFullYear();
-            const month = pad(date.getMonth() + 1);
-            const day = pad(date.getDate());
+            const { year, month: rawMonth, day: rawDay } = getManilaDateParts(date);
+            const month = pad(Number(rawMonth));
+            const day = pad(Number(rawDay));
             if (userPreferences.dateFormat === "dd-mm-yyyy") return `${day}/${month}/${year}`;
             if (userPreferences.dateFormat === "mm-dd-yyyy") return `${month}/${day}/${year}`;
             if (userPreferences.dateFormat === "yyyy-mm-dd") return `${year}-${month}-${day}`;
-            return date.toLocaleDateString();
+            return new Intl.DateTimeFormat([], {
+                dateStyle: "short",
+                timeZone: MANILA_TIME_ZONE
+            }).format(date);
         }
 
         function formatTime(date, includeSeconds = false) {
@@ -1617,7 +2199,8 @@
                 hour: "2-digit",
                 minute: "2-digit",
                 ...(includeSeconds ? { second: "2-digit" } : {}),
-                hourCycle: userPreferences.timeFormat === "24h" ? "h23" : "h12"
+                hourCycle: userPreferences.timeFormat === "24h" ? "h23" : "h12",
+                timeZone: MANILA_TIME_ZONE
             }).format(date);
         }
 
@@ -1655,228 +2238,8 @@
             };
         }
 
-        const guestStaticCopy = [
-            [".sidebar-label", "WORKSPACE", "MGA BAHAGI"],
-            ['#sidebar [data-dashboard-view="overview"] > span', "Overview", "Buod"],
-            ['#sidebar [data-dashboard-view="assistant"] > span', "AI Assistant", "AI Assistant"],
-            ['#sidebar [data-dashboard-view="monitoring"][data-resident-view] > span', "Live Monitoring", "Live na Pagsubaybay"],
-            ['#sidebar [data-dashboard-view="history"] > span', "Historical Water Level", "Kasaysayan ng Antas ng Tubig"],
-            ['#sidebar [data-dashboard-view="guide"] > span', "Flood Safety Guide", "Gabay sa Kaligtasan sa Baha"],
-            ["#sidebarStatusLabel", "Sensor status", "Kalagayan ng sensor"],
-            ["#logoutButton > span", "Logout", "Mag-logout"],
-            [".header-eyebrow", "WATER-LEVEL MONITORING AND WARNING SYSTEM", "SISTEMA NG PAGSUBAYBAY AT BABALA SA ANTAS NG TUBIG"],
-            ["#themeToggleLabel", "Dark Mode", "Madilim na Mode"],
-            ["#residentViewBadge", "Guest View", "Guest View"],
-            [".metrics-grid .metric-card:nth-child(1) .metric-context", "LATEST READING", "PINAKABAGONG SUKAT"],
-            [".metrics-grid .metric-card:nth-child(1) .metric-label", "Current Water Level", "Kasalukuyang Antas ng Tubig"],
-            [".metrics-grid .metric-card:nth-child(1) .metric-footnote", "Latest sensor measurement", "Pinakabagong sukat mula sa sensor"],
-            [".metrics-grid .metric-card:nth-child(2) .metric-context", "OF MAXIMUM", "MULA SA PINAKAMATAAS"],
-            [".metrics-grid .metric-card:nth-child(2) .metric-label", "Water Level Percentage", "Porsiyento ng Antas ng Tubig"],
-            [".metrics-grid .metric-card:nth-child(4) .metric-context", "THRESHOLD STATUS", "KALAGAYAN SA LIMITASYON"],
-            [".metrics-grid .metric-card:nth-child(4) .metric-label", "Water Status", "Kalagayan ng Tubig"],
-            ["#activeAlerts", "No alert status yet", "Wala pang kalagayan ng alerto"],
-            ["#overview .overview-trend-panel .section-kicker", "RECENT READINGS", "MGA KAMAKAILANG SUKAT"],
-            ["#overview .overview-trend-panel h2", "Water-Level Trend", "Trend ng Antas ng Tubig"],
-            ["#overview .overview-trend-panel .overview-card-link", "View history", "Tingnan ang kasaysayan"],
-            ["#overviewTrendEmpty", "Trend will appear when timestamped sensor readings are available.", "Lalabas ang trend kapag may mga sukat ng sensor na may oras at petsa."],
-            ["#overview .overview-alerts-panel .section-kicker", "LATEST EVENTS", "MGA PINAKABAGONG PANGYAYARI"],
-            ["#overview .overview-alerts-panel h2", "Recent Alerts", "Mga Kamakailang Alerto"],
-            ["#overviewAlertsEmpty", "No warning or critical events recorded.", "Walang naitalang babala o kritikal na pangyayari."],
-            ["#overview .overview-system-panel .section-kicker", "SYSTEM SNAPSHOT", "KALAGAYAN NG SISTEMA"],
-            ["#overview .overview-system-panel h2", "Quick System Information", "Mabilis na Impormasyon ng Sistema"],
-            ["#overview .overview-system-list > div:nth-child(1) dt", "Sensor connection", "Koneksyon ng sensor"],
-            ["#overview .overview-system-list > div:nth-child(2) dt", "Last sensor update", "Huling update ng sensor"],
-            ["#monitoring .tank-side-label > span", "CONFIGURED MAXIMUM", "NAITAKDANG PINAKAMATAAS"],
-            ["#monitoring .tank-footer > div:nth-child(1) .footer-label", "CURRENT STATUS", "KASALUKUYANG KALAGAYAN"],
-            ["#monitoring .tank-footer > div:nth-child(2) .footer-label", "SENSOR CONNECTION", "KONEKSYON NG SENSOR"],
-            ["#freshnessLabel", "READING FRESHNESS", "PAGKA-BAGO NG SUKAT"],
-            ["#monitoring .tank-capacity > span", "Tank capacity", "Kapasidad ng tangke"],
-            ["#thresholdMonitor .section-kicker", "THRESHOLD MONITOR", "PAGSUBAYBAY SA LIMITASYON"],
-            ["#thresholdMonitor h2", "Alerts and Warnings", "Mga Alerto at Babala"],
-            ["#thresholdMonitor .alert-reading-row > span", "Current reading", "Kasalukuyang sukat"],
-            ["#guide .section-kicker", "COMMUNITY PREPAREDNESS", "PAGHAHANDA NG KOMUNIDAD"],
-            ["#assistant .assistant-heading .section-kicker", "SMART MONITORING", "MATALINONG PAGSUBAYBAY"],
-            ["#assistant .assistant-heading > div > p:last-child", "Your intelligent water-level monitoring companion.", "Ang iyong matalinong katuwang sa pagsubaybay ng antas ng tubig."],
-            ["#assistant .assistant-generated-heading .section-kicker", "AI-GENERATED OVERVIEW", "BUOD NA GINAWA NG AI"],
-            ["#assistantOverviewTitle", "Current monitoring summary", "Buod ng kasalukuyang pagsubaybay"],
-            ["#assistantAnalysisButton", "Generate AI Analysis", "Gumawa ng Pagsusuri ng AI"],
-            ["#assistant .assistant-source-note", "This overview uses available sensor readings and history from Firebase. AI analysis is advisory and may be incomplete; always follow official weather and emergency warnings.", "Ginagamit ng buod na ito ang mga sukat at kasaysayan mula sa Firebase. Gabay lamang ang pagsusuri ng AI at maaaring hindi kumpleto; laging sundin ang mga opisyal na babala sa panahon at emerhensiya."],
-            ["#assistant .assistant-chat-heading .section-kicker", "ASK WATERWATCH", "MAGTANONG SA WATERWATCH"],
-            ["#assistantChatTitle", "Monitoring Assistant", "Katulong sa Pagsubaybay"],
-            ["#assistantClearButton", "Clear conversation", "Burahin ang usapan"],
-            ['#assistant .assistant-suggestions button:nth-child(1)', "Current water level", "Kasalukuyang antas ng tubig"],
-            ['#assistant .assistant-suggestions button:nth-child(2)', "Possible flood risk", "Posibleng panganib ng baha"],
-            ['#assistant .assistant-suggestions button:nth-child(3)', "Current flood status", "Kasalukuyang kalagayan ng baha"],
-            ['#assistant .assistant-suggestions button:nth-child(4)', "Sensor connection", "Koneksyon ng sensor"],
-            ['#assistant .assistant-suggestions button:nth-child(5)', "Today\'s summary", "Buod ngayong araw"],
-            ['#assistant .assistant-suggestions button:nth-child(6)', "Safety recommendations", "Mga rekomendasyong pangkaligtasan"],
-            ["#assistantForm label", "Ask a water-level question", "Magtanong tungkol sa antas ng tubig"],
-            ["#assistant .assistant-disclaimer", "AI responses are advisory only. Follow official weather, emergency, and disaster-management warnings. Never enter floodwater; contact local emergency services when in danger.", "Gabay lamang ang mga sagot ng AI. Sundin ang mga opisyal na babala sa panahon, emerhensiya, at pamamahala ng sakuna. Huwag pumasok sa baha; makipag-ugnayan sa mga serbisyong pang-emerhensiya kung may panganib."],
-            ["#history .section-kicker", "READING HISTORY", "KASAYSAYAN NG MGA SUKAT"],
-            ["#historyTitle", "Historical Water Levels", "Mga Nakaraang Antas ng Tubig"],
-            ["#history .history-unit", "Water level · meters", "Antas ng tubig · metro"],
-            ['#history [data-range="today"]', "Today", "Ngayon"],
-            ['#history [data-range="7"]', "Last 7 Days", "Nakaraang 7 Araw"],
-            ['#history [data-range="30"]', "Last 30 Days", "Nakaraang 30 Araw"],
-            ["#historyEmptyTitle", "Waiting for historical data", "Naghihintay ng makasaysayang datos"],
-            ["#historyEmptyMessage", "The chart will appear when timestamped sensor readings are available.", "Lalabas ang tsart kapag may mga sukat ng sensor na may oras at petsa."],
-            ["#history .history-stat-grid article:nth-child(1) > span", "Highest recorded", "Pinakamataas na naitala"],
-            ["#history .history-stat-grid article:nth-child(2) > span", "Lowest recorded", "Pinakamababa na naitala"],
-            ["#history .history-stat-grid article:nth-child(3) > span", "Readings in range", "Mga sukat sa saklaw"],
-            ["#historyTableTitle", "Timestamped Readings", "Mga Sukat na may Oras at Petsa"],
-            ["#history .history-table th:nth-child(1)", "Timestamp", "Oras at petsa"],
-            ["#history .history-table th:nth-child(2)", "Water level", "Antas ng tubig"],
-            ["#history .history-table th:nth-child(3)", "Status", "Kalagayan"],
-            ["#historyTableEmpty", "No timestamped readings are available for this date range.", "Walang mga sukat na may oras at petsa sa napiling saklaw."],
-            [".dashboard-footer span:first-child", "Water-Level Monitoring and Warning System", "Sistema ng Pagsubaybay at Babala sa Antas ng Tubig"],
-            [".dashboard-footer span:last-child", "WaterWatch · Live database readings", "WaterWatch · Mga kasalukuyang sukat mula sa database"]
-        ];
-
-        function applyGuestStaticCopy() {
-            if (currentRole !== "guest") return;
-            guestStaticCopy.forEach(([selector, english, filipino]) => {
-                document.querySelectorAll(selector).forEach((element) => {
-                    element.textContent = language === "fil" ? filipino : english;
-                });
-            });
-            document.querySelector(".dashboard-language-toggle")
-                ?.setAttribute("aria-label", language === "fil" ? "Wika ng dashboard" : "Dashboard language");
-            document.querySelector("#menuToggle")
-                ?.setAttribute("aria-label", language === "fil" ? "Buksan ang navigation" : "Open navigation");
-            document.querySelector("#themeToggle")
-                ?.setAttribute("aria-label", guestText(
-                    document.documentElement.dataset.theme === "light" ? "Switch to dark mode" : "Switch to light mode",
-                    document.documentElement.dataset.theme === "light" ? "Lumipat sa madilim na mode" : "Lumipat sa maliwanag na mode"
-                ));
-            document.querySelector(".assistant-suggestions")
-                ?.setAttribute("aria-label", language === "fil" ? "Mga mungkahing tanong" : "Suggested questions");
-            document.querySelector("#assistantMessages")
-                ?.setAttribute("aria-label", language === "fil" ? "Usapan sa AI Assistant" : "AI Assistant conversation");
-            document.querySelector("#history .history-controls")
-                ?.setAttribute("aria-label", language === "fil" ? "Salain ang mga nakaraang sukat" : "Filter historical readings");
-            document.querySelector("#assistantSendButton")
-                ?.setAttribute("aria-label", language === "fil" ? "Ipadala ang mensahe" : "Send message");
-            document.querySelector("#assistantInput")
-                ?.setAttribute("placeholder", language === "fil"
-                    ? "Magtanong tungkol sa antas ng tubig, trend, o kaligtasan..."
-                    : "Ask about water levels, trends, or safety...");
-            const assistantBadge = document.querySelector("#assistant .assistant-service-badge");
-            if (assistantBadge?.lastChild?.nodeType === Node.TEXT_NODE) {
-                assistantBadge.lastChild.textContent = guestText(
-                    "AI-powered monitoring",
-                    "Pagsubaybay na pinapagana ng AI"
-                );
-            }
-            if (assistantConversation.length === 0) {
-                const welcome = document.querySelector("#assistantMessages .assistant-message-content p");
-                if (welcome) {
-                    welcome.textContent = language === "fil"
-                        ? "Maipapaliwanag ko ang pinakabagong sukat ng sensor, maihahambing ito sa mga itinakdang limitasyon, at maibubuod ang kasaysayan. Ano ang nais mong malaman?"
-                        : "I can explain the latest sensor reading, compare it with your configured thresholds, and summarize available history. What would you like to know?";
-                }
-            }
-            if (["Not generated", "Hindi pa nagagawa"].includes(elements.assistantAnalysisTime.textContent)) {
-                elements.assistantAnalysisTime.textContent =
-                    guestText("Not generated", "Hindi pa nagagawa");
-                const analysisPlaceholder = document.querySelector("#assistantAnalysisSummary > p");
-                if (analysisPlaceholder) {
-                    analysisPlaceholder.textContent = guestText(
-                        "Generate an AI analysis for a plain-language summary of the latest available Firebase readings and history.",
-                        "Gumawa ng pagsusuri ng AI para sa malinaw na buod ng pinakabagong mga sukat at kasaysayan sa Firebase."
-                    );
-                }
-            } else if (elements.assistantAnalysisTime.textContent.startsWith("Generated ")) {
-                elements.assistantAnalysisTime.textContent = guestText(
-                    elements.assistantAnalysisTime.textContent,
-                    `Ginawa noong ${elements.assistantAnalysisTime.textContent.slice("Generated ".length)}`
-                );
-            } else if (elements.assistantAnalysisTime.textContent.startsWith("Ginawa noong ")) {
-                elements.assistantAnalysisTime.textContent = guestText(
-                    `Generated ${elements.assistantAnalysisTime.textContent.slice("Ginawa noong ".length)}`,
-                    elements.assistantAnalysisTime.textContent
-                );
-            } else if (["Analysis unavailable", "Hindi magagamit ang pagsusuri"].includes(elements.assistantAnalysisTime.textContent)) {
-                elements.assistantAnalysisTime.textContent = guestText(
-                    "Analysis unavailable",
-                    "Hindi magagamit ang pagsusuri"
-                );
-            }
-        }
-
-        function guestText(english, filipino) {
-            return currentRole === "guest" && language === "fil" ? filipino : english;
-        }
-
-        function applyDashboardLanguage(nextLanguage) {
-            language = nextLanguage === "fil" ? "fil" : "en";
-            document.documentElement.lang = language;
-            document.querySelectorAll("[data-dashboard-language]").forEach((button) => {
-                button.setAttribute("aria-pressed", String(button.dataset.dashboardLanguage === language));
-            });
-            document.querySelectorAll("[data-language-copy]").forEach((content) => {
-                content.hidden = content.dataset.languageCopy !== language;
-            });
-            document.getElementById("freshnessLabel").textContent =
-                language === "fil" ? "PAGKA-BAGO NG SUKAT" : "READING FRESHNESS";
-            document.getElementById("floodGuideTitle").textContent =
-                language === "fil" ? "Gabay sa Kaligtasan sa Baha" : "Flood Safety Guide";
-            if (currentRole === "guest") {
-                document.getElementById("monitoringKicker").textContent =
-                    language === "fil" ? "KASALUKUYANG KALAGAYAN" : "CURRENT STATUS";
-                document.getElementById("monitoringTitle").textContent =
-                    language === "fil" ? "Kasalukuyang Antas ng Tubig" : "Current Water Level";
-            }
-            applyGuestStaticCopy();
-            const activeView = document.querySelector(".dashboard-view.is-active");
-            if (activeView) updateDashboardPageHeading(activeView.id);
-            if (roleResolved && currentRole === "guest") {
-                renderHistoryDataNote();
-                if (readStatus.waterLevel || readStatus.sensorData) {
-                    updateDashboard();
-                } else {
-                    renderOverviewSystemInfo();
-                    renderRecentAlerts();
-                    renderHistoryChart(
-                        historyThresholds.maxLevel,
-                        historyThresholds.warningLevel,
-                        historyThresholds.criticalLevel
-                    );
-                }
-            } else if (roleResolved && (readStatus.waterLevel || readStatus.sensorData)) {
-                updateDashboard();
-            }
-        }
-
-        document.querySelectorAll("[data-dashboard-language]").forEach((button) => {
-            button.addEventListener("click", () => {
-                if (currentRole !== "guest") return;
-                applyDashboardLanguage(button.dataset.dashboardLanguage);
-                try {
-                    localStorage.setItem(guestLanguageStorageKey, language);
-                } catch (error) {
-                    console.error("Could not save dashboard language:", error);
-                }
-            });
-        });
-        applyDashboardLanguage(language);
-
-        function getSavedGuestLanguage() {
-            try {
-                const savedLanguage = localStorage.getItem(guestLanguageStorageKey);
-                if (savedLanguage !== null) {
-                    return savedLanguage === "fil" ? "fil" : "en";
-                }
-
-                const legacyLanguage = localStorage.getItem(legacyLanguageStorageKey);
-                const selectedLanguage = legacyLanguage === "fil" ? "fil" : "en";
-                if (legacyLanguage !== null) {
-                    localStorage.setItem(guestLanguageStorageKey, selectedLanguage);
-                }
-                return selectedLanguage;
-            } catch (error) {
-                console.error("Could not read dashboard language:", error);
-                return "en";
-            }
+        function dashboardText(english) {
+            return english;
         }
 
         function setFormMessage(element, message, state = "idle") {
@@ -1952,7 +2315,7 @@
 
         function applySystemPreferences() {
             document.body.classList.toggle("is-compact", userPreferences.compactDashboard);
-            updateClock();
+            renderHeaderSensorTimestamp(getCurrentSensorData()?.updated);
             renderHistoryChart(
                 historyThresholds.maxLevel,
                 historyThresholds.warningLevel,
@@ -2142,15 +2505,20 @@
         function getFilteredHistory() {
             const now = new Date();
             const start = historyRange === "today"
-                ? new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+                ? getManilaDayStartMs(now)
                 : Date.now() - Number(historyRange) * 24 * 60 * 60 * 1000;
             return historyChartReadings.filter((reading) => reading.time.getTime() >= start);
         }
 
-        function updateClock() {
-            const now = new Date();
-            elements.dashboardClock.dateTime = now.toISOString();
-            elements.dashboardClock.textContent = formatDateTime(now);
+        function renderHeaderSensorTimestamp(value) {
+            const updatedAt = dateFromSensorTimestamp(value);
+            if (!updatedAt) {
+                elements.dashboardClock.removeAttribute("datetime");
+                elements.dashboardClock.textContent = "Last update unavailable";
+                return;
+            }
+            elements.dashboardClock.dateTime = updatedAt.toISOString();
+            elements.dashboardClock.textContent = `Last update ${formatDateTime(updatedAt)}`;
         }
 
         function alertReadStorageKey() {
@@ -2192,7 +2560,7 @@
             elements.overviewTrendEmpty.hidden = readings.length > 0;
             elements.overviewTrendSvg.hidden = readings.length === 0;
             if (readings.length === 0) {
-                elements.overviewTrendSummary.textContent = guestText(
+                elements.overviewTrendSummary.textContent = dashboardText(
                     "No historical trend available.",
                     "Walang makasaysayang trend na magagamit."
                 );
@@ -2242,7 +2610,7 @@
             }));
             elements.overviewTrendSvg.setAttribute(
                 "aria-label",
-                guestText(
+                dashboardText(
                     `Recent Firebase readings: ${points.length} records, from ${formatDateTime(points[0].time)} to ${formatDateTime(points[points.length - 1].time)}. Latest level ${points[points.length - 1].level.toFixed(2)} meters.`,
                     `Mga kamakailang sukat sa Firebase: ${points.length} tala, mula ${formatDateTime(points[0].time)} hanggang ${formatDateTime(points[points.length - 1].time)}. Pinakabagong antas: ${points[points.length - 1].level.toFixed(2)} metro.`
                 )
@@ -2250,7 +2618,7 @@
 
             if (points.length < 2) {
                 elements.overviewTrendSummary.textContent =
-                    guestText(
+                    dashboardText(
                         `Latest recorded level: ${points[0].level.toFixed(2)} m · one reading available`,
                         `Pinakabagong naitalang antas: ${points[0].level.toFixed(2)} m · iisang sukat ang mayroon`
                     );
@@ -2259,11 +2627,11 @@
 
             const change = points[points.length - 1].level - points[0].level;
             const trend = change > 0.02
-                ? guestText("Rising", "Tumataas")
-                : change < -0.02 ? guestText("Falling", "Bumababa")
-                    : guestText("Stable", "Matatag");
+                ? dashboardText("Rising", "Tumataas")
+                : change < -0.02 ? dashboardText("Falling", "Bumababa")
+                    : dashboardText("Stable", "Matatag");
             elements.overviewTrendSummary.textContent =
-                guestText(
+                dashboardText(
                     `${trend} by ${Math.abs(change).toFixed(2)} m across the latest ${points.length} recorded readings.`,
                     `${trend} nang ${Math.abs(change).toFixed(2)} m sa pinakahuling ${points.length} na naitalang sukat.`
                 );
@@ -2282,8 +2650,8 @@
                 const content = document.createElement("div");
                 const title = document.createElement("strong");
                 title.textContent = alert.status === "critical"
-                    ? guestText("Critical water level", "Kritikal na antas ng tubig")
-                    : guestText("Warning threshold reached", "Naabot ang antas ng babala");
+                    ? dashboardText("Critical water level", "Kritikal na antas ng tubig")
+                    : dashboardText("Warning threshold reached", "Naabot ang antas ng babala");
                 const timestamp = document.createElement("time");
                 timestamp.dateTime = alert.time.toISOString();
                 timestamp.textContent = formatDateTime(alert.time);
@@ -2302,8 +2670,7 @@
                 elements.sensorConnection.dataset.state || "loading";
             const sensorReadAvailable = readStatus.waterLevel || readStatus.sensorData;
             const sensorReadFailed = readErrors.waterLevel && readErrors.sensorData;
-            const updated = numericValue(getCurrentSensorData()?.updated);
-            const updatedAt = updated === null ? null : new Date(updated * 1000);
+            const updatedAt = dateFromSensorTimestamp(getCurrentSensorData()?.updated);
             elements.overviewSensorUpdated.textContent = sensorReadFailed
                 ? (language === "fil" ? "Hindi alam ang oras ng huling sukat" : "Last reading time unavailable")
                 : !sensorReadAvailable
@@ -2316,7 +2683,7 @@
                 elements.overviewThresholdSummary.textContent =
                     `${displayMeters(warningLevel)} / ${displayMeters(criticalLevel)}`;
             } else {
-                    elements.overviewThresholdSummary.textContent = guestText(
+                    elements.overviewThresholdSummary.textContent = dashboardText(
                         "Waiting for thresholds",
                         "Naghihintay ng mga limitasyon"
                     );
@@ -2325,23 +2692,19 @@
 
         function renderHistoryDataNote() {
             if (historyReadFailed) {
-                elements.historyDataNote.textContent = currentRole === "guest"
-                    ? guestText(
-                        "Could not read the latest historical data. Check Firebase database read rules.",
-                        "Hindi mabasa ang pinakabagong makasaysayang datos. Suriin ang mga pahintulot sa pagbasa ng Firebase."
-                    )
-                    : "Could not read historical data. Check Firebase database read rules.";
+                elements.historyDataNote.textContent = dashboardText(
+                    "Could not read historical data. Check Firebase database read rules.",
+                    "Hindi mabasa ang makasaysayang datos. Suriin ang mga pahintulot sa pagbasa ng Firebase."
+                );
                 return;
             }
 
             elements.historyDataNote.textContent = historyChartReadings.length
-                ? currentRole === "guest"
-                    ? guestText(
-                        `${historyChartReadings.length} latest timestamped readings loaded (maximum 100).`,
-                        `${historyChartReadings.length} pinakabagong sukat na may oras at petsa ang na-load (hanggang 100).`
-                    )
-                    : `${historyChartReadings.length} latest timestamped readings loaded (maximum 100).`
-                : guestText(
+                ? dashboardText(
+                    `${historyChartReadings.length} latest timestamped readings loaded (maximum 100).`,
+                    `${historyChartReadings.length} pinakabagong sukat na may oras at petsa ang na-load (hanggang 100).`
+                )
+                : dashboardText(
                     "No timestamped measurements are available in Firebase history yet.",
                     "Wala pang mga sukat na may oras at petsa sa kasaysayan ng Firebase."
                 );
@@ -2452,11 +2815,11 @@
 
             const tableReadings = readings.slice(-200).reverse();
             elements.historyTableNote.textContent = readings.length > tableReadings.length
-                ? guestText(
+                ? dashboardText(
                     `Showing the latest ${tableReadings.length} of ${readings.length} readings in this range.`,
                     `Ipinapakita ang pinakabagong ${tableReadings.length} sa ${readings.length} sukat sa saklaw na ito.`
                 )
-                : guestText(
+                : dashboardText(
                     `Showing all ${readings.length} readings in this range.`,
                     `Ipinapakita ang lahat ng ${readings.length} sukat sa saklaw na ito.`
                 );
@@ -2475,10 +2838,10 @@
                 const status = document.createElement("span");
                 status.className = `history-status history-status--${reading.status}`;
                 status.textContent = reading.status === "warning"
-                    ? guestText("Warning", "Babala")
+                    ? dashboardText("Warning", "Babala")
                     : reading.status === "critical"
-                        ? guestText("Critical", "Kritikal")
-                        : guestText("Normal", "Normal");
+                        ? dashboardText("Critical", "Kritikal")
+                        : dashboardText("Normal", "Normal");
                 statusCell.append(status);
                 row.append(timestampCell, levelCell, statusCell);
                 elements.historyTableBody.append(row);
@@ -2493,14 +2856,14 @@
                 historyEmpty.hidden = false;
                 historyTooltip.hidden = true;
                 historyEmptyTitle.textContent = historyChartReadings.length === 0
-                    ? guestText("Historical data is not available yet", "Wala pang makasaysayang datos")
-                    : guestText("No readings in this time range", "Walang sukat sa napiling saklaw ng oras");
+                    ? dashboardText("Historical data is not available yet", "Wala pang makasaysayang datos")
+                    : dashboardText("No readings in this time range", "Walang sukat sa napiling saklaw ng oras");
                 historyEmptyMessage.textContent = historyChartReadings.length === 0
-                    ? guestText(
+                    ? dashboardText(
                         "Timestamped measurements will appear here after sensor data is received and saved.",
                         "Lalabas dito ang mga sukat na may oras at petsa kapag natanggap at na-save na ang datos ng sensor."
                     )
-                    : guestText(
+                    : dashboardText(
                         "Try a wider date range to view recorded sensor measurements.",
                         "Pumili ng mas malawak na saklaw ng petsa upang makita ang mga naitalang sukat."
                     );
@@ -2619,7 +2982,7 @@
 
             const showTooltip = (point, target) => {
                 historyTooltip.textContent =
-                    `${formatDateTime(point.time)} · ${point.level.toFixed(2)} m · ${guestText(point.status, point.status === "warning" ? "Babala" : point.status === "critical" ? "Kritikal" : "Normal")}`;
+                    `${formatDateTime(point.time)} · ${point.level.toFixed(2)} m · ${dashboardText(point.status, point.status === "warning" ? "Babala" : point.status === "critical" ? "Kritikal" : "Normal")}`;
                 const bounds = historySvg.getBoundingClientRect();
                 const x = (point.x / width) * bounds.width;
                 const y = (point.y / height) * bounds.height;
@@ -2639,7 +3002,7 @@
                     class: "history-point",
                     tabindex: "0",
                     role: "button",
-                    "aria-label": guestText(
+                    "aria-label": dashboardText(
                         `${formatDateTime(point.time)}, ${point.level.toFixed(2)} meters, ${point.status}`,
                         `${formatDateTime(point.time)}, ${point.level.toFixed(2)} metro, ${point.status === "warning" ? "Babala" : point.status === "critical" ? "Kritikal" : "Normal"}`
                     )
@@ -2687,7 +3050,7 @@
                 `${latest.level.toFixed(2)} m · ${formatDateTime(latest.time)}`;
             historySvg.setAttribute(
                 "aria-label",
-                guestText(
+                dashboardText(
                     `Historical water levels from ${formatDateTime(points[0].time)} to ${formatDateTime(latest.time)}. Latest: ${latest.level.toFixed(2)} meters.`,
                     `Mga makasaysayang antas ng tubig mula ${formatDateTime(points[0].time)} hanggang ${formatDateTime(latest.time)}. Pinakabago: ${latest.level.toFixed(2)} metro.`
                 )
@@ -2704,10 +3067,10 @@
                 renderSidebarDatabaseStatus();
             } else {
                 elements.sidebarConnection.textContent = state === "connected"
-                    ? guestText("Sensor online", "Aktibo ang sensor")
-                    : state === "delayed" ? guestText("Delayed reading", "Naantala ang sukat")
-                        : state === "error" ? guestText("Connection needs attention", "Suriin ang koneksyon")
-                            : state === "offline" ? message : guestText("Checking sensor", "Sinusuri ang sensor");
+                    ? dashboardText("Sensor online", "Aktibo ang sensor")
+                    : state === "delayed" ? dashboardText("Delayed reading", "Naantala ang sukat")
+                        : state === "error" ? dashboardText("Connection needs attention", "Suriin ang koneksyon")
+                            : state === "offline" ? message : dashboardText("Checking sensor", "Sinusuri ang sensor");
                 elements.sidebarSystemState.dataset.state = state;
             }
             document.getElementById("connectionStatus").dataset.state = state;
@@ -2744,11 +3107,11 @@
 
             elements.inAppNotification.dataset.state = state;
             elements.inAppNotificationMessage.textContent = state === "critical"
-                ? guestText(
+                ? dashboardText(
                     `Critical water level: ${displayMeters(waterLevel)}.`,
                     `Kritikal ang antas ng tubig: ${displayMeters(waterLevel)}.`
                 )
-                : guestText(
+                : dashboardText(
                     `Warning water level: ${displayMeters(waterLevel)}.`,
                     `Babala sa antas ng tubig: ${displayMeters(waterLevel)}.`
                 );
@@ -2778,8 +3141,8 @@
             if (!waterLevelData) return sensorData;
             if (!sensorData) return waterLevelData;
 
-            const waterLevelUpdated = numericValue(waterLevelData.updated);
-            const sensorDataUpdated = numericValue(sensorData.updated);
+            const waterLevelUpdated = getEpochMilliseconds(waterLevelData.updated);
+            const sensorDataUpdated = getEpochMilliseconds(sensorData.updated);
             if (waterLevelUpdated === null) {
                 return sensorDataUpdated === null ? waterLevelData : sensorData;
             }
@@ -2789,8 +3152,7 @@
 
         function updateDeviceConnection() {
             if (!readStatus.waterLevel && !readStatus.sensorData) return;
-            const updated = numericValue(getCurrentSensorData()?.updated);
-            const updatedMs = updated === null ? null : updated * 1000;
+            const updatedMs = getEpochMilliseconds(getCurrentSensorData()?.updated);
             const serverNow = Date.now() + serverTimeOffsetMs;
             const ageSeconds = serverTimeOffsetReady && updatedMs !== null && Number.isFinite(updatedMs)
                 && updatedMs <= serverNow + 5000
@@ -2850,6 +3212,7 @@
             if (!readStatus.waterLevel && !readStatus.sensorData) return;
 
             const currentSensorData = getCurrentSensorData();
+            renderHeaderSensorTimestamp(currentSensorData?.updated);
             const maxLevel = SENSOR_HEIGHT_CM / 100;
             const { warningLevel, criticalLevel } = getThresholdValues();
             historyThresholds = { maxLevel, warningLevel, criticalLevel };
@@ -2888,8 +3251,8 @@
                 ? "--%"
                 : `${percentage.toFixed(1)}%`;
             elements.gaugePercent.textContent = percentage === null
-                ? guestText("--% of capacity", "--% ng kapasidad")
-                : guestText(
+                ? dashboardText("--% of capacity", "--% ng kapasidad")
+                : dashboardText(
                     `${percentage.toFixed(1)}% of capacity`,
                     `${percentage.toFixed(1)}% ng kapasidad`
                 );
@@ -2903,30 +3266,23 @@
                 ? (language === "fil"
                     ? `Walang sensor · huling sukat ${sensorAgeSeconds === null ? "hindi alam" : formatRelativeTime(sensorAgeSeconds)}`
                     : `Sensor offline · last reading ${sensorAgeSeconds === null ? "time unavailable" : formatRelativeTime(sensorAgeSeconds)}`)
-                : guestText("Waiting for sensor data...", "Naghihintay ng datos mula sa sensor...");
+                : dashboardText("Waiting for sensor data...", "Naghihintay ng datos mula sa sensor...");
             elements.gaugeTank.setAttribute("aria-label", percentage === null
-                ? guestText(
+                ? dashboardText(
                     offline ? "Sensor offline; current water level unavailable" : "Waiting for sensor data",
                     offline ? "Hindi konektado ang sensor; hindi magagamit ang kasalukuyang antas ng tubig" : "Naghihintay ng datos mula sa sensor"
                 )
-                : guestText(
+                : dashboardText(
                     `Water level ${displayedWaterLevel.toFixed(2)} meters, ${percentage.toFixed(1)} percent of capacity`,
                     `Antas ng tubig: ${displayedWaterLevel.toFixed(2)} metro, ${percentage.toFixed(1)} porsiyento ng kapasidad`
                 ));
 
             const reportedStatus = String(currentSensorData?.status || "").trim().toLowerCase();
-            const guestReportedState = reportedStatus === "critical" || reportedStatus === "danger"
-                ? "critical"
-                : reportedStatus === "warning" || reportedStatus === "alert"
-                    ? "warning"
-                    : reportedStatus === "normal" ? "normal" : null;
             let state = offline
                 ? "offline"
                 : waterLevel === null
                 ? "unavailable"
-                : currentRole === "guest" && guestReportedState
-                    ? guestReportedState
-                    : classifyLevel(waterLevel, warningLevel, criticalLevel);
+                : classifyLevel(waterLevel, warningLevel, criticalLevel);
             if (state !== "offline" && state !== "unavailable"
                 && ["critical", "danger"].includes(reportedStatus)) {
                 state = "critical";
@@ -2935,13 +3291,11 @@
             } else if (state === "normal" && reportedStatus === "alert") {
                 state = "warning";
             }
-            const stateLabel = state === "normal" ? guestText("NORMAL", "NORMAL")
-                : state === "warning" && reportedStatus === "alert" ? guestText("ALERT", "ALERTO")
-                    : state === "warning" ? guestText("WARNING", "BABALA")
-                        : state === "critical" ? guestText("DANGER", "KRITIKAL")
-                            : state === "offline"
-                                ? (language === "fil" ? "WALANG SENSOR" : "SENSOR OFFLINE")
-                                : guestText("Waiting for sensor data...", "Naghihintay ng datos mula sa sensor...");
+            const stateLabel = state === "normal" ? "NORMAL"
+                : state === "warning" ? "WARNING"
+                    : state === "critical" ? "CRITICAL"
+                        : state === "offline" ? "SENSOR OFFLINE"
+                            : "Waiting for sensor data...";
 
             if (hasRenderedSensorStatus && state !== previousSensorStatus
                 && (state === "warning" || state === "critical") && displayedWaterLevel !== null) {
@@ -2955,8 +3309,8 @@
             elements.statusValue.dataset.state = state;
             elements.statusReading.textContent = displayMeters(displayedWaterLevel);
             elements.alerts.textContent = state === "critical" || state === "warning"
-                ? guestText("1 Active Alert", "1 Aktibong Alerto")
-                : state === "normal" ? guestText("0 Alerts", "0 Alerto") : "--";
+                ? dashboardText("1 Active Alert", "1 Aktibong Alerto")
+                : state === "normal" ? dashboardText("0 Alerts", "0 Alerto") : "--";
 
             if (state === "normal") {
                 elements.alertTitle.textContent = language === "fil"
@@ -3014,21 +3368,23 @@
             databaseUnsubscribers = [];
             if (unsubscribeAuth) unsubscribeAuth();
             if (connectionInterval !== null) window.clearInterval(connectionInterval);
-            if (clockInterval !== null) window.clearInterval(clockInterval);
+            if (weatherRefreshInterval !== null) window.clearInterval(weatherRefreshInterval);
             if (assistantCooldownTimer !== null) window.clearInterval(assistantCooldownTimer);
             if (notificationTimeout !== null) window.clearTimeout(notificationTimeout);
         }
 
-        updateClock();
-        clockInterval = window.setInterval(updateClock, 1000);
         window.addEventListener("storage", (event) => {
             if (event.key === "waterwatch.theme") {
                 applyTheme(event.newValue);
-            } else if (event.key === guestLanguageStorageKey && currentRole === "guest") {
-                applyDashboardLanguage(event.newValue);
             }
         });
         window.addEventListener("beforeunload", cleanUpFirebaseListeners, { once: true });
+        window.addEventListener("pagehide", () => {
+            document.body.classList.remove("role-resolved");
+        });
+        window.addEventListener("pageshow", (event) => {
+            if (event.persisted) window.location.reload();
+        });
 
         try {
             const [{ app, auth, database }, databaseApi, authApi] = await Promise.all([
@@ -3068,66 +3424,82 @@
             document.getElementById("accountSignOutButton").addEventListener("click", handleSignOut);
 
             let listenersStarted = false;
+            const redirectRejectedSession = async () => {
+                roleResolved = false;
+                currentRole = null;
+                document.body.classList.remove("role-resolved");
+                dashboardAuthGate.textContent =
+                    "Administrator access could not be verified. Redirecting to login…";
+                try {
+                    if (auth.currentUser) await signOut(auth);
+                } catch (error) {
+                    console.error("Could not sign out rejected dashboard session:", error);
+                }
+                window.location.replace("./login.html");
+            };
             unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
-                if (!user) {
-                    window.location.replace("./login.html");
+                if (!user || user.isAnonymous) {
+                    if (user?.isAnonymous) await redirectRejectedSession();
+                    else window.location.replace("./login.html");
                     return;
                 }
                 if (listenersStarted) return;
                 listenersStarted = true;
                 currentUser = user;
-                let role = user.isAnonymous ? "guest" : null;
-                if (!user.isAnonymous) {
-                    try {
-                        const roleSnapshot = await get(ref(database, `users/${user.uid}/role`));
-                        const accountRole = roleSnapshot.val();
-                        if (accountRole === "admin") {
-                            role = "admin";
-                        } else {
-                            console.info("Only administrator accounts may use the admin dashboard.");
-                            await signOut(auth);
-                            window.location.replace("./login.html");
-                            return;
-                        }
-                    } catch (error) {
-                        console.error("Could not verify the administrator role:", error);
-                        try {
-                            await signOut(auth);
-                        } catch (signOutError) {
-                            console.error("Could not sign out the unverified dashboard session:", signOutError);
-                        }
+                let role;
+                try {
+                    const roleSnapshot = await get(ref(database, `users/${user.uid}/role`));
+                    const accountRole = roleSnapshot.val();
+                    if (accountRole === "admin") {
+                        role = "admin";
+                    } else {
+                        console.info("Only administrator accounts may use the dashboard.");
+                        await signOut(auth);
                         window.location.replace("./login.html");
                         return;
                     }
+                } catch (error) {
+                    console.error("Could not verify the dashboard account role:", error);
+                    try {
+                        await signOut(auth);
+                    } catch (signOutError) {
+                        console.error("Could not sign out the unverified dashboard session:", signOutError);
+                    }
+                    window.location.replace("./login.html");
+                    return;
                 }
                 currentRole = role;
                 roleResolved = true;
                 document.body.classList.add("role-resolved");
-                document.body.classList.toggle("resident-mode", role === "guest");
-                elements.sidebarStatusLabel.textContent =
-                    role === "admin" ? "Database status" : "Sensor status";
-                if (role === "admin") renderSidebarDatabaseStatus();
-                language = role === "guest" ? getSavedGuestLanguage() : "en";
-                applyDashboardLanguage(language);
-                residentViewBadge.hidden = role !== "guest";
+                elements.sidebarStatusLabel.textContent = "Database status";
+                renderSidebarDatabaseStatus();
+                roleBadge.hidden = false;
+                roleBadge.textContent = "Admin";
                 document.querySelectorAll("[data-admin-only]").forEach((element) => {
-                    element.hidden = role !== "admin";
-                });
-                document.querySelectorAll("[data-guest-only]").forEach((element) => {
-                    element.hidden = role !== "guest";
+                    element.hidden = false;
                 });
                 activateDashboardView(window.location.hash.slice(1) || "overview");
+                startWeatherUpdates();
+                databaseUnsubscribers.push(onValue(
+                    ref(database, `users/${user.uid}/role`),
+                    (snapshot) => {
+                        if (snapshot.val() !== "admin") {
+                            redirectRejectedSession();
+                        }
+                    },
+                    (error) => {
+                        console.error("Administrator role listener error:", error);
+                        redirectRejectedSession();
+                    }
+                ));
                 loadReadAlerts();
-                elements.userEmail.textContent = role === "guest" ? "Guest" : user.email || "Signed-in account";
-                if (role === "admin") {
-                    elements.settingsAccountEmail.textContent = user.email || "Signed-in account";
-                }
+                elements.userEmail.textContent = user.email || "Signed-in account";
+                elements.settingsAccountEmail.textContent = user.email || "Signed-in account";
                 elements.userInitials.textContent = user.email
                     ? user.email.slice(0, 1).toUpperCase()
-                    : "G";
-                residentViewBadge.textContent = "Guest View";
+                    : "U";
                 loadUserPreferences();
-                if (role === "admin") populateThresholdForm();
+                populateThresholdForm();
 
                 updateConnection("Signed in · connecting to database", "loading");
 
@@ -3137,15 +3509,13 @@
                     updateDeviceConnection();
                 };
 
-                if (role === "admin") {
-                    databaseUnsubscribers.push(onValue(ref(database, ".info/connected"), (snapshot) => {
-                        updateSidebarDatabaseStatus(snapshot.val() === true);
-                    }, (error) => {
-                        console.error("Firebase connection status error:", error);
-                        firebaseDatabaseStatusError = true;
-                        renderSidebarDatabaseStatus();
-                    }));
-                }
+                databaseUnsubscribers.push(onValue(ref(database, ".info/connected"), (snapshot) => {
+                    updateSidebarDatabaseStatus(snapshot.val() === true);
+                }, (error) => {
+                    console.error("Firebase connection status error:", error);
+                    firebaseDatabaseStatusError = true;
+                    renderSidebarDatabaseStatus();
+                }));
 
                 databaseUnsubscribers.push(onValue(ref(database, "waterLevel"), (snapshot) => {
                     waterLevelData = snapshot.val();
@@ -3186,11 +3556,9 @@
                     Object.entries(records || {})
                         .flatMap(([key, record]) => {
                             if (!record || typeof record !== "object") return [];
-                            const timestamp = Number(key);
-                            if (!/^\d+$/.test(key) || !Number.isSafeInteger(timestamp) || timestamp <= 0) return [];
                             const distance = numericValue(record.distance_cm);
-                            const time = new Date(timestamp * 1000);
-                            if (Number.isNaN(time.getTime()) || distance === null || distance < 0) {
+                            const time = dateFromSensorTimestamp(key);
+                            if (!time || distance === null || distance < 0) {
                                 return [];
                             }
                             const level = Math.max(0, SENSOR_HEIGHT_CM - distance) / 100;
@@ -3210,15 +3578,6 @@
                 const renderHistoryRecords = (records) => {
                     historyReadFailed = false;
                     historyReadings = parseHistoryRecords(records);
-                    if (role === "guest") {
-                        historyChartReadings = historyReadings;
-                        renderHistoryDataNote();
-                        renderHistoryChart(
-                            historyThresholds.maxLevel,
-                            historyThresholds.warningLevel,
-                            historyThresholds.criticalLevel
-                        );
-                    }
                     renderRecentAlerts();
                 };
 
@@ -3233,58 +3592,32 @@
                     );
                 };
 
-                if (role === "admin") {
-                    databaseUnsubscribers.push(onValue(ref(database, "settings"), (snapshot) => {
-                        settings = snapshot.val() || {};
-                        if (!thresholdFormDirty) populateThresholdForm();
-                        markRead("settings");
-                        updateDashboard();
-                    }, (error) => {
-                        console.error("Settings read error:", error);
-                        readErrors.settings = true;
-                        updateConnection("Cannot read settings. Check database access.", "error");
-                    }));
-                    const thirtyDaysAgo = Math.floor((Date.now() + serverTimeOffsetMs) / 1000)
-                        - 30 * 24 * 60 * 60;
-                    databaseUnsubscribers.push(onValue(
-                        query(ref(database, "history"), orderByKey(), startAt(String(thirtyDaysAgo))),
-                        (snapshot) => renderHistoryRecords(snapshot.val()),
-                        (error) => {
-                            console.error("History read error:", error);
-                            historyReadFailed = true;
-                            renderHistoryDataNote();
-                        }
-                    ));
-                } else {
-                    const guestThresholdReads = new Set();
-                    for (const key of ["warningLevel", "criticalLevel"]) {
-                        databaseUnsubscribers.push(onValue(
-                            ref(database, `settings/${key}`),
-                            (snapshot) => {
-                                settings = { ...settings, [key]: snapshot.val() };
-                                guestThresholdReads.add(key);
-                                if (guestThresholdReads.size === 2) {
-                                    markRead("settings");
-                                    updateDashboard();
-                                }
-                            },
-                            (error) => {
-                                console.error(`Settings ${key} read error:`, error);
-                                readErrors.settings = true;
-                            }
-                        ));
+                databaseUnsubscribers.push(onValue(ref(database, "settings"), (snapshot) => {
+                    settings = snapshot.val() || {};
+                    if (!thresholdFormDirty) populateThresholdForm();
+                    markRead("settings");
+                    updateDashboard();
+                }, (error) => {
+                    console.error("Settings read error:", error);
+                    readErrors.settings = true;
+                    updateConnection("Cannot read settings. Check database access.", "error");
+                }));
+                const thirtyDaysAgo = Math.floor((Date.now() + serverTimeOffsetMs) / 1000)
+                    - 30 * 24 * 60 * 60;
+                databaseUnsubscribers.push(onValue(
+                    query(ref(database, "history"), orderByKey(), startAt(String(thirtyDaysAgo))),
+                    (snapshot) => renderHistoryRecords(snapshot.val()),
+                    (error) => {
+                        console.error("History read error:", error);
+                        historyReadFailed = true;
+                        renderHistoryDataNote();
                     }
-                }
+                ));
                 databaseUnsubscribers.push(onValue(
                     query(ref(database, "history"), orderByKey(), limitToLast(100)),
-                    (snapshot) => role === "admin"
-                        ? renderHistoryChartRecords(snapshot.val())
-                        : renderHistoryRecords(snapshot.val()),
+                    (snapshot) => renderHistoryChartRecords(snapshot.val()),
                     (error) => {
-                        console.error(
-                            role === "admin" ? "History chart read error:" : "Guest history read error:",
-                            error
-                        );
+                        console.error("History chart read error:", error);
                         historyReadFailed = true;
                         renderHistoryDataNote();
                     }
@@ -3295,11 +3628,12 @@
                 }, 1000);
             }, (error) => {
                 console.error("Authentication state error:", error);
-                updateConnection("Unable to verify sign-in. Please sign in again.", "error");
+                dashboardAuthGate.textContent = "Unable to verify sign-in. Redirecting to login…";
+                redirectRejectedSession();
             });
         } catch (error) {
             console.error("Firebase loading error:", error);
-            updateConnection("Firebase could not load. Check the browser console.", "error");
+            dashboardAuthGate.textContent = "Firebase could not load. Check your connection and try again.";
         }
     </script>
 
